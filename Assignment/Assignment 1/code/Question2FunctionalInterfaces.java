@@ -5,10 +5,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
-record Student(int id, String name, int marks) {
-}
-
-public class StudentFunctionalApp {
+public class Question2FunctionalInterfaces {
 
     public static void main(String[] args) {
 
@@ -25,12 +22,11 @@ public class StudentFunctionalApp {
                 new Student(110, "Jaya", 73)
         );
 
-        // Check whether a student has scored at least 50 marks.
-        Predicate<Student> passedStudent =
-                student -> student.marks() >= 50;
+        // Predicate checks whether the student has passed.
+        Predicate<Student> hasPassed = student -> student.marks() >= 50;
 
-        // Convert a student object into a readable display message.
-        Function<Student, String> studentDisplay = student ->
+        // Function converts each student into a display string.
+        Function<Student, String> toDisplayText = student ->
                 String.format(
                         "ID: %d | Name: %-8s | Marks: %d",
                         student.id(),
@@ -38,15 +34,14 @@ public class StudentFunctionalApp {
                         student.marks()
                 );
 
-        // Print each display message.
-        Consumer<String> printStudent = message ->
-                System.out.println(message);
+        // Consumer receives the display string and prints it.
+        Consumer<String> printStudent = text -> System.out.println(text);
 
-        System.out.println("===== STUDENTS WHO PASSED =====");
+        System.out.println("===== STUDENTS WITH 50 MARKS OR ABOVE =====");
 
         students.stream()
-                .filter(passedStudent)
-                .map(studentDisplay)
+                .filter(hasPassed)
+                .map(toDisplayText)
                 .forEach(printStudent);
     }
 }

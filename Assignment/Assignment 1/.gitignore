@@ -1,4 +1,4 @@
-# Java compiled files
+# Java build output
 *.class
 out/
 bin/

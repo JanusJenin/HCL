@@ -1,4 +1,4 @@
-===== STUDENTS WHO PASSED =====
+===== STUDENTS WITH 50 MARKS OR ABOVE =====
 ID: 101 | Name: Anu      | Marks: 85
 ID: 103 | Name: Charan   | Marks: 76
 ID: 104 | Name: Divya    | Marks: 55

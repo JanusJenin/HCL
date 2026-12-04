@@ -1,11 +1,12 @@
-Git workflow evidence to capture after running GIT-WORKFLOW.md
+Assignment 3 – Git evidence checklist
 
 [ ] Feature branch created
 [ ] Feature commit visible in git log
 [ ] Feature branch merged into main
-[ ] Two conflict branches created from the same base
-[ ] Merge conflict shown in README.md
-[ ] Conflict markers removed and resolution committed
+[ ] Two conflict branches created from the same base commit
+[ ] Merge conflict displayed in the README file
+[ ] Conflict markers removed
+[ ] Conflict resolution committed
 [ ] Resolved branch merged into main
 [ ] git push origin main completed
 [ ] git pull origin main completed
@@ -13,3 +14,5 @@ Git workflow evidence to capture after running GIT-WORKFLOW.md
 [ ] git branch --all captured
 [ ] git remote -v captured
 [ ] git status captured
+
+Save screenshots or copied terminal output in this output folder.
