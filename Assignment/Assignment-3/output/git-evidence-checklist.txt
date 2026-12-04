@@ -1,0 +1,15 @@
+Git workflow evidence to capture after running GIT-WORKFLOW.md
+
+[ ] Feature branch created
+[ ] Feature commit visible in git log
+[ ] Feature branch merged into main
+[ ] Two conflict branches created from the same base
+[ ] Merge conflict shown in README.md
+[ ] Conflict markers removed and resolution committed
+[ ] Resolved branch merged into main
+[ ] git push origin main completed
+[ ] git pull origin main completed
+[ ] git log --oneline --graph --decorate captured
+[ ] git branch --all captured
+[ ] git remote -v captured
+[ ] git status captured
