@@ -65,14 +65,14 @@ public class PaymentApp {
 
         System.out.println(
         "User ID: " + customer.getId()
-        + ", Name: " + customer.getName()
-        + ", Role: " + customer.getRole()
+         + ", Name: " + customer.getName()
+         + ", Role: " + customer.getRole()
         );
 
         System.out.println(
         "User ID: " + admin.getId()
-        + ", Name: " + admin.getName()
-        + ", Role: " + admin.getRole()
+         + ", Name: " + admin.getName()
+         + ", Role: " + admin.getRole()
         );
 
     }

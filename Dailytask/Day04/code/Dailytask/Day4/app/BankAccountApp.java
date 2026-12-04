@@ -36,7 +36,7 @@ public class BankAccountApp {
         service.showAccountDetails(account);
 
         System.out.println("\nTotal accounts created: "
-        + BankAccount.getAccountCount());
+         + BankAccount.getAccountCount());
 
     }
 

@@ -98,7 +98,7 @@ public class ATMSimulator {
 
                 if (deposit > 0) {
 
-                    balance += deposit;
+                    balance + = deposit;
 
                     System.out.println("Deposit successful.");
 
@@ -130,7 +130,7 @@ public class ATMSimulator {
                 }
                 else {
 
-                    balance -= withdrawal;
+                    balance - = withdrawal;
 
                     System.out.println("Withdrawal successful.");
 
@@ -145,7 +145,7 @@ public class ATMSimulator {
 
                 int[] transactions = {
 
-                    1000, -500, 2000, -1000
+                    1000, - 500, 2000, - 1000
                 }
                 ;
 

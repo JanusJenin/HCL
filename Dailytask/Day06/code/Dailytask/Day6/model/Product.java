@@ -49,7 +49,7 @@ public class Product {
 
     public void reduceStock(int quantity) {
 
-        stock -= quantity;
+        stock - = quantity;
 
     }
 

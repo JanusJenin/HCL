@@ -55,10 +55,10 @@ public class OrderProcessingApp {
             if (e.getCause() != null) {
 
                 System.out.println("Original cause: "
-                + e.getCause().getClass().getSimpleName());
+                 + e.getCause().getClass().getSimpleName());
 
                 System.out.println("Cause message: "
-                + e.getCause().getMessage());
+                 + e.getCause().getMessage());
 
             }
 
@@ -113,10 +113,10 @@ public class OrderProcessingApp {
             if (e.getCause() != null) {
 
                 System.out.println("Original cause: "
-                + e.getCause().getClass().getSimpleName());
+                 + e.getCause().getClass().getSimpleName());
 
                 System.out.println("Cause message: "
-                + e.getCause().getMessage());
+                 + e.getCause().getMessage());
 
             }
 
@@ -148,7 +148,7 @@ public class OrderProcessingApp {
             if (e.getCause() != null) {
 
                 System.out.println("Original cause: "
-                + e.getCause().getClass().getSimpleName());
+                 + e.getCause().getClass().getSimpleName());
 
             }
 

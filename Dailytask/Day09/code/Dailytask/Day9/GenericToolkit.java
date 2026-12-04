@@ -10,7 +10,7 @@ class Box<T extends Number> {
 
     private final T value;
     Box(T value) {
-        this.value=value;
+        this.value = value;
     }
 
     double asDouble() {
@@ -28,7 +28,7 @@ interface CrudRepository<T, ID> {
 
 class InMemoryRepository<T, ID> implements CrudRepository<T, ID> {
 
-    private final Map<ID, T> data=new HashMap<>();
+    private final Map<ID, T> data = new HashMap<>();
 
     public void save(ID id, T value) {
         data.put(id, value);
@@ -39,7 +39,7 @@ class InMemoryRepository<T, ID> implements CrudRepository<T, ID> {
     }
 
     public boolean deleteById(ID id) {
-        return data.remove(id)!=null;
+        return data.remove(id) != null;
     }
 
 }
@@ -47,12 +47,12 @@ class InMemoryRepository<T, ID> implements CrudRepository<T, ID> {
 public class GenericToolkit {
 
     static <T extends Comparable<T>> T max(T a, T b) {
-        return a.compareTo(b)>=0?a:b;
+        return a.compareTo(b) >= 0?a:b;
     }
 
     static double sum(List<? extends Number> values) {
-        double total=0;
-        for(Number n:values)total+=n.doubleValue();
+        double total = 0;
+        for (Number n:values)total + = n.doubleValue();
         return total;
     }
 
@@ -65,17 +65,17 @@ public class GenericToolkit {
 
         System.out.println(new Pair<>("Janus", 101));
 
-        System.out.println("Box: "+new Box<>(95).asDouble());
+        System.out.println("Box: " + new Box<>(95).asDouble());
 
-        System.out.println("Max: "+max(42, 75));
+        System.out.println("Max: " + max(42, 75));
 
-        System.out.println("Sum: "+sum(List.of(10.5, 20.0, 5.5)));
+        System.out.println("Sum: " + sum(List.of(10.5, 20.0, 5.5)));
 
-        List<Number> values=new ArrayList<>();
+        List<Number> values = new ArrayList<>();
         addDefaults(values);
         System.out.println(values);
 
-        CrudRepository<String, Integer> repo=new InMemoryRepository<>();
+        CrudRepository<String, Integer> repo = new InMemoryRepository<>();
 
         repo.save(101, "Janus");
         System.out.println(repo.findById(101).orElse("Not found"));

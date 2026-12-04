@@ -71,7 +71,7 @@ public class BankAccount {
 
         }
 
-        balance += amount;
+        balance + = amount;
 
         return true;
 
@@ -85,7 +85,7 @@ public class BankAccount {
 
         }
 
-        balance -= amount;
+        balance - = amount;
 
         return true;
 

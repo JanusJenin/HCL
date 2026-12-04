@@ -29,7 +29,7 @@ public abstract class Payment extends BaseEntity {
 
         System.out.println(
         "Payment amount: Rs. " + amount
-        + ", Reference: " + reference
+         + ", Reference: " + reference
         );
 
     }

@@ -29,7 +29,7 @@ public class MonthlyUsageAnalyser {
         // Calculate total, maximum and minimum
         for (int usage : monthlyUsage) {
 
-            total += (long) usage;
+            total + = (long) usage;
 
             if (usage > max) {
 

@@ -20,7 +20,7 @@ public class OrderApp {
 
             System.out.println();
 
-            Order order2 = new Order(102, -500.0);
+            Order order2 = new Order(102, - 500.0);
 
             service.processOrder(order2);
 
