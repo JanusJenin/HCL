@@ -1,14 +1,23 @@
-# Day01 – Java Platform Information
+# Day01 – Platform information and JVM runtime properties
 
-**Main class:** `Dailytask.Day1.PlatformInfo`
+## Overview
+Reads Java version, operating system, processor count and JVM heap-memory metrics.
 
-## Run in Windows PowerShell
+## Contents
+- `code/` – Java source files (package names match their directory paths).
+- `output/output.txt` – representative console output for the main program.
+- `PROJECT-REVIEW.md` – implementation summary and review notes.
 
+## Requirements
+- JDK 21 or later
+- Windows PowerShell
+
+## Compile and run
 Open PowerShell in this day folder and run:
 
 ```powershell
-javac -d out (Get-ChildItem -Recurse -Filter *.java | ForEach-Object FullName)
-java -cp out Dailytask.Day1.PlatformInfo
+javac -d build (Get-ChildItem .\code -Recurse -Filter *.java | ForEach-Object FullName)
+java -cp build Dailytask.Day1.PlatformInfo
 ```
 
-The source files are under `src/main/java` and their folder paths match their Java package declarations. The `out` folder contains compiled classes and should not be committed.
+Day 3 accepts interactive input. For runtime-dependent values (memory, dates, timings), see the notes in the output file.

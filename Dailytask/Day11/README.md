@@ -1,14 +1,23 @@
-# Day11 – AI-assisted Core Java review – Student and StudentService
+# Day11 – Student validation and service layer
 
-**Main class:** `Dailytask.Day11.StudentApp`
+## Overview
+Validates student details, prevents duplicate IDs, looks up records with Optional and sorts students.
 
-## Run in Windows PowerShell
+## Contents
+- `code/` – Java source files (package names match their directory paths).
+- `output/output.txt` – representative console output for the main program.
+- `PROJECT-REVIEW.md` – implementation summary and review notes.
 
+## Requirements
+- JDK 21 or later
+- Windows PowerShell
+
+## Compile and run
 Open PowerShell in this day folder and run:
 
 ```powershell
-javac -d out (Get-ChildItem -Recurse -Filter *.java | ForEach-Object FullName)
-java -cp out Dailytask.Day11.StudentApp
+javac -d build (Get-ChildItem .\code -Recurse -Filter *.java | ForEach-Object FullName)
+java -cp build Dailytask.Day11.StudentApp
 ```
 
-The source files are under `src/main/java` and their folder paths match their Java package declarations. The `out` folder contains compiled classes and should not be committed.
+Day 3 accepts interactive input. For runtime-dependent values (memory, dates, timings), see the notes in the output file.

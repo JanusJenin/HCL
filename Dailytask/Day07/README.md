@@ -1,14 +1,23 @@
 # Day07 – Collections, sorting, Comparable and Comparator
 
-**Main class:** `Dailytask.Day7.CollectionSortingDemo`
+## Overview
+Sorts arrays, collections and Room objects by room number and price.
 
-## Run in Windows PowerShell
+## Contents
+- `code/` – Java source files (package names match their directory paths).
+- `output/output.txt` – representative console output for the main program.
+- `PROJECT-REVIEW.md` – implementation summary and review notes.
 
+## Requirements
+- JDK 21 or later
+- Windows PowerShell
+
+## Compile and run
 Open PowerShell in this day folder and run:
 
 ```powershell
-javac -d out (Get-ChildItem -Recurse -Filter *.java | ForEach-Object FullName)
-java -cp out Dailytask.Day7.CollectionSortingDemo
+javac -d build (Get-ChildItem .\code -Recurse -Filter *.java | ForEach-Object FullName)
+java -cp build Dailytask.Day7.CollectionSortingDemo
 ```
 
-The source files are under `src/main/java` and their folder paths match their Java package declarations. The `out` folder contains compiled classes and should not be committed.
+Day 3 accepts interactive input. For runtime-dependent values (memory, dates, timings), see the notes in the output file.
