@@ -1,7 +1,7 @@
-package Dailytask.Day04.app;
+package Dailytask.Day4.app;
 
-import Dailytask.Day04.model.BankAccount;
-import Dailytask.Day04.service.BankAccountService;
+import Dailytask.Day4.model.BankAccount;
+import Dailytask.Day4.service.BankAccountService;
 
 public class BankAccountApp {
 

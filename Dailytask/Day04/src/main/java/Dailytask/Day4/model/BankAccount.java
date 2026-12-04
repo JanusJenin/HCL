@@ -1,4 +1,4 @@
-package Dailytask.Day04.model;
+package Dailytask.Day4.model;
 
 import java.util.Objects;
 

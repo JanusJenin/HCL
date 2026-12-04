@@ -1,4 +1,4 @@
-package Dailytask.Day03;
+package Dailytask.Day3;
 
 import java.util.Scanner;
 

@@ -1,4 +1,4 @@
-package Dailytask.Day02;
+package Dailytask.Day2;
 
 public class MonthlyUsageAnalyser {
     public static void main(String[] args) {
