@@ -7,4 +7,9 @@ ID: 201 | Name: Kavin    | Marks: 82
 ID: 202 | Name: Meena    | Marks: 74
 ID: 203 | Name: Nila     | Marks: 91
 
+===== STUDENTS WHO PASSED =====
+ID: 201 | Name: Kavin    | Marks: 82
+ID: 202 | Name: Meena    | Marks: 74
+ID: 203 | Name: Nila     | Marks: 91
+
 Search result: Meena scored 74
