@@ -2,7 +2,7 @@ package Dailytask.Day6.app;
 import Dailytask.Day6.model.Product;
 import Dailytask.Day6.service.OrderProcessor;
 import Dailytask.Day6.exception.InsufficientStockException;
-import exception.InvalidQuantityException;
+import Dailytask.Day6.exception.InvalidQuantityException;
 public class OrderProcessingApp {
     public static void main(String[] args) {
         Product product =

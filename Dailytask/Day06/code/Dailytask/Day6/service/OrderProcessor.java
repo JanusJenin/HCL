@@ -1,7 +1,7 @@
 package Dailytask.Day6.service;
 import Dailytask.Day6.model.Product;
 import Dailytask.Day6.exception.InsufficientStockException;
-import exception.InvalidQuantityException;
+import Dailytask.Day6.exception.InvalidQuantityException;
 public class OrderProcessor {
     // Accept quantity as text and convert it to an integer
     public void processOrder(Product product, String quantityText)
