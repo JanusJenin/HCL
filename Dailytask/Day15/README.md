@@ -1,12 +1,14 @@
-# Day 15 – Optional & Date/Time
+# Day15 – Optional, LocalDate, Duration and time zones
 
-**Topics:** Optional lookup and orElseThrow, LocalDate, plusMonths, Duration, ZonedDateTime, ZoneId and DateTimeFormatter.
+**Main class:** `Dailytask.Day15.SubscriptionCalculator`
 
-**Run**
-```bash
-cd src/main/java
-javac SubscriptionCalculator.java
-java SubscriptionCalculator
+## Run in Windows PowerShell
+
+Open PowerShell in this day folder and run:
+
+```powershell
+javac -d out (Get-ChildItem -Recurse -Filter *.java | ForEach-Object FullName)
+java -cp out Dailytask.Day15.SubscriptionCalculator
 ```
 
-The example subscription starts on 1 December 2026. Remaining days change based on the date when you run the program.
+The source files are under `src/main/java` and their folder paths match their Java package declarations. The `out` folder contains compiled classes and should not be committed.

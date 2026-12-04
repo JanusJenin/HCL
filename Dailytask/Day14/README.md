@@ -1,12 +1,14 @@
-# Day 14 – Streams API
+# Day14 – Streams API and collectors for sales analytics
 
-**Topics:** filter, map, sorted, distinct, limit, average, groupingBy, partitioningBy, summingDouble and joining.
+**Main class:** `Dailytask.Day14.SalesAnalytics`
 
-**Run**
-```bash
-cd src/main/java
-javac SalesAnalytics.java
-java SalesAnalytics
+## Run in Windows PowerShell
+
+Open PowerShell in this day folder and run:
+
+```powershell
+javac -d out (Get-ChildItem -Recurse -Filter *.java | ForEach-Object FullName)
+java -cp out Dailytask.Day14.SalesAnalytics
 ```
 
-The small fixed dataset makes the report results easy to verify. Parallel streams are not automatically faster; benchmark only with sufficiently large workloads.
+The source files are under `src/main/java` and their folder paths match their Java package declarations. The `out` folder contains compiled classes and should not be committed.

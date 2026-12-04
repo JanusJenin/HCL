@@ -1,12 +1,14 @@
-# Day 8 – Collections Framework: Part 2
+# Day08 – Map, TreeMap, Comparable and Comparator
 
-**Topics:** HashMap lookup and frequency counting with merge(), TreeMap sorting, Comparable, Comparator chains, and the equals/hashCode contract.
+**Main class:** `Dailytask.Day8.EmployeeDirectory`
 
-**Run**
-```bash
-cd src/main/java
-javac EmployeeDirectory.java
-java EmployeeDirectory
+## Run in Windows PowerShell
+
+Open PowerShell in this day folder and run:
+
+```powershell
+javac -d out (Get-ChildItem -Recurse -Filter *.java | ForEach-Object FullName)
+java -cp out Dailytask.Day8.EmployeeDirectory
 ```
 
-Employee ID is the natural order. Salary and salary-then-name are additional Comparator-based orders.
+The source files are under `src/main/java` and their folder paths match their Java package declarations. The `out` folder contains compiled classes and should not be committed.

@@ -1,33 +1,14 @@
+# Day05 – Inheritance, polymorphism, interfaces and Strategy pattern
 
-Day 5 - Inheritance, Polymorphism and Payment Strategy
+**Main class:** `Dailytask.Day5.app.PaymentApp`
 
-UML Class Sketch
+## Run in Windows PowerShell
 
-text
-BaseEntity
-    |
-    +-- Payment (abstract)
-    |      |
-    |      +-- CardPayment ---- implements Refundable
-    |      +-- UPIPayment
-    |      +-- CashPayment
-    |
-    +-- User (abstract)
-           |
-           +-- Customer
-           +-- Admin
+Open PowerShell in this day folder and run:
 
-PaymentStrategy (interface)
-    |
-    +-- CardPaymentStrategy
-    +-- UpiPaymentStrategy
+```powershell
+javac -d out (Get-ChildItem -Recurse -Filter *.java | ForEach-Object FullName)
+java -cp out Dailytask.Day5.app.PaymentApp
+```
 
-
-Concepts Covered
-- Inheritance and abstract classes
-- Method overloading and overriding
-- Runtime polymorphism
-- Refundable interface
-- Strategy Pattern
-- User role hierarchy
-- Git branching and merging
+The source files are under `src/main/java` and their folder paths match their Java package declarations. The `out` folder contains compiled classes and should not be committed.

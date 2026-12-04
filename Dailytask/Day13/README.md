@@ -1,12 +1,14 @@
-# Day 13 – Functional Programming
+# Day13 – Functional interfaces, lambdas and method references
 
-**Topics:** Lambdas, method references, Predicate, Function, Consumer, Supplier and predicate composition.
+**Main class:** `Dailytask.Day13.ProductFilterEngine`
 
-**Run**
-```bash
-cd src/main/java
-javac ProductFilterEngine.java
-java ProductFilterEngine
+## Run in Windows PowerShell
+
+Open PowerShell in this day folder and run:
+
+```powershell
+javac -d out (Get-ChildItem -Recurse -Filter *.java | ForEach-Object FullName)
+java -cp out Dailytask.Day13.ProductFilterEngine
 ```
 
-The product filter combines affordability, availability and category rules.
+The source files are under `src/main/java` and their folder paths match their Java package declarations. The `out` folder contains compiled classes and should not be committed.

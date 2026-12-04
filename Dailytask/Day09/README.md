@@ -1,16 +1,14 @@
-# Day 9 – Generics
+# Day09 – Generics, bounded types, wildcards and repository pattern
 
-**Topics:** Generic Pair, bounded Box, bounded generic method, wildcards/PECS, and reusable CrudRepository<T,ID> with an InMemoryRepository.
+**Main class:** `Dailytask.Day9.GenericToolkit`
 
-- `? extends Number`: read values as Number.
-- `? super Integer`: safely add Integer values.
-- Optional is used for a lookup that may not find a record.
+## Run in Windows PowerShell
 
-**Run**
-```bash
-cd src/main/java
-javac GenericToolkit.java
-java GenericToolkit
+Open PowerShell in this day folder and run:
+
+```powershell
+javac -d out (Get-ChildItem -Recurse -Filter *.java | ForEach-Object FullName)
+java -cp out Dailytask.Day9.GenericToolkit
 ```
 
-For CSV input, use try-with-resources (for example, Files.newBufferedReader) so the reader closes automatically. This construct also works with AutoCloseable.
+The source files are under `src/main/java` and their folder paths match their Java package declarations. The `out` folder contains compiled classes and should not be committed.

@@ -1,38 +1,14 @@
-Day 4 - Object-Oriented Programming in Java
+# Day04 – Classes, objects, constructors, encapsulation and services
 
-Project: Bank Account Management System
+**Main class:** `Dailytask.Day4.app.BankAccountApp`
 
-Concepts Practised
-- Classes, objects, fields, and methods
-- Encapsulation using private fields and public getters
-- Constructor overloading and constructor chaining using `this()`
-- Static variables and methods
-- Deposit and withdrawal validation
-- `equals()` and `hashCode()`
-- Separation of model, service, and application layers
+## Run in Windows PowerShell
 
-Project Structure
-- `model/BankAccount.java` - Stores account details and manages balance operations.
-- `service/BankAccountService.java` - Handles account display, deposits, and withdrawals.
-- `app/BankAccountApp.java` - Runs and tests the application.
+Open PowerShell in this day folder and run:
 
-Test Results
-- Initial balance: Rs. 5000.00
-- Deposit Rs. 1000.00: Successful
-- Withdraw Rs. 500.00: Successful
-- Withdrawal exceeding the balance: Rejected
-- Zero-value deposit: Rejected
-- Final balance: Rs. 5500.00
+```powershell
+javac -d out (Get-ChildItem -Recurse -Filter *.java | ForEach-Object FullName)
+java -cp out Dailytask.Day4.app.BankAccountApp
+```
 
-How to Compile and Run
-Compile the Java files from the HCL project root:
-
-powershell
-javac -d Dailytask\Day4\out Dailytask\Day4\src\main\java\model\BankAccount.java Dailytask\Day4\src\main\java\service\BankAccountService.java Dailytask\Day4\src\main\java\app\BankAccountApp.java
-
-
-Run the application:
-
-powershell
-java -cp Dailytask\Day4\out app.BankAccountApp
-
+The source files are under `src/main/java` and their folder paths match their Java package declarations. The `out` folder contains compiled classes and should not be committed.

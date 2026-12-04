@@ -1,12 +1,14 @@
-# Day 16 – Concurrency Essentials
+# Day16 – ExecutorService, Future and CompletableFuture
 
-**Topics:** ExecutorService, Callable/Future, CompletableFuture.supplyAsync(), allOf(), exceptionally() and timing comparisons.
+**Main class:** `Dailytask.Day16.PriceAggregator`
 
-**Run**
-```bash
-cd src/main/java
-javac PriceAggregator.java
-java PriceAggregator
+## Run in Windows PowerShell
+
+Open PowerShell in this day folder and run:
+
+```powershell
+javac -d out (Get-ChildItem -Recurse -Filter *.java | ForEach-Object FullName)
+java -cp out Dailytask.Day16.PriceAggregator
 ```
 
-Simulated I/O calls should generally finish faster when run concurrently. Timings vary by machine. One supplier intentionally fails and is handled with a fallback result.
+The source files are under `src/main/java` and their folder paths match their Java package declarations. The `out` folder contains compiled classes and should not be committed.

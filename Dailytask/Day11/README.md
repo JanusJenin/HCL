@@ -1,12 +1,14 @@
-# Day 11 – AI Integration (Core Java)
+# Day11 – AI-assisted Core Java review – Student and StudentService
 
-Student POJO and StudentService example covering validation, encapsulation, duplicate-ID checks, Optional lookup and sorted output.
+**Main class:** `Dailytask.Day11.StudentApp`
 
-**Run**
-```bash
-cd src/main/java
-javac StudentApp.java
-java StudentApp
+## Run in Windows PowerShell
+
+Open PowerShell in this day folder and run:
+
+```powershell
+javac -d out (Get-ChildItem -Recurse -Filter *.java | ForEach-Object FullName)
+java -cp out Dailytask.Day11.StudentApp
 ```
 
-Complete AI-USAGE.md after performing the real Copilot prompt-and-review exercise. The five AI findings must come from that session, not be invented.
+The source files are under `src/main/java` and their folder paths match their Java package declarations. The `out` folder contains compiled classes and should not be committed.

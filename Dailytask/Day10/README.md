@@ -1,15 +1,14 @@
-# Day 10 – Memory Management
+# Day10 – Stack, heap, garbage collection and memory management
 
-**Topics:** Stack frames vs heap objects, reachability and garbage collection, memory pitfalls, StringBuilder, and Integer caching.
+**Main class:** `Dailytask.Day10.MemoryManagementLab`
 
-**Run**
-```bash
-cd src/main/java
-javac MemoryManagementLab.java
-java MemoryManagementLab
-java -Xlog:gc MemoryManagementLab
+## Run in Windows PowerShell
+
+Open PowerShell in this day folder and run:
+
+```powershell
+javac -d out (Get-ChildItem -Recurse -Filter *.java | ForEach-Object FullName)
+java -cp out Dailytask.Day10.MemoryManagementLab
 ```
 
-Compare the two string-building timings. Wrapper identity is not numeric equality; use equals() or primitive values.
-
-Optional trainer experiments may use -Xss256k for StackOverflowError and -Xmx64m for OutOfMemoryError. Run deliberate failure experiments separately because they terminate the process.
+The source files are under `src/main/java` and their folder paths match their Java package declarations. The `out` folder contains compiled classes and should not be committed.

@@ -1,18 +1,14 @@
-# Day 12 – Assessment 1: Core Java Checkpoint
+# Day12 – Assessment 1 – Core Java checkpoint
 
-Practice integration example using a record, constructor validation, collections, streams, Comparator and Optional.
+**Main class:** `Dailytask.Day12.CoreJavaCheckpoint`
 
-**Run**
-```bash
-cd src/main/java
-javac CoreJavaCheckpoint.java
-java CoreJavaCheckpoint
+## Run in Windows PowerShell
+
+Open PowerShell in this day folder and run:
+
+```powershell
+javac -d out (Get-ChildItem -Recurse -Filter *.java | ForEach-Object FullName)
+java -cp out Dailytask.Day12.CoreJavaCheckpoint
 ```
 
-**Formal assessment checklist from the Daily Plan**
-- [ ] Complete the 3-hour practical using two core flows of the allocated project.
-- [ ] Demonstrate fundamentals, OOP design, exception handling and collections.
-- [ ] Integrate Days 1–11 into the project.
-- [ ] Add the v1.0-core-java tag only after the checkpoint is actually completed.
-
-This practice program does not mean the formal assessment has been taken or marked.
+The source files are under `src/main/java` and their folder paths match their Java package declarations. The `out` folder contains compiled classes and should not be committed.
