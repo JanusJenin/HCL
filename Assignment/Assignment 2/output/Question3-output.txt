@@ -1,0 +1,17 @@
+===== STUDENT GRADE REPORT =====
+ID: 101 | Name: Anu      | Marks: 85 | Grade: A
+ID: 102 | Name: Bala     | Marks: 42 | Grade: F
+ID: 103 | Name: Charan   | Marks: 76 | Grade: B
+ID: 104 | Name: Divya    | Marks: 55 | Grade: D
+ID: 105 | Name: Ezhil    | Marks: 91 | Grade: A
+ID: 106 | Name: Farah    | Marks: 38 | Grade: F
+ID: 107 | Name: Gokul    | Marks: 64 | Grade: C
+ID: 108 | Name: Harini   | Marks: 50 | Grade: D
+ID: 109 | Name: Ishaan   | Marks: 47 | Grade: F
+ID: 110 | Name: Jaya     | Marks: 73 | Grade: B
+
+===== CLASS SUMMARY =====
+Total students : 10
+Passed students: 7
+Average marks  : 62.10
+=========================

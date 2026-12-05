@@ -1,0 +1,26 @@
+DAY 18 - NORMALIZATION WORKSHOP
+================================
+
+Sample registration report
+--------------------------
+Registration | Student | Course             | Faculty   | Term      | Fee     | Status
+401          | Anu     | Java Programming   | Dr. Meena | 2026 Odd  | 4500.00 | PAID
+402          | Anu     | Database Systems   | Mr. Kumar | 2026 Odd  | 4000.00 | PENDING
+403          | Bala    | Java Programming   | Dr. Meena | 2026 Odd  | 4500.00 | PAID
+404          | Charan  | Database Systems   | Mr. Kumar | 2026 Odd  | 4000.00 | PAID
+
+Normalization result
+--------------------
+1NF: Each field contains one value; repeating course columns are removed.
+2NF: Student and course-offering details are separated from registration.
+3NF: Course and faculty attributes are stored in their own tables.
+     Course fee is stored against a course offering, not repeated per student.
+
+Tables created:
+student, faculty, course, course_offering, registration
+
+Relationship:
+student 1:N registration
+course 1:N course_offering
+faculty 1:N course_offering
+course_offering 1:N registration
