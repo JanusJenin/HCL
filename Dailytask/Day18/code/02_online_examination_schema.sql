@@ -1,7 +1,3 @@
--- Day 18: Project ER design for the Online Examination Platform (JFS-03).
--- Database: MySQL 8.x
--- Run this script in a fresh database.
-
 CREATE DATABASE IF NOT EXISTS online_examination;
 USE online_examination;
 
@@ -146,8 +142,6 @@ CREATE INDEX idx_assignment_student ON test_assignment(student_id);
 CREATE INDEX idx_attempt_status ON attempt(attempt_status);
 CREATE INDEX idx_answer_question ON attempt_answer(question_id);
 
--- A section-question junction is included to support multiple questions per section
--- and reuse of a question in more than one test section.
 CREATE TABLE section_question (
     section_id BIGINT NOT NULL,
     question_id BIGINT NOT NULL,
