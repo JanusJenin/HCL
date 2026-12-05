@@ -1,7 +1,3 @@
--- Day 18: Relational Database Concepts
--- Exercise 1: Convert a flat college registration sheet into 3NF.
--- Database: MySQL 8.x
-
 CREATE DATABASE IF NOT EXISTS college_registration_lab;
 USE college_registration_lab;
 
@@ -30,8 +26,6 @@ CREATE TABLE course (
     CONSTRAINT chk_course_credits CHECK (credits BETWEEN 1 AND 6)
 );
 
--- A course can be offered by different faculty members in different terms.
--- The fee belongs to an offering, not to a student registration.
 CREATE TABLE course_offering (
     offering_id INT PRIMARY KEY,
     course_id INT NOT NULL,
@@ -89,7 +83,6 @@ VALUES
     (403, 102, 301, '2026-12-02', 'PAID'),
     (404, 103, 302, '2026-12-02', 'PAID');
 
--- View registrations without storing repeated student, course or faculty details.
 SELECT
     r.registration_id,
     s.student_name,
@@ -105,7 +98,6 @@ JOIN course AS c ON c.course_id = co.course_id
 JOIN faculty AS f ON f.faculty_id = co.faculty_id
 ORDER BY r.registration_id;
 
--- Total registrations and collected fees by course.
 SELECT
     c.course_name,
     COUNT(r.registration_id) AS registration_count,
