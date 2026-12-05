@@ -1,0 +1,38 @@
+DAY 18 - ONLINE EXAMINATION PLATFORM DATABASE DESIGN
+=====================================================
+
+Project: Online Examination & Assessment Platform (JFS-03)
+
+Core tables:
+1. app_user
+2. question
+3. question_option
+4. tag
+5. question_tag
+6. exam_test
+7. test_section
+8. test_assignment
+9. section_question
+10. attempt
+11. attempt_answer
+12. exam_result
+
+Relationship cardinalities:
+app_user       1 : N question
+app_user       1 : N exam_test
+exam_test      1 : N test_section
+exam_test      1 : N test_assignment
+test_section   M : N question (section_question)
+question       M : N tag (question_tag)
+test_assignment 1 : N attempt
+attempt        1 : N attempt_answer
+attempt        1 : 0..1 exam_result
+question       1 : N question_option
+
+Keys and constraints:
+- Primary keys identify each row.
+- Email is a candidate key for app_user.
+- (question_id, tag_id) is a composite primary key in question_tag.
+- (test_id, student_id) prevents duplicate student assignments.
+- Foreign keys preserve referential integrity.
+- DECIMAL is used for marks; timestamps use DATETIME/TIMESTAMP.
