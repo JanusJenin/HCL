@@ -1,13 +1,8 @@
-package com.janus.assignment4;
-
 import org.junit.jupiter.api.Test;
-
 import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class ResultCalculatorTest {
-
     private final ResultCalculator calculator = new ResultCalculator();
 
     @Test
@@ -17,7 +12,6 @@ class ResultCalculatorTest {
                 new Student(2, "Meena", 70),
                 new Student(3, "Kavin", 90)
         );
-
         assertEquals(80.0, calculator.calculateAverage(students));
     }
 

@@ -1,5 +1,3 @@
-package com.janus.assignment4;
-
 public class Student {
     private final int id;
     private final String name;
@@ -11,15 +9,7 @@ public class Student {
         this.mark = mark;
     }
 
-    public int getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public double getMark() {
-        return mark;
-    }
+    public int getId() { return id; }
+    public String getName() { return name; }
+    public double getMark() { return mark; }
 }

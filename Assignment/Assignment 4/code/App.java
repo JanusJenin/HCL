@@ -1,9 +1,6 @@
-package com.janus.assignment4;
-
 import java.util.List;
 
 public class App {
-
     public static void main(String[] args) {
         List<Student> students = List.of(
                 new Student(101, "Arun", 80),
