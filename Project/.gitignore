@@ -1,0 +1,9 @@
+target/
+out/
+build/
+*.class
+.env
+.idea/
+.vscode/
+*.log
+.DS_Store

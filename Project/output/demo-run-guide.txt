@@ -1,0 +1,15 @@
+ONLINE EXAMINATION & ASSESSMENT PLATFORM
+
+Run the interactive Java demonstration:
+
+1. Open PowerShell in the Project folder.
+2. Run: mvn clean test
+3. Run: mvn exec:java
+4. Enter test ID 101.
+5. Answer using the displayed option numbers.
+6. For multi-select questions, enter numbers separated by commas.
+7. Press Enter without an answer to skip a question.
+
+The Java demonstration creates a test in memory each time it starts.
+Attempt and result data are not persisted by the Java demonstration.
+The SQL scripts create a separate MySQL schema and sample dataset.

@@ -1,114 +1,119 @@
-Online Examination and Assessment Platform
+# Online Examination & Assessment Platform
 
-Project Overview
+## Project overview
 
-A Java-based application that manages exams, questions, and answer validation. It demonstrates basic exam management, business rule validation, and exception handling.
+A Java 21 examination application demonstrating the core workflow of an online assessment: role validation, question-bank modelling, test availability, randomised attempts, answer saving, timed submission, scoring, result reporting and analytics.
 
-Features
+This is an advanced learning project and a runnable backend-domain prototype, not yet a deployed multi-user web service.
 
-- View available exams.
-- Start active exams.
-- Prevent users from starting inactive exams.
-- Handle invalid exam IDs.
-- Validate submitted answers.
-- Reject empty answers.
-- Accept answers regardless of uppercase or lowercase letters.
-- Recover from invalid menu inputs without terminating the application.
+## Current features
 
-Technologies Used
+- Admin, Faculty and Student role model with role checks in service methods.
+- MCQ, multi-select and true/false question types using a sealed interface.
+- QuestionFactory creates the correct question implementation.
+- Test sections, marks, difficulty, batch assignment and active date windows.
+- Student test listing restricted to the student's batch and active window.
+- Random question order for each attempt.
+- Answer validation and immutable answer snapshots.
+- Server-side Clock controls attempt deadlines.
+- Automatic submission when a save/resume operation detects an expired deadline.
+- Standard and negative-marking scoring strategies.
+- Java 21 pattern-matching switch evaluates sealed question types.
+- Streams and Collectors provide question grouping, topper ranking and difficulty summaries.
+- CompletableFuture supports asynchronous and bulk result evaluation.
+- Builder-style ResultReport creates formatted result output.
+- MySQL schema, constraints, indexes, seed data, joins, aggregations, views and transaction examples.
+- JUnit 5 tests for question validation and scoring rules.
 
-- Java
-- Java Collections Framework
-- Exception Handling
-- VS Code
+## Technology and concepts
 
-Project Structure
-
-```text
-src/main/java/
-├── app/
-│   └── ExaminationApp.java
-├── exception/
-│   ├── ExamNotAvailableException.java
-│   └── InvalidAnswerException.java
-├── model/
-│   ├── Exam.java
-│   └── Question.java
-├── repository/
-│   └── ExamRepository.java
-└── service/
-    ├── ExamService.java
-    └── AttemptService.java
-```
-
-Exception Handling
-
-- `ExamNotAvailableException`: Checked exception used when an inactive exam is requested.
-- `InvalidAnswerException`: Unchecked exception used when an empty answer is submitted.
-- `NumberFormatException`: Handles non-numeric exam ID input.
-- `IllegalArgumentException`: Handles an exam ID that does not exist.
-- `RuntimeException`: Handles other runtime errors in the menu flow.
-
-How to Run
-
-Open the terminal in the project root directory and run:
-
-```powershell
-javac -d out (Get-ChildItem -Recurse src\main\java -Filter *.java).FullName
-java -cp out app.ExaminationApp
-```
-
-Test Cases
-
-| Test | Expected Result |
+| Area | Concepts |
 |---|---|
-| View exams | Display all exams |
-| Start active exam | Exam starts successfully |
-| Start inactive exam | Display an exam error |
-| Enter an unknown exam ID | Display an error message |
-| Submit the correct answer | Display `Correct answer!` |
-| Submit a wrong answer | Display `Wrong answer!` |
-| Submit an empty answer | Display an answer error |
-| Enter an invalid menu choice | Display a message and show the menu again |
-| Enter text instead of an exam ID | Ask for a valid number |
-| Submit `java` instead of `Java` | Accept the answer |
+| Language | Java 21, records, sealed interfaces, pattern matching, switch expressions |
+| OOP | Encapsulation, composition, interfaces, service and repository layers |
+| Functional Java | Lambdas, Streams, Collectors, Optional-ready repository APIs |
+| Design patterns | Factory, Strategy, Repository and Builder-style report |
+| Concurrency | CompletableFuture and concurrent in-memory repositories |
+| Reliability | Custom exceptions, immutable collections, validation and Clock injection |
+| Build and tests | Maven, JUnit 5 |
+| Database | MySQL 8, primary/foreign keys, constraints, joins, indexes, views and transactions |
 
-Current Scope
+Java 21 supports records, sealed classes and pattern matching for switch as permanent language features. See the [Oracle Java 21 language documentation](https://docs.oracle.com/en/java/javase/21/language/toc.htm).
 
-This is an initial console-based version. Persistent database storage, candidate login, exam scheduling, scoring, and a graphical user interface can be added in future development.
-AI-Assisted Debugging Analysis — Test 1
+## Project structure
 
-Tool used: GitHub Copilot Chat
+~~~text
+Project/
+├── database/
+│   ├── 01_schema.sql
+│   ├── 02_sample_data.sql
+│   ├── 03_analytics.sql
+│   └── 04_transaction_lab.sql
+├── output/
+│   └── demo-run-guide.txt
+├── src/
+│   ├── main/java/com/janus/exam/
+│   │   ├── analytics/
+│   │   ├── app/
+│   │   ├── exception/
+│   │   ├── model/
+│   │   ├── repository/
+│   │   ├── service/
+│   │   └── strategy/
+│   └── test/java/com/janus/exam/
+├── .gitignore
+├── pom.xml
+└── README.md
+~~~
 
-Exception:`NumberFormatException`
+## Run the Java application
 
-Problem: The program attempts to convert the text `"abc"` into an integer using `Integer.parseInt()`. Since the text is not a valid integer, Java throws a `NumberFormatException`.
+Requirements: JDK 21 and Maven 3.9 or later.
 
-Copilot explanation verification:
-- Correctly identified the invalid numeric conversion as the cause.
-- Correctly recommended catching `NumberFormatException`.
-- Correctly explained that a loop can redisplay the menu after invalid input.
-- The reported line number must be checked against the actual source code because the stack trace was provided as a sample.
+Open PowerShell in the Project folder:
 
-Correctness assessment: The explanation is technically correct. The line number is not independently verified against an actual runtime stack trace.
+~~~powershell
+mvn clean test
+mvn exec:java
+~~~
 
-Project verification: The application's exam-ID input uses `Integer.parseInt()` and catches `NumberFormatException`. Testing with `abc` displayed `Please enter a valid number.` and returned to the menu without terminating the application.
-AI-Assisted Debugging Analysis — Test 2
+The app starts with a sample student and a sample test. Enter test ID 101. Select the option numbers displayed for each question. For multi-select questions, enter multiple numbers separated by commas. Press Enter to skip.
 
-Tool used: GitHub Copilot Chat
+The demonstration uses in-memory repositories, so attempts and results reset when the application exits.
 
-Exception:`NullPointerException`
+## Set up the MySQL database
 
-Problem:The program tries to call `getTitle()` on an `Exam` reference that is `null`. Since no object is available, Java cannot execute the method call.
+Requirements: MySQL 8.x and MySQL Workbench or MySQL command line.
 
-Copilot explanation verification:
-- Correctly explained what a `null` reference means.
-- Correctly identified why calling a method on a null reference causes a `NullPointerException`.
-- Correctly recommended checking for `null` before accessing the object.
-- Correctly stated that catching `NullPointerException` is possible, but preventing it with proper validation is preferable.
-- The reported line number must be checked against the actual source code because the stack trace was provided as a sample.
+Run these scripts in order:
 
-Correctness assessment:The explanation is technically correct. The line number is not independently verified against an actual runtime stack trace.
+1. database/01_schema.sql
+2. database/02_sample_data.sql
+3. database/03_analytics.sql
+4. database/04_transaction_lab.sql when practising transactions
 
-Project verification: `ExamRepository.findById()` returns `null` when an exam is not found. `ExamService.startExam()` checks whether the exam is `null` before accessing its details and throws an `IllegalArgumentException` if the exam does not exist. This prevents the described null-reference error in that flow.
+The sample user password values are placeholders (REPLACE_WITH_HASH), not usable login credentials. Replace them with secure password hashes before implementing authentication. Correct-answer flags are stored in the database and must remain server-side; do not expose them in a student-facing response before submission.
 
+## Important implementation boundaries
+
+This version is intentionally a Java console/backend-domain prototype.
+
+- The Java demonstration currently uses in-memory repositories. The SQL schema is prepared separately; JDBC persistence has not yet been wired into the Java repository interfaces.
+- Role checks demonstrate authorization rules but are not a substitute for secure authentication. Password hashing, sessions/tokens and account recovery are not implemented.
+- The server-side timer is enforced by the Java service in this local prototype. A deployed service must use a trusted server clock and persistent attempt state.
+- Autosave is performed when the student submits an answer in the console flow. A production web client would call the save endpoint periodically, for example every 30 seconds.
+- Randomisation currently changes question order. Per-question option shuffling and section-specific random pools can be added with the next enhancement.
+- The 300-concurrent-attempt requirement needs load testing and a deployed database-backed service; it is not claimed as verified here.
+- REST endpoints, Spring Boot microservices, Feign communication and browser-based UI are future stages because they require additional framework and web/API concepts.
+
+## Suggested next learning stages
+
+1. JDBC and transactions: implement MySQL-backed versions of the repository interfaces.
+2. JUnit and integration testing: add database-backed repository tests and timer boundary tests.
+3. Spring Boot and REST: expose the service methods as the requested API endpoints.
+4. Authentication: add password hashing, login sessions and role-based endpoint security.
+5. Frontend and deployment: build student/faculty screens, 30-second autosave, reconnect/resume and load testing.
+
+## Verification status
+
+The source, SQL scripts and tests are committed as project files. Run mvn clean test locally to verify the build in your environment. The sample output guide is a run instruction, not a captured execution transcript. Execute the SQL scripts in MySQL Workbench to verify the schema and query result grids.
