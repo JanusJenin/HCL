@@ -430,5 +430,3 @@ An index needs storage and must be updated whenever related table data is insert
 - A relational database system such as PostgreSQL, MySQL, or SQLite.
 - A SQL editor or database client.
 - Basic understanding of tables, rows, columns, and SQL statements.
-
-**Module 4 completed:** You have practiced relational table design, keys, constraints, filtering, joins, aggregation, and transaction control.
