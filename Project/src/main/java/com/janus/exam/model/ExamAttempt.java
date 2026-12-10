@@ -1,6 +1,8 @@
 package com.janus.exam.model;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 public record ExamAttempt(long id, long testId, long studentId, LocalDateTime startedAt,
@@ -11,7 +13,7 @@ public record ExamAttempt(long id, long testId, long studentId, LocalDateTime st
                 || deadline == null || !deadline.isAfter(startedAt)) {
             throw new IllegalArgumentException("Attempt details are invalid.");
         }
-        questionOrder = Map.copyOf(questionOrder);
+        questionOrder = Collections.unmodifiableMap(new LinkedHashMap<>(questionOrder));
         answers = Map.copyOf(answers);
     }
 
@@ -19,7 +21,7 @@ public record ExamAttempt(long id, long testId, long studentId, LocalDateTime st
         if (!questionOrder.containsKey(answer.questionId())) {
             throw new IllegalArgumentException("Question does not belong to this attempt.");
         }
-        var updated = new java.util.HashMap<>(answers);
+        var updated = new LinkedHashMap<>(answers);
         updated.put(answer.questionId(), answer);
         return new ExamAttempt(id, testId, studentId, startedAt, deadline,
                 questionOrder, updated, status);
