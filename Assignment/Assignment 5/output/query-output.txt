@@ -57,16 +57,17 @@ student who does not have an enrollment record.
 8. Course-wise report
 ---------------------
 course_name                    enrolled_students  average_marks
-Database Management Systems    4                  82.75
+Database Management Systems    4                  85.25
 Java Programming               4                  82.75
 Computer Networks              4                  74.75
 Python Programming             4                  82.50
-Software Engineering           4                  79.00
+Software Engineering           3                  79.00
 
 
 9. HAVING – courses with at least four students
 -----------------------------------------------
-All five courses meet the condition in this sample data.
+Four courses meet the condition. Software Engineering
+has three enrolled students and is not included.
 
 
 10. Transaction test
