@@ -1,0 +1,111 @@
+EXPECTED OUTPUT - QUESTION 2
+Online Course Enrollment and Analytics Management System
+
+Note: These are reference results calculated from the INSERT statements and queries in OnlineCourseEnrollment.sql. The SQL script has not been executed in MySQL Workbench. Run it locally and replace or supplement this file with screenshots or copied results from your actual execution.
+
+1. Student records
+10 rows inserted successfully.
+
+2. Course records
+5 rows inserted successfully.
+
+3. Enrollment records
+15 rows inserted successfully.
+
+4. Payment records
+15 rows inserted successfully.
+
+5. Students in the CSE department
+
++------------+--------------+
+| student_id | student_name |
++------------+--------------+
+| 1          | Arun Kumar   |
+| 4          | Divya Sri    |
+| 9          | Irfan A      |
++------------+--------------+
+
+6. Courses with fees between 5000 and 20000
+
++----------------------+----------------------+
+| course_name          | course_fee           |
++----------------------+----------------------+
+| Java Programming     | 12000.00             |
+| Database Management  | 8500.00              |
+| Python Development   | 15000.00             |
+| Web Development      | 18000.00             |
+| Data Analytics       | 20000.00             |
++----------------------+----------------------+
+
+7. Students enrolled in multiple courses
+
++------------+--------------+--------------+
+| student_id | student_name | course_count |
++------------+--------------+--------------+
+| 1          | Arun Kumar   | 3            |
+| 2          | Bala Murugan | 2            |
+| 3          | Charan Raj   | 2            |
+| 4          | Divya Sri    | 2            |
+| 5          | Elakkiya M   | 2            |
++------------+--------------+--------------+
+
+8. LEFT JOIN - all students, including students without enrollments
+
+The result contains 10 students. Student 10 (Janani P) has NULL enrollment_id, course_id and status because no enrollment is assigned to that student.
+
+9. Course-wise enrollment report
+
++----------------------+-------------------+
+| course_name          | total_enrollments |
++----------------------+-------------------+
+| Java Programming     | 4                 |
+| Database Management  | 3                 |
+| Python Development   | 3                 |
+| Web Development      | 3                 |
+| Data Analytics       | 2                 |
++----------------------+-------------------+
+
+10. Courses having more than three enrollments
+
++----------------------+-------------------+
+| course_name          | total_enrollments |
++----------------------+-------------------+
+| Java Programming     | 4                 |
++----------------------+-------------------+
+
+11. Total revenue from successful payments
+
++---------------+
+| total_revenue |
++---------------+
+| 134000.00     |
++---------------+
+
+12. StudentCoursePaymentView
+The view returns 15 enrollment rows with student name, course name, enrollment date and payment status.
+
+13. Index
+idx_enrollment_student_id is created on Enrollment(student_id).
+
+14. Transaction test
+COMMIT: Student ID 11 (Kavin Kumar) remains in the Student table.
+ROLLBACK: Student ID 12 (Test Student) is not stored.
+
+Verification query:
++------------+-------------+
+| student_id | student_name|
++------------+-------------+
+| 11         | Kavin Kumar |
++------------+-------------+
+
+15. Students who enrolled but have not completed payment
+
+The query returns the enrollments with PENDING or FAILED payment status. Based on the supplied data, these are enrollment IDs:
+1002 - Arun Kumar - PENDING
+1005 - Charan Raj - FAILED
+1008 - Divya Sri - PENDING
+1011 - Farhan Ali - PENDING
+1014 - Irfan A - FAILED
+1015 - Janani P - PENDING
+
+The last row is not returned by the LEFT JOIN query if Janani has no enrollment; therefore the expected rows for this query are the five listed enrollments above (1002, 1005, 1008, 1011 and 1014).
