@@ -1,0 +1,53 @@
+EXPECTED OUTPUT - QUESTION 1
+Student Performance Analytics and Management System
+
+Note: This is a prepared reference output based on the source code and sample records. It has not been captured from a local Java execution.
+
+STUDENT PERFORMANCE ANALYTICS
+---------------------------------------------
+
+All Student Records
+ID: 101 | Name: Arun            | Department: EIE      | Semester: 6 | Marks: 85.0, 90.0, 88.0 | Total: 263.0 | Percentage: 87.67%
+ID: 102 | Name: Bala            | Department: CSE      | Semester: 6 | Marks: 72.0, 78.0, 75.0 | Total: 225.0 | Percentage: 75.00%
+ID: 103 | Name: Charan          | Department: ECE      | Semester: 6 | Marks: 91.0, 87.0, 94.0 | Total: 272.0 | Percentage: 90.67%
+ID: 104 | Name: Divya           | Department: EIE      | Semester: 6 | Marks: 79.0, 82.0, 80.0 | Total: 241.0 | Percentage: 80.33%
+ID: 105 | Name: Elakkiya        | Department: CSE      | Semester: 6 | Marks: 88.0, 92.0, 90.0 | Total: 270.0 | Percentage: 90.00%
+ID: 106 | Name: Farhan          | Department: EEE      | Semester: 6 | Marks: 65.0, 70.0, 68.0 | Total: 203.0 | Percentage: 67.67%
+ID: 107 | Name: Gokul           | Department: ECE      | Semester: 6 | Marks: 76.0, 81.0, 79.0 | Total: 236.0 | Percentage: 78.67%
+ID: 108 | Name: Harini          | Department: EIE      | Semester: 6 | Marks: 95.0, 96.0, 93.0 | Total: 284.0 | Percentage: 94.67%
+ID: 109 | Name: Irfan           | Department: EEE      | Semester: 6 | Marks: 84.0, 80.0, 86.0 | Total: 250.0 | Percentage: 83.33%
+ID: 110 | Name: Janani          | Department: CSE      | Semester: 6 | Marks: 90.0, 89.0, 91.0 | Total: 270.0 | Percentage: 90.00%
+
+Students Scoring More Than 75%
+Arun, Charan, Divya, Elakkiya, Gokul, Harini, Irfan and Janani are displayed.
+Bala (75.00%) and Farhan (67.67%) are not included because the condition is strictly greater than 75%.
+
+Overall Average Percentage: 83.80%
+
+Highest Scoring Student
+ID: 108 | Name: Harini | Department: EIE | Semester: 6 | Marks: 95.0, 96.0, 93.0 | Total: 284.0 | Percentage: 94.67%
+
+Students Sorted by Total Marks
+1. Harini - 284.0
+2. Charan - 272.0
+3. Elakkiya - 270.0
+4. Janani - 270.0
+5. Arun - 263.0
+6. Irfan - 250.0
+7. Divya - 241.0
+8. Gokul - 236.0
+9. Bala - 225.0
+10. Farhan - 203.0
+
+Student Search
+Record found: ID 105, Elakkiya
+
+Department-wise Performance Report
+CSE | Students: 3 | Average: 85.00% | Highest: 90.00%
+ECE | Students: 2 | Average: 84.67% | Highest: 90.67%
+EIE | Students: 3 | Average: 87.56% | Highest: 94.67%
+EEE | Students: 2 | Average: 75.50% | Highest: 83.33%
+
+Performance report generated successfully.
+
+Note: Department report rows may appear in a different order because groupingBy does not guarantee map iteration order.
