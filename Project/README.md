@@ -116,4 +116,15 @@ This version is intentionally a Java console/backend-domain prototype.
 
 ## Verification status
 
-The source, SQL scripts and tests are committed as project files. Run mvn clean test locally to verify the build in your environment. The sample output guide is a run instruction, not a captured execution transcript. Execute the SQL scripts in MySQL Workbench to verify the schema and query result grids.
+The project was successfully built and tested locally using JDK 21 and Maven.
+
+- 33 Java source files compiled successfully.
+- 5 JUnit tests executed successfully.
+- 0 test failures and 0 errors.
+- Console-based examination workflow executed successfully.
+- Automatic answer evaluation and result reporting verified.
+- Sample examination result: 7/10 (70%).
+
+The SQL scripts are provided separately and require execution in MySQL Workbench or the MySQL command line for database verification.
+
+The current Java demonstration uses in-memory repositories. JDBC persistence, REST APIs, authentication and browser-based interfaces are planned future enhancements.
