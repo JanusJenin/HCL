@@ -1,32 +1,18 @@
 # Module 2 — Version Control with Git
 
 ## Learning outcome
-Track source-code changes, collaborate safely, and maintain a recoverable project history.
+Track code changes, collaborate safely, and maintain project history.
 
-## 1. Core lecture notes
+## Core notes
+- A **repository** stores project files and version history. `git init` creates one; `git clone` copies an existing repository.
+- The **working tree** contains your current files and edits. The **staging area** contains changes selected for the next commit.
+- `git add` stages changes, `git commit` saves them, `git push` uploads commits, and `git pull` fetches and integrates remote changes.
+- A **.gitignore** file excludes generated files, build folders, IDE settings, and local secrets.
+- **Branches** let you work independently. **Merge** combines branch histories; **rebase** replays commits on a new base and changes commit identities.
+- A **merge conflict** occurs when Git cannot combine changes automatically. Edit the file, remove conflict markers, test, stage, and commit the resolution.
+- SSH uses a key pair. Keep the private key secret; add only the public key to GitHub. Never commit passwords, tokens, or keys.
 
-- A **repository** stores project files and their version history. `git init` creates a local repository; `git clone <repository-url>` copies an existing repository.
-- The **working tree** contains the current project files and edits. The **staging area** contains selected changes prepared for the next commit. A **commit** records a snapshot in history.
-- `git add <file>` stages changes; `git commit -m "message"` records them; `git push` sends local commits to a remote; `git pull` fetches and integrates remote changes.
-- A `.gitignore` file excludes generated files, build folders, IDE settings, and local secrets from version control. It does not automatically untrack files already committed.
-- **Branches** let work proceed independently. **Merge** combines histories; **rebase** replays commits on a new base and creates new commit identities.
-- A **merge conflict** occurs when Git cannot automatically reconcile changes. Inspect conflict markers, choose the intended result, test it, stage the resolution, and complete the merge.
-- SSH authentication uses a key pair. Keep the private key private and add only the public key to the hosting service. Never commit passwords, tokens, or private keys.
-
-## 2. Common Git commands
-
-| Command | Purpose |
-|---|---|
-| `git status` | Show working-tree and staging-area status. |
-| `git add .` | Stage changes in the current directory and its subdirectories. |
-| `git commit -m "message"` | Save staged changes in local history. |
-| `git pull` | Fetch and integrate remote changes. |
-| `git push` | Send local commits to a remote. |
-| `git log --oneline --graph` | Display a compact commit history graph. |
-
-## 3. Instructor demonstration — create and merge a feature branch
-
-Run in Git Bash or a terminal with Git installed:
+## Instructor practical — create and merge a branch
 
 ```bash
 git init student-app
@@ -44,65 +30,54 @@ git remote add origin <repository-url>
 git push -u origin main
 ```
 
-Replace `<repository-url>` with your own remote repository URL. If your default branch is named `master`, rename it before pushing with `git branch -M main`.
+Replace `<repository-url>` with your repository URL. If needed, rename the default branch with `git branch -M main`.
 
-## 4. Student lab exercises
+## Student lab exercises
 
-### Exercise 1 — .gitignore for Java Maven
-Use [the Maven .gitignore file](lab-exercises/maven-project/.gitignore). Copy it to the root of a Java Maven project. It excludes `target/`, compiled `*.class` files, common IDE settings, logs, and local environment files. Run `git status` and confirm generated build files are ignored.
+### 1. Maven .gitignore
+Use the `.gitignore` file in this folder. It excludes Maven build output, compiled Java files, IDE settings, logs, and local environment files.
 
-### Exercise 2 — Create and resolve a merge conflict
-Follow [the conflict-practice instructions](lab-exercises/conflict-practice/README.md). Two branches change the same line. Merge one branch, inspect the conflict markers, choose the correct final content, remove the markers, test, stage, and commit the resolution.
+### 2. Resolve a merge conflict
+Create a repository and commit a file containing `Student status: Registered`. Create branch `feature/approved` and change the line to `Student status: Approved`; commit it. Switch to `main`, change the same line to `Student status: Pending`, and commit. Run:
 
-### Exercise 3 — Inspect Git history
-Follow [the history-practice instructions](lab-exercises/history-practice/README.md). Run:
+```bash
+git merge feature/approved
+```
+
+Open the conflicted file. Choose the final line `Student status: Approved`, remove all conflict markers (`<<<<<<<`, `=======`, `>>>>>>>`), save, then run:
+
+```bash
+git add student.txt
+git commit -m "Resolve merge conflict"
+git status
+```
+
+### 3. View Git history
 
 ```bash
 git log --oneline --graph
+```
+
+To include all branches:
+
+```bash
 git log --oneline --graph --all --decorate
 ```
 
-Identify commit messages, branch labels, and how the graph represents the history.
+Observe commit messages, branch labels, and how the graph connects commits.
 
-## 5. Quick knowledge check — answers
+## Knowledge check — answers
 
-**1. What is the difference between the working tree and staging area?**  
-The working tree contains the current files and edits. The staging area contains the changes selected for the next commit.
+1. **Working tree vs staging area:** The working tree contains current edits; the staging area contains changes selected for the next commit.
+2. **When use a branch?** To develop a feature, fix a bug, or experiment without directly changing the main branch.
+3. **Merge vs rebase:** Merge combines histories and may create a merge commit. Rebase replays commits on a new base and creates new commit identities.
+4. **Why never commit secrets?** Credentials can be exposed and copied. Deleting them later does not erase them from history. Revoke or rotate an exposed secret immediately.
 
-**2. When would you use a branch?**  
-Use a branch to develop a feature, fix a bug, or test an idea separately without directly changing the main branch.
-
-**3. How does merge differ from rebase?**  
-Merge combines branch histories and may create a merge commit. Rebase replays commits on a new base and creates new commit identities.
-
-**4. Why must secrets never be committed?**  
-Secrets such as passwords, tokens, and keys can be exposed and copied. Deleting them in a later commit does not erase them from earlier history. Revoke or rotate an exposed credential immediately.
-
-## 6. Useful safety checks
-
-Before committing, review changes:
+## Useful checks
 
 ```bash
 git status
 git diff
 git diff --staged
+git log --oneline --graph
 ```
-
-Before pushing, check recent history and status:
-
-```bash
-git log --oneline -5
-git status
-```
-
-If a secret is accidentally committed, revoke or rotate it immediately and follow your hosting provider's instructions for removing sensitive data from repository history.
-
-## 7. Completion checklist
-
-- [ ] Understand repository, working tree, staging area, and commits.
-- [ ] Practise add, commit, pull, and push.
-- [ ] Create and merge a feature branch.
-- [ ] Add a Maven `.gitignore`.
-- [ ] Resolve a merge conflict.
-- [ ] Inspect history with `git log --oneline --graph`.
-- [ ] Keep private keys and other secrets out of Git.
