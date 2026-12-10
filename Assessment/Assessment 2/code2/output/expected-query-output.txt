@@ -100,7 +100,7 @@ Verification query:
 
 15. Students who enrolled but have not completed payment
 
-The query returns the enrollments with PENDING or FAILED payment status. Based on the supplied data, these are enrollment IDs:
+The query returns six enrollments with PENDING or FAILED payment status. Based on the supplied data, these are enrollment IDs:
 1002 - Arun Kumar - PENDING
 1005 - Charan Raj - FAILED
 1008 - Divya Sri - PENDING
@@ -108,4 +108,4 @@ The query returns the enrollments with PENDING or FAILED payment status. Based o
 1014 - Irfan A - FAILED
 1015 - Arun Kumar - PENDING
 
-Janani P has no enrollment, so she does not appear in this query because the query uses INNER JOIN with Enrollment. The expected enrollment IDs are 1002, 1005, 1008, 1011 and 1015.
+Janani P has no enrollment, so she does not appear in this query because the query uses INNER JOIN with Enrollment. The expected enrollment IDs are 1002, 1005, 1008, 1011, 1014 and 1015.
