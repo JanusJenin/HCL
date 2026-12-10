@@ -1,0 +1,6 @@
+Expected checks
+Initial employee count: 30
+Employee 131: inserted, updated, temporary change rolled back, then deleted
+Final lookup for employee_id 131: 0 rows
+
+Illustrative notes only. Verify with MySQL Workbench.

@@ -1,0 +1,8 @@
+Expected plan review
+Query A filters orders by customer_id and an order_date range.
+Candidate index: idx_orders_customer_date (customer_id, order_date).
+
+Query B filters products by category_id and sorts by unit_price.
+Candidate index: idx_products_category_price (category_id, unit_price).
+
+The optimizer may choose a table scan for a small dataset. Check actual EXPLAIN output.
