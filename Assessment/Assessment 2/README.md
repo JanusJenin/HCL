@@ -11,7 +11,7 @@ This assessment contains two separate coding solutions.
 
 ## Requirements
 
-- Java 9 or later is required for the immutable collection used in Question 1. The program uses standard Java APIs and can be compiled with JDK 21.
+- Java 10 or later is required for the immutable collection used in Question 1. The program uses standard Java APIs and can be compiled with JDK 21.
 - MySQL 8.0 or later is recommended for Question 2.
 
 ## Run Question 1
