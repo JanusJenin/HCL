@@ -106,6 +106,6 @@ The query returns the enrollments with PENDING or FAILED payment status. Based o
 1008 - Divya Sri - PENDING
 1011 - Farhan Ali - PENDING
 1014 - Irfan A - FAILED
-1015 - Janani P - PENDING
+1015 - Arun Kumar - PENDING
 
-The last row is not returned by the LEFT JOIN query if Janani has no enrollment; therefore the expected rows for this query are the five listed enrollments above (1002, 1005, 1008, 1011 and 1014).
+Janani P has no enrollment, so she does not appear in this query because the query uses INNER JOIN with Enrollment. The expected enrollment IDs are 1002, 1005, 1008, 1011 and 1015.
