@@ -1,0 +1,84 @@
+Assignment 5 – Expected Query Output
+======================================
+
+Note:
+These are sample results based on the records in StudentCourse.sql.
+Run the SQL script in MySQL to generate your own actual output.
+
+
+1. Record counts
+----------------
+total_students
+--------------
+10
+
+total_courses
+-------------
+5
+
+
+2. WHERE – EIE students
+-----------------------
+student_id  student_name  department
+101         Arun Kumar    EIE
+106         Nila Devi     EIE
+110         Harini S      EIE
+
+
+3. IN – selected departments
+----------------------------
+The query returns students from EIE, CSE and ECE.
+
+
+4. BETWEEN – admission years 2022 to 2023
+----------------------------------------
+The query returns students admitted in 2022 and 2023.
+
+
+5. LIKE – names starting with A
+-------------------------------
+student_id  student_name
+101         Arun Kumar
+105         Ajay Kumar
+
+
+6. INNER JOIN – student course details
+---------------------------------------
+The query displays 20 enrollment rows with student name,
+course name, marks and grade.
+
+
+7. LEFT JOIN – all students
+---------------------------
+The query keeps every student in the result, including a
+student who does not have an enrollment record.
+
+
+8. Course-wise report
+---------------------
+course_name                    enrolled_students  average_marks
+Database Management Systems    4                  82.75
+Java Programming               4                  82.75
+Computer Networks              4                  74.75
+Python Programming             4                  82.50
+Software Engineering           4                  79.00
+
+
+9. HAVING – courses with at least four students
+-----------------------------------------------
+All five courses meet the condition in this sample data.
+
+
+10. Transaction test
+--------------------
+After COMMIT:
+test_id  description             amount
+1        Starting balance        5000.00
+2        Committed test record   1500.00
+
+After ROLLBACK:
+test_id  description             amount
+1        Starting balance        5000.00
+2        Committed test record   1500.00
+
+The temporary record with test_id 3 is not present.
