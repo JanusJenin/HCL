@@ -1,83 +1,51 @@
 # Module 2 — Version Control with Git
 
-## Learning outcome
-Track code changes, collaborate safely, and maintain project history.
+## Knowledge Test
 
-## Core notes
-- A **repository** stores project files and version history. `git init` creates one; `git clone` copies an existing repository.
-- The **working tree** contains your current files and edits. The **staging area** contains changes selected for the next commit.
-- `git add` stages changes, `git commit` saves them, `git push` uploads commits, and `git pull` fetches and integrates remote changes.
-- A **.gitignore** file excludes generated files, build folders, IDE settings, and local secrets.
-- **Branches** let you work independently. **Merge** combines branch histories; **rebase** replays commits on a new base and changes commit identities.
-- A **merge conflict** occurs when Git cannot combine changes automatically. Edit the file, remove conflict markers, test, stage, and commit the resolution.
-- SSH uses a key pair. Keep the private key secret; add only the public key to GitHub. Never commit passwords, tokens, or keys.
+**Instructions:** Answer the questions on your own without checking notes. Write your answers in your lab record. Run the practical tasks in a separate practice repository.
 
-## Instructor practical — create and merge a branch
+### Part A — Short-answer questions
 
-```bash
-git init student-app
-cd student-app
-echo "# Student App" > README.md
-git add README.md
-git commit -m "Add project README"
-git switch -c feature/profile
-echo "Student profile feature" > profile.txt
-git add profile.txt
-git commit -m "Add profile feature"
-git switch main
-git merge feature/profile
-git remote add origin <repository-url>
-git push -u origin main
-```
+1. What is Git, and why is it used?
+2. Differentiate the working tree and the staging area.
+3. What is the purpose of the `.gitignore` file?
+4. What is a Git branch, and when would you create one?
+5. Differentiate `git merge` and `git rebase`.
 
-Replace `<repository-url>` with your repository URL. If needed, rename the default branch with `git branch -M main`.
+### Part B — Git commands
 
-## Student lab exercises
+6. Write the Git commands to:
+   - Initialize a repository named `student-app`.
+   - Stage the `README.md` file.
+   - Commit it with the message `Add README`.
 
-### 1. Maven .gitignore
-Use the `.gitignore` file in this folder. It excludes Maven build output, compiled Java files, IDE settings, logs, and local environment files.
+7. Write the commands to create a branch named `feature/profile`, switch to it, and return to the `main` branch.
 
-### 2. Resolve a merge conflict
-Create a repository and commit a file containing `Student status: Registered`. Create branch `feature/approved` and change the line to `Student status: Approved`; commit it. Switch to `main`, change the same line to `Student status: Pending`, and commit. Run:
+8. Which command would you use to view the commit history as a graph?
 
-```bash
-git merge feature/approved
-```
+### Part C — Practical assessment
 
-Open the conflicted file. Choose the final line `Student status: Approved`, remove all conflict markers (`<<<<<<<`, `=======`, `>>>>>>>`), save, then run:
+9. Create a Java Maven `.gitignore` file. Include entries to ignore the Maven `target/` folder, Java `*.class` files, IDE settings, and local secret files.
 
-```bash
-git add student.txt
-git commit -m "Resolve merge conflict"
-git status
-```
+10. **Merge conflict task:** Create a repository with a file containing `Student status: Registered`. Create two branches and change that same line to different values. Merge the branches, resolve the conflict, and commit the final result. Write down the steps you followed.
 
-### 3. View Git history
+### Part D — Situation-based questions
 
-```bash
-git log --oneline --graph
-```
+11. You edited a file but have not run `git add`. Which Git area contains your changes?
 
-To include all branches:
+12. You accidentally committed an API key to a remote repository. Is deleting the key in a later commit enough? What should you do immediately?
 
-```bash
-git log --oneline --graph --all --decorate
-```
+13. Your teammate pushed new commits to the remote repository. Which command should you use to bring those changes into your local branch?
 
-Observe commit messages, branch labels, and how the graph connects commits.
+---
 
-## Knowledge check — answers
+**Submission checklist**
 
-1. **Working tree vs staging area:** The working tree contains current edits; the staging area contains changes selected for the next commit.
-2. **When use a branch?** To develop a feature, fix a bug, or experiment without directly changing the main branch.
-3. **Merge vs rebase:** Merge combines histories and may create a merge commit. Rebase replays commits on a new base and creates new commit identities.
-4. **Why never commit secrets?** Credentials can be exposed and copied. Deleting them later does not erase them from history. Revoke or rotate an exposed secret immediately.
+- [ ] Answered all short-answer questions.
+- [ ] Wrote the required Git commands.
+- [ ] Created a Maven `.gitignore` file.
+- [ ] Practised and resolved a merge conflict.
+- [ ] Inspected the commit graph using Git log.
+- [ ] Reviewed all answers before submission.
 
-## Useful checks
-
-```bash
-git status
-git diff
-git diff --staged
-git log --oneline --graph
-```
+**Note:** This is a self-assessment. Try every question first; check your notes only after completing the test.
