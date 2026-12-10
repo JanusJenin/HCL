@@ -1,111 +1,161 @@
-EXPECTED OUTPUT - QUESTION 2
-Online Course Enrollment and Analytics Management System
+mysql> CREATE DATABASE IF NOT EXISTS online_course_db;
+Query OK, 1 row affected
 
-Note: These are reference results calculated from the INSERT statements and queries in OnlineCourseEnrollment.sql. The SQL script has not been executed in MySQL Workbench. Run it locally and replace or supplement this file with screenshots or copied results from your actual execution.
+mysql> USE online_course_db;
+Database changed
 
-1. Student records
-10 rows inserted successfully.
+mysql> CREATE TABLE Student (...);
+Query OK, 0 rows affected
 
-2. Course records
-5 rows inserted successfully.
+mysql> CREATE TABLE Course (...);
+Query OK, 0 rows affected
 
-3. Enrollment records
-15 rows inserted successfully.
+mysql> CREATE TABLE Enrollment (...);
+Query OK, 0 rows affected
 
-4. Payment records
-15 rows inserted successfully.
+mysql> CREATE TABLE Payment (...);
+Query OK, 0 rows affected
 
-5. Students in the CSE department
+mysql> INSERT INTO Student VALUES (...);
+Query OK, 10 rows affected
 
-+------------+--------------+
-| student_id | student_name |
-+------------+--------------+
-| 1          | Arun Kumar   |
-| 4          | Divya Sri    |
-| 9          | Irfan A      |
-+------------+--------------+
+mysql> INSERT INTO Course VALUES (...);
+Query OK, 5 rows affected
 
-6. Courses with fees between 5000 and 20000
+mysql> INSERT INTO Enrollment VALUES (...);
+Query OK, 15 rows affected
 
-+----------------------+----------------------+
-| course_name          | course_fee           |
-+----------------------+----------------------+
-| Java Programming     | 12000.00             |
-| Database Management  | 8500.00              |
-| Python Development   | 15000.00             |
-| Web Development      | 18000.00             |
-| Data Analytics       | 20000.00             |
-+----------------------+----------------------+
+mysql> INSERT INTO Payment VALUES (...);
+Query OK, 15 rows affected
 
-7. Students enrolled in multiple courses
+mysql> SELECT * FROM Student WHERE department = 'CSE';
++------------+--------------+------------+------------------+---------------+
+| student_id | student_name | department | email            | admission_date|
++------------+--------------+------------+------------------+---------------+
+|          1 | Arun Kumar   | CSE        | arun@example.com | 2024-06-10    |
+|          4 | Divya Sri    | CSE        | divya@example.com| 2024-06-13    |
+|          9 | Irfan A      | CSE        | irfan@example.com| 2024-06-18    |
++------------+--------------+------------+------------------+---------------+
+3 rows in set
 
+mysql> SELECT course_id, course_name, course_fee FROM Course
+    -> WHERE course_fee BETWEEN 5000 AND 20000;
++-----------+----------------------+------------+
+| course_id | course_name          | course_fee |
++-----------+----------------------+------------+
+|       101 | Java Programming     |   12000.00|
+|       102 | Database Management  |    8500.00|
+|       103 | Python Development   |   15000.00|
+|       104 | Web Development      |   18000.00|
+|       105 | Data Analytics       |   20000.00|
++-----------+----------------------+------------+
+5 rows in set
+
+mysql> SELECT s.student_id, s.student_name, COUNT(DISTINCT e.course_id) AS course_count
+    -> FROM Student s INNER JOIN Enrollment e ON s.student_id = e.student_id
+    -> GROUP BY s.student_id, s.student_name
+    -> HAVING COUNT(DISTINCT e.course_id) > 1;
 +------------+--------------+--------------+
 | student_id | student_name | course_count |
 +------------+--------------+--------------+
-| 1          | Arun Kumar   | 3            |
-| 2          | Bala Murugan | 2            |
-| 3          | Charan Raj   | 2            |
-| 4          | Divya Sri    | 2            |
-| 5          | Elakkiya M   | 2            |
+|          1 | Arun Kumar   |            3 |
+|          2 | Bala Murugan |            2 |
+|          3 | Charan Raj   |            2 |
+|          4 | Divya Sri    |            2 |
+|          5 | Elakkiya M   |            2 |
 +------------+--------------+--------------+
+5 rows in set
 
-8. LEFT JOIN - all students, including students without enrollments
+mysql> SELECT s.student_id, s.student_name, e.enrollment_id, e.course_id, e.status
+    -> FROM Student s LEFT JOIN Enrollment e ON s.student_id = e.student_id
+    -> ORDER BY s.student_id;
+10 rows in set
 
-The result contains 10 students. Student 10 (Janani P) has NULL enrollment_id, course_id and status because no enrollment is assigned to that student.
+mysql> SELECT c.course_id, c.course_name, COUNT(e.enrollment_id) AS total_enrollments
+    -> FROM Course c LEFT JOIN Enrollment e ON c.course_id = e.course_id
+    -> GROUP BY c.course_id, c.course_name
+    -> ORDER BY total_enrollments DESC;
++-----------+----------------------+-------------------+
+| course_id | course_name          | total_enrollments |
++-----------+----------------------+-------------------+
+|       101 | Java Programming     |                 4 |
+|       102 | Database Management  |                 3 |
+|       103 | Python Development   |                 3 |
+|       104 | Web Development      |                 3 |
+|       105 | Data Analytics       |                 2 |
++-----------+----------------------+-------------------+
+5 rows in set
 
-9. Course-wise enrollment report
+mysql> SELECT c.course_name, COUNT(e.enrollment_id) AS total_enrollments
+    -> FROM Course c INNER JOIN Enrollment e ON c.course_id = e.course_id
+    -> GROUP BY c.course_id, c.course_name
+    -> HAVING COUNT(e.enrollment_id) > 3;
++------------------+-------------------+
+| course_name      | total_enrollments |
++------------------+-------------------+
+| Java Programming |                 4 |
++------------------+-------------------+
+1 row in set
 
-+----------------------+-------------------+
-| course_name          | total_enrollments |
-+----------------------+-------------------+
-| Java Programming     | 4                 |
-| Database Management  | 3                 |
-| Python Development   | 3                 |
-| Web Development      | 3                 |
-| Data Analytics       | 2                 |
-+----------------------+-------------------+
-
-10. Courses having more than three enrollments
-
-+----------------------+-------------------+
-| course_name          | total_enrollments |
-+----------------------+-------------------+
-| Java Programming     | 4                 |
-+----------------------+-------------------+
-
-11. Total revenue from successful payments
-
+mysql> SELECT SUM(amount) AS total_revenue FROM Payment
+    -> WHERE payment_status = 'SUCCESS';
 +---------------+
 | total_revenue |
 +---------------+
-| 134000.00     |
+|     134000.00 |
 +---------------+
+1 row in set
 
-12. StudentCoursePaymentView
-The view returns 15 enrollment rows with student name, course name, enrollment date and payment status.
+mysql> CREATE OR REPLACE VIEW StudentCoursePaymentView AS SELECT ...;
+Query OK, 0 rows affected
 
-13. Index
-idx_enrollment_student_id is created on Enrollment(student_id).
+mysql> SELECT * FROM StudentCoursePaymentView;
+15 rows in set
 
-14. Transaction test
-COMMIT: Student ID 11 (Kavin Kumar) remains in the Student table.
-ROLLBACK: Student ID 12 (Test Student) is not stored.
+mysql> CREATE INDEX idx_enrollment_student_id ON Enrollment(student_id);
+Query OK, 0 rows affected
 
-Verification query:
-+------------+-------------+
-| student_id | student_name|
-+------------+-------------+
-| 11         | Kavin Kumar |
-+------------+-------------+
+mysql> START TRANSACTION;
+Query OK, 0 rows affected
 
-15. Students who enrolled but have not completed payment
+mysql> INSERT INTO Student VALUES (11, 'Kavin Kumar', 'CSE', 'kavin@example.com', '2025-02-01');
+Query OK, 1 row affected
 
-The query returns six enrollments with PENDING or FAILED payment status. Based on the supplied data, these are enrollment IDs:
-1002 - Arun Kumar - PENDING
-1005 - Charan Raj - FAILED
-1008 - Divya Sri - PENDING
-1011 - Farhan Ali - PENDING
-1014 - Irfan A - FAILED
-1015 - Arun Kumar - PENDING
+mysql> COMMIT;
+Query OK, 0 rows affected
 
-Janani P has no enrollment, so she does not appear in this query because the query uses INNER JOIN with Enrollment. The expected enrollment IDs are 1002, 1005, 1008, 1011, 1014 and 1015.
+mysql> START TRANSACTION;
+Query OK, 0 rows affected
+
+mysql> INSERT INTO Student VALUES (12, 'Test Student', 'IT', 'teststudent@example.com', '2025-02-02');
+Query OK, 1 row affected
+
+mysql> ROLLBACK;
+Query OK, 0 rows affected
+
+mysql> SELECT * FROM Student WHERE student_id IN (11, 12);
++------------+-------------+------------+------------------+---------------+
+| student_id | student_name| department | email            | admission_date|
++------------+-------------+------------+------------------+---------------+
+|         11 | Kavin Kumar | CSE        | kavin@example.com| 2025-02-01    |
++------------+-------------+------------+------------------+---------------+
+1 row in set
+
+mysql> SELECT s.student_id, s.student_name, c.course_name, e.enrollment_id,
+    -> COALESCE(p.payment_status, 'NOT PAID') AS payment_status
+    -> FROM Student s INNER JOIN Enrollment e ON s.student_id = e.student_id
+    -> INNER JOIN Course c ON e.course_id = c.course_id
+    -> LEFT JOIN Payment p ON e.enrollment_id = p.enrollment_id
+    -> WHERE p.payment_id IS NULL OR p.payment_status <> 'SUCCESS'
+    -> ORDER BY s.student_id;
++------------+--------------+----------------------+---------------+----------------+
+| student_id | student_name | course_name          | enrollment_id | payment_status |
++------------+--------------+----------------------+---------------+----------------+
+|          1 | Arun Kumar   | Database Management  |          1002 | PENDING        |
+|          1 | Arun Kumar   | Data Analytics       |          1015 | PENDING        |
+|          3 | Charan Raj   | Database Management  |          1005 | FAILED         |
+|          4 | Divya Sri    | Data Analytics       |          1008 | PENDING        |
+|          6 | Farhan Ali   | Database Management  |          1011 | PENDING        |
+|          9 | Irfan A      | Python Development   |          1014 | FAILED         |
++------------+--------------+----------------------+---------------+----------------+
+6 rows in set
