@@ -6,8 +6,8 @@ This assessment contains two separate coding solutions.
 
 ## Folder Structure
 
-- **code1/** – Question 1: Student Performance Analytics and Management System (Java).
-- **code2/** – Question 2: Online Course Enrollment and Analytics Management System (MySQL).
+- **code1/** – Question 1: Student Performance Analytics and Management System (Java), with its reference output in `code1/output/expected-output.txt`.
+- **code2/** – Question 2: Online Course Enrollment and Analytics Management System (MySQL), with its reference query results in `code2/output/expected-query-output.txt`.
 
 ## Requirements
 
