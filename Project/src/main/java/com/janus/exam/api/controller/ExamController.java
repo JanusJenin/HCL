@@ -1,6 +1,7 @@
 package com.janus.exam.api.controller;
 
 import com.janus.exam.api.dto.*;
+import com.janus.exam.exception.ExamNotAvailableException;
 import com.janus.exam.model.*;
 import com.janus.exam.repository.ExamRepository;
 import com.janus.exam.service.*;
@@ -48,7 +49,8 @@ public class ExamController {
     @ResponseStatus(HttpStatus.CREATED)
     public AttemptResponse startAttempt(
             @PathVariable long examId,
-            @Valid @RequestBody StartAttemptRequest request) {
+            @Valid @RequestBody StartAttemptRequest request)
+            throws ExamNotAvailableException {
         AppUser student = demoStudent(request.studentId());
         ExamTest test = examService.getTestForStart(examId, student);
         ExamAttempt attempt = attemptService.start(test, student);
