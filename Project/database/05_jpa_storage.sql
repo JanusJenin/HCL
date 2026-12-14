@@ -11,3 +11,7 @@ CREATE TABLE IF NOT EXISTS exam_attempt_store (
     id BIGINT PRIMARY KEY,
     payload LONGTEXT NOT NULL
 ) ENGINE=InnoDB;
+
+-- Ensure existing installations also use LONGTEXT for complete attempt snapshots.
+ALTER TABLE exam_attempt_store
+    MODIFY COLUMN payload LONGTEXT NOT NULL;
