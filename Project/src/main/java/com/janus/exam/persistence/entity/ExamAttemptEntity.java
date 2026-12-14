@@ -14,7 +14,7 @@ public class ExamAttemptEntity {
     private Long id;
 
     @Lob
-    @Column(nullable = false, columnDefinition = "LONGTEXT")
+    @Column(nullable = false)
     private String payload;
 
     protected ExamAttemptEntity() {
