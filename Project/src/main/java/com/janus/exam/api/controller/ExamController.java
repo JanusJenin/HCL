@@ -16,14 +16,17 @@ public class ExamController {
     private final ExamService examService;
     private final AttemptService attemptService;
     private final ExamRepository examRepository;
+    private final EvaluationService evaluationService;
 
     public ExamController(
             ExamService examService,
             AttemptService attemptService,
-            ExamRepository examRepository) {
+            ExamRepository examRepository,
+            EvaluationService evaluationService) {
         this.examService = examService;
         this.attemptService = attemptService;
         this.examRepository = examRepository;
+        this.evaluationService = evaluationService;
     }
 
     @GetMapping("/exams")
@@ -72,25 +75,7 @@ public class ExamController {
                 attemptId, request.studentId(), false);
         ExamTest test = examRepository.findTestById(attempt.testId())
                 .orElseThrow(() -> new IllegalArgumentException("Exam not found."));
-        return new EvaluationServiceResult(evaluationService()).evaluate(test, attempt);
-    }
-
-    private EvaluationService evaluationService() {
-        return evaluationService;
-    }
-
-    private final EvaluationService evaluationService;
-
-    @org.springframework.beans.factory.annotation.Autowired
-    public ExamController(
-            ExamService examService,
-            AttemptService attemptService,
-            ExamRepository examRepository,
-            EvaluationService evaluationService) {
-        this.examService = examService;
-        this.attemptService = attemptService;
-        this.examRepository = examRepository;
-        this.evaluationService = evaluationService;
+        return evaluationService.evaluate(test, attempt);
     }
 
     private AppUser demoStudent(long studentId) {
