@@ -8,6 +8,7 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
+import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -17,18 +18,6 @@ public class ExamConfiguration {
     @Bean
     Clock applicationClock() {
         return Clock.systemDefaultZone();
-    }
-
-    @Bean
-    ExamRepository examRepository() {
-        InMemoryExamRepository repository = new InMemoryExamRepository();
-        repository.saveTest(createDemoTest());
-        return repository;
-    }
-
-    @Bean
-    AttemptRepository attemptRepository() {
-        return new InMemoryAttemptRepository();
     }
 
     @Bean
@@ -44,6 +33,15 @@ public class ExamConfiguration {
     @Bean
     EvaluationService evaluationService(Clock clock) {
         return new EvaluationService(new NegativeMarkingStrategy(), clock);
+    }
+
+    @Bean
+    ApplicationRunner loadDemoExam(ExamRepository repository) {
+        return args -> {
+            if (repository.findTestById(101).isEmpty()) {
+                repository.saveTest(createDemoTest());
+            }
+        };
     }
 
     private ExamTest createDemoTest() {
