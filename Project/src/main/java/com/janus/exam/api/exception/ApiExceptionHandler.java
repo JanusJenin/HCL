@@ -1,5 +1,8 @@
 package com.janus.exam.api.exception;
 
+import com.janus.exam.exception.AttemptClosedException;
+import com.janus.exam.exception.ExamNotAvailableException;
+import com.janus.exam.exception.InvalidAnswerException;
 import java.time.LocalDateTime;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
@@ -16,8 +19,19 @@ public class ApiExceptionHandler {
                 .map(error -> error.getField() + ": " + error.getDefaultMessage())
                 .findFirst()
                 .orElse("Request validation failed.");
-
         return error(HttpStatus.BAD_REQUEST, message);
+    }
+
+    @ExceptionHandler(InvalidAnswerException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, Object> handleInvalidAnswer(InvalidAnswerException exception) {
+        return error(HttpStatus.BAD_REQUEST, exception.getMessage());
+    }
+
+    @ExceptionHandler({AttemptClosedException.class, ExamNotAvailableException.class})
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public Map<String, Object> handleConflict(Exception exception) {
+        return error(HttpStatus.CONFLICT, exception.getMessage());
     }
 
     @ExceptionHandler(SecurityException.class)
@@ -34,7 +48,7 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(IllegalStateException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
-    public Map<String, Object> handleConflict(IllegalStateException exception) {
+    public Map<String, Object> handleIllegalState(IllegalStateException exception) {
         return error(HttpStatus.CONFLICT, exception.getMessage());
     }
 
