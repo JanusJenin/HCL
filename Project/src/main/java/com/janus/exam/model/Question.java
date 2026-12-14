@@ -1,8 +1,16 @@
 package com.janus.exam.model;
 
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import java.util.List;
 import java.util.Set;
 
+@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.PROPERTY, property = "questionType")
+@JsonSubTypes({
+        @JsonSubTypes.Type(value = McqQuestion.class, name = "MCQ"),
+        @JsonSubTypes.Type(value = MultiSelectQuestion.class, name = "MULTI_SELECT"),
+        @JsonSubTypes.Type(value = TrueFalseQuestion.class, name = "TRUE_FALSE")
+})
 public sealed interface Question permits McqQuestion, MultiSelectQuestion, TrueFalseQuestion {
     long id();
     String prompt();
