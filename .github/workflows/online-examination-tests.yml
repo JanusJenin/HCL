@@ -1,0 +1,30 @@
+name: Online Examination Project Tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Project/**"
+      - ".github/workflows/online-examination-tests.yml"
+  pull_request:
+    paths:
+      - "Project/**"
+      - ".github/workflows/online-examination-tests.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: Project/pom.xml
+
+      - name: Run project tests
+        run: mvn -B -f Project/pom.xml clean test
