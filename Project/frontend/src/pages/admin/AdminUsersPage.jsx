@@ -1,0 +1,465 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { Edit2, Plus, Power, Search } from 'lucide-react';
+import {
+  ConfirmModal,
+  EmptyState,
+  ErrorAlert,
+  LoadingSpinner,
+  PageHeader,
+  PaginationBar,
+  StatusBadge
+} from '../../components/common/CommonUi';
+import { useNotifications } from '../../components/common/NotificationContext';
+import { useAuth } from '../../context/AuthContext';
+import { userService } from '../../services/userService';
+import { extractApiError } from '../../services/api';
+
+const INITIAL_CREATE = {
+  accountType: 'STUDENT',
+  email: '',
+  password: '',
+  fullName: '',
+  phone: '',
+  employeeCode: '',
+  department: 'CSE',
+  designation: '',
+  rollNumber: '',
+  batchId: '',
+  semester: '6'
+};
+
+export function AdminUsersPage() {
+  const { user: currentUser } = useAuth();
+  const { notify } = useNotifications();
+
+  const [usersPage, setUsersPage] = useState(null);
+  const [batches, setBatches] = useState([]);
+  const [filters, setFilters] = useState({ role: '', enabled: '', search: '' });
+  const [page, setPage] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const [showCreate, setShowCreate] = useState(false);
+  const [createForm, setCreateForm] = useState(INITIAL_CREATE);
+  const [savingCreate, setSavingCreate] = useState(false);
+
+  const [editTarget, setEditTarget] = useState(null);
+  const [editForm, setEditForm] = useState({});
+  const [savingEdit, setSavingEdit] = useState(false);
+
+  const [statusTarget, setStatusTarget] = useState(null);
+  const [toggling, setToggling] = useState(false);
+
+  const loadData = useCallback(async (targetPage = page) => {
+    setLoading(true);
+    setError('');
+    try {
+      const [usersData, batchData] = await Promise.all([
+        userService.searchAdminUsers({ ...filters, page: targetPage, size: 15 }),
+        userService.listBatches({ activeOnly: true, page: 0, size: 100 })
+      ]);
+      setUsersPage(usersData);
+      setBatches(batchData.items || []);
+    } catch (err) {
+      setError(extractApiError(err, 'Failed to load users.'));
+    } finally {
+      setLoading(false);
+    }
+  }, [filters, page]);
+
+  useEffect(() => {
+    loadData(page);
+  }, [loadData, page]);
+
+  const handleCreateSubmit = async (e) => {
+    e.preventDefault();
+    setSavingCreate(true);
+    try {
+      if (createForm.accountType === 'ADMIN') {
+        await userService.createAdmin({
+          email: createForm.email.trim(),
+          password: createForm.password,
+          fullName: createForm.fullName.trim(),
+          phone: createForm.phone.trim() || null
+        });
+      } else if (createForm.accountType === 'FACULTY') {
+        await userService.createFaculty({
+          email: createForm.email.trim(),
+          password: createForm.password,
+          fullName: createForm.fullName.trim(),
+          phone: createForm.phone.trim() || null,
+          employeeCode: createForm.employeeCode.trim(),
+          department: createForm.department.trim(),
+          designation: createForm.designation.trim() || null
+        });
+      } else {
+        await userService.createStudent({
+          email: createForm.email.trim(),
+          password: createForm.password,
+          fullName: createForm.fullName.trim(),
+          phone: createForm.phone.trim() || null,
+          rollNumber: createForm.rollNumber.trim(),
+          batchId: Number(createForm.batchId),
+          semester: createForm.semester ? Number(createForm.semester) : null
+        });
+      }
+      notify(`${createForm.accountType} account created successfully.`, 'success');
+      setShowCreate(false);
+      setCreateForm(INITIAL_CREATE);
+      loadData(0);
+    } catch (err) {
+      notify(extractApiError(err, 'Failed to create user.'), 'error');
+    } finally {
+      setSavingCreate(false);
+    }
+  };
+
+  const openEdit = (u) => {
+    setEditTarget(u);
+    setEditForm({
+      fullName: u.fullName || '',
+      phone: u.phone || '',
+      batchId: u.studentProfile?.batchId ? String(u.studentProfile.batchId) : '',
+      semester: u.studentProfile?.semester ? String(u.studentProfile.semester) : '',
+      department: u.facultyProfile?.department || '',
+      designation: u.facultyProfile?.designation || ''
+    });
+  };
+
+  const handleEditSubmit = async (e) => {
+    e.preventDefault();
+    setSavingEdit(true);
+    try {
+      await userService.updateUserByAdmin(editTarget.id, {
+        fullName: editForm.fullName.trim(),
+        phone: editForm.phone.trim() || null,
+        batchId: editForm.batchId ? Number(editForm.batchId) : null,
+        semester: editForm.semester ? Number(editForm.semester) : null,
+        department: editForm.department.trim() || null,
+        designation: editForm.designation.trim() || null
+      });
+      notify('User updated successfully.', 'success');
+      setEditTarget(null);
+      loadData(page);
+    } catch (err) {
+      notify(extractApiError(err, 'Failed to update user.'), 'error');
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
+  const handleConfirmStatus = async () => {
+    if (!statusTarget) return;
+    setToggling(true);
+    try {
+      const nextStatus = !statusTarget.enabled;
+      await userService.updateUserStatus(statusTarget.id, nextStatus);
+      notify(`Account ${nextStatus ? 'activated' : 'disabled'}.`, 'success');
+      setStatusTarget(null);
+      loadData(page);
+    } catch (err) {
+      notify(extractApiError(err, 'Unable to change account status.'), 'error');
+    } finally {
+      setToggling(false);
+    }
+  };
+
+  const items = usersPage?.items || [];
+
+  return (
+    <div>
+      <PageHeader
+        title="User Management"
+        subtitle="Create, edit, search, and enable/disable Admin, Faculty, and Student accounts"
+        actions={(
+          <button type="button" className="btn btn-primary" onClick={() => setShowCreate(true)}>
+            <Plus size={16} /> Create User
+          </button>
+        )}
+      />
+
+      <div className="card" style={{ marginBottom: 16 }}>
+        <div className="form-grid">
+          <div className="form-group" style={{ marginBottom: 0 }}>
+            <label htmlFor="u-search">Search Name or Email</label>
+            <input
+              id="u-search"
+              className="form-control"
+              value={filters.search}
+              onChange={(e) => {
+                setPage(0);
+                setFilters((f) => ({ ...f, search: e.target.value }));
+              }}
+              placeholder="Search users..."
+            />
+          </div>
+          <div className="form-group" style={{ marginBottom: 0 }}>
+            <label htmlFor="u-role">Role</label>
+            <select
+              id="u-role"
+              className="form-control"
+              value={filters.role}
+              onChange={(e) => {
+                setPage(0);
+                setFilters((f) => ({ ...f, role: e.target.value }));
+              }}
+            >
+              <option value="">All Roles</option>
+              <option value="ADMIN">ADMIN</option>
+              <option value="FACULTY">FACULTY</option>
+              <option value="STUDENT">STUDENT</option>
+            </select>
+          </div>
+          <div className="form-group" style={{ marginBottom: 0 }}>
+            <label htmlFor="u-enabled">Account Status</label>
+            <select
+              id="u-enabled"
+              className="form-control"
+              value={filters.enabled}
+              onChange={(e) => {
+                setPage(0);
+                setFilters((f) => ({ ...f, enabled: e.target.value }));
+              }}
+            >
+              <option value="">All</option>
+              <option value="true">Active Only</option>
+              <option value="false">Disabled Only</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <ErrorAlert message={error} />
+
+      {loading ? (
+        <LoadingSpinner label="Loading user directory..." />
+      ) : items.length === 0 ? (
+        <EmptyState title="No users matched" description="Try clearing search filters or create a new user." />
+      ) : (
+        <div className="card">
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name & Email</th>
+                  <th>Role</th>
+                  <th>Profile Info</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {items.map((u) => (
+                  <tr key={u.id}>
+                    <td>#{u.id}</td>
+                    <td>
+                      <div style={{ fontWeight: 600 }}>{u.fullName}</div>
+                      <div style={{ fontSize: '0.82rem', color: 'var(--text-light)' }}>{u.email}</div>
+                    </td>
+                    <td><StatusBadge status={u.role} /></td>
+                    <td style={{ fontSize: '0.84rem' }}>
+                      {u.studentProfile && `${u.studentProfile.rollNumber} • ${u.studentProfile.batchCode}`}
+                      {u.facultyProfile && `${u.facultyProfile.employeeCode} • ${u.facultyProfile.department}`}
+                      {!u.studentProfile && !u.facultyProfile && 'Platform Admin'}
+                    </td>
+                    <td><StatusBadge status={u.enabled ? 'ACTIVE' : 'DISABLED'} /></td>
+                    <td>
+                      <div className="btn-row">
+                        <button type="button" className="btn btn-secondary btn-sm" onClick={() => openEdit(u)}>
+                          <Edit2 size={14} /> Edit
+                        </button>
+                        <button
+                          type="button"
+                          className={`btn btn-sm ${u.enabled ? 'btn-danger' : 'btn-success'}`}
+                          disabled={u.id === currentUser?.id}
+                          onClick={() => setStatusTarget(u)}
+                        >
+                          <Power size={14} /> {u.enabled ? 'Disable' : 'Enable'}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <PaginationBar
+            page={usersPage.page}
+            totalPages={usersPage.totalPages}
+            totalElements={usersPage.totalElements}
+            onPageChange={setPage}
+          />
+        </div>
+      )}
+
+      {showCreate && (
+        <div className="modal-overlay" role="dialog" aria-modal="true">
+          <div className="modal-card modal-card-lg">
+            <h2 style={{ margin: '0 0 14px' }}>Create User Account</h2>
+            <form onSubmit={handleCreateSubmit}>
+              <div className="form-group">
+                <label htmlFor="c-type">Role</label>
+                <select
+                  id="c-type"
+                  className="form-control"
+                  value={createForm.accountType}
+                  onChange={(e) => setCreateForm((p) => ({ ...p, accountType: e.target.value }))}
+                >
+                  <option value="STUDENT">STUDENT</option>
+                  <option value="FACULTY">FACULTY</option>
+                  <option value="ADMIN">ADMIN</option>
+                </select>
+              </div>
+              <div className="form-grid">
+                <div className="form-group">
+                  <label>Full Name</label>
+                  <input className="form-control" required value={createForm.fullName}
+                    onChange={(e) => setCreateForm((p) => ({ ...p, fullName: e.target.value }))} />
+                </div>
+                <div className="form-group">
+                  <label>Email</label>
+                  <input type="email" className="form-control" required value={createForm.email}
+                    onChange={(e) => setCreateForm((p) => ({ ...p, email: e.target.value }))} />
+                </div>
+                <div className="form-group">
+                  <label>Password (min 8 chars)</label>
+                  <input type="password" minLength={8} className="form-control" required value={createForm.password}
+                    onChange={(e) => setCreateForm((p) => ({ ...p, password: e.target.value }))} />
+                </div>
+                <div className="form-group">
+                  <label>Phone</label>
+                  <input className="form-control" value={createForm.phone}
+                    onChange={(e) => setCreateForm((p) => ({ ...p, phone: e.target.value }))} />
+                </div>
+
+                {createForm.accountType === 'FACULTY' && (
+                  <>
+                    <div className="form-group">
+                      <label>Employee Code</label>
+                      <input className="form-control" required value={createForm.employeeCode}
+                        onChange={(e) => setCreateForm((p) => ({ ...p, employeeCode: e.target.value }))} />
+                    </div>
+                    <div className="form-group">
+                      <label>Department</label>
+                      <input className="form-control" required value={createForm.department}
+                        onChange={(e) => setCreateForm((p) => ({ ...p, department: e.target.value }))} />
+                    </div>
+                    <div className="form-group">
+                      <label>Designation</label>
+                      <input className="form-control" value={createForm.designation}
+                        onChange={(e) => setCreateForm((p) => ({ ...p, designation: e.target.value }))} />
+                    </div>
+                  </>
+                )}
+
+                {createForm.accountType === 'STUDENT' && (
+                  <>
+                    <div className="form-group">
+                      <label>Roll Number</label>
+                      <input className="form-control" required value={createForm.rollNumber}
+                        onChange={(e) => setCreateForm((p) => ({ ...p, rollNumber: e.target.value }))} />
+                    </div>
+                    <div className="form-group">
+                      <label>Batch</label>
+                      <select className="form-control" required value={createForm.batchId}
+                        onChange={(e) => setCreateForm((p) => ({ ...p, batchId: e.target.value }))}>
+                        <option value="">Select active batch</option>
+                        {batches.map((b) => (
+                          <option key={b.id} value={b.id}>{b.name} ({b.code})</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="form-group">
+                      <label>Semester (1–12)</label>
+                      <input type="number" min="1" max="12" className="form-control" value={createForm.semester}
+                        onChange={(e) => setCreateForm((p) => ({ ...p, semester: e.target.value }))} />
+                    </div>
+                  </>
+                )}
+              </div>
+
+              <div className="btn-row" style={{ justifyContent: 'flex-end', marginTop: 10 }}>
+                <button type="button" className="btn btn-secondary" onClick={() => setShowCreate(false)}>Cancel</button>
+                <button type="submit" className="btn btn-primary" disabled={savingCreate}>
+                  {savingCreate ? 'Creating...' : 'Create User'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {editTarget && (
+        <div className="modal-overlay" role="dialog" aria-modal="true">
+          <div className="modal-card">
+            <h2 style={{ margin: '0 0 14px' }}>Edit {editTarget.fullName}</h2>
+            <form onSubmit={handleEditSubmit}>
+              <div className="form-group">
+                <label>Full Name</label>
+                <input className="form-control" required value={editForm.fullName}
+                  onChange={(e) => setEditForm((p) => ({ ...p, fullName: e.target.value }))} />
+              </div>
+              <div className="form-group">
+                <label>Phone</label>
+                <input className="form-control" value={editForm.phone}
+                  onChange={(e) => setEditForm((p) => ({ ...p, phone: e.target.value }))} />
+              </div>
+              {editTarget.role === 'STUDENT' && (
+                <>
+                  <div className="form-group">
+                    <label>Batch</label>
+                    <select className="form-control" value={editForm.batchId}
+                      onChange={(e) => setEditForm((p) => ({ ...p, batchId: e.target.value }))}>
+                      <option value="">Unchanged</option>
+                      {batches.map((b) => (
+                        <option key={b.id} value={b.id}>{b.name} ({b.code})</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="form-group">
+                    <label>Semester</label>
+                    <input type="number" min="1" max="12" className="form-control" value={editForm.semester}
+                      onChange={(e) => setEditForm((p) => ({ ...p, semester: e.target.value }))} />
+                  </div>
+                </>
+              )}
+              {editTarget.role === 'FACULTY' && (
+                <>
+                  <div className="form-group">
+                    <label>Department</label>
+                    <input className="form-control" value={editForm.department}
+                      onChange={(e) => setEditForm((p) => ({ ...p, department: e.target.value }))} />
+                  </div>
+                  <div className="form-group">
+                    <label>Designation</label>
+                    <input className="form-control" value={editForm.designation}
+                      onChange={(e) => setEditForm((p) => ({ ...p, designation: e.target.value }))} />
+                  </div>
+                </>
+              )}
+              <div className="btn-row" style={{ justifyContent: 'flex-end', marginTop: 12 }}>
+                <button type="button" className="btn btn-secondary" onClick={() => setEditTarget(null)}>Cancel</button>
+                <button type="submit" className="btn btn-primary" disabled={savingEdit}>
+                  {savingEdit ? 'Saving...' : 'Save Changes'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      <ConfirmModal
+        open={Boolean(statusTarget)}
+        title={statusTarget?.enabled ? 'Disable User Account?' : 'Enable User Account?'}
+        message={`Are you sure you want to ${statusTarget?.enabled ? 'disable' : 'enable'} ${statusTarget?.email}? Disabling an account immediately revokes active JWT sessions.`}
+        confirmLabel={statusTarget?.enabled ? 'Disable Account' : 'Enable Account'}
+        confirmVariant={statusTarget?.enabled ? 'btn-danger' : 'btn-success'}
+        loading={toggling}
+        onCancel={() => setStatusTarget(null)}
+        onConfirm={handleConfirmStatus}
+      />
+    </div>
+  );
+}

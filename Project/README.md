@@ -1,226 +1,101 @@
-# Online Examination & Assessment Platform
+# JFS-03 – Online Examination & Assessment Platform
 
-## Project Overview
+A production-structured **Java 21 + Spring Boot 3.4.2 + MySQL + React 18 + Vite** platform for managing users, academic batches, question banks, scheduled examinations, batch/student test assignments, timed student attempts with autosave/resume and server-enforced automatic submission, automated evaluation (with negative marking), transactional result publishing, analytics reporting, and UTF-8 CSV exports.
 
-A Java 21 and Spring Boot application for managing an online examination workflow. It supports student exam listing, randomized attempts, answer submission, deadline handling, evaluation, and result reporting through REST APIs.
+## Problem Statement & Objectives
+Traditional paper-based and loosely secured online assessments suffer from manual exam logistics, client-tamperable timers, lost answers during connectivity glitches, delayed grading, and risks of unauthorized answer-key or result exposure.
 
-The Spring Boot API now uses Spring Data JPA repositories backed by MySQL for exam and attempt persistence. The existing domain services and in-memory repositories are retained, so the original Java learning exercises and domain tests remain separate from the database adapters.
+**Main Objectives:**
+- Enforce role-separated workflows for **Admin**, **Faculty**, and **Student** accounts via stateless JWT authentication and BCrypt password hashing.
+- Support structured Question Bank authoring (`MCQ`, `MULTI_SELECT`, `TRUE_FALSE`) with CSV bulk import and randomized test delivery.
+- Guarantee examination integrity using server-authoritative timers, dirty-only 30-second & immediate autosave, seamless attempt resume, and lock-safe / scheduled auto-submission.
+- Automate objective scoring (`ScoringStrategy` with optional negative marking), bulk `CompletableFuture` evaluation, faculty-controlled result publishing, and downloadable analytics CSV reports.
 
-## Existing Examination Features
+## Main Features
+- **Authentication & RBAC:** Stateless HMAC-SHA256 JWT authentication, BCrypt password hashing, token-version logout and password-change invalidation, per-IP rate limiting on auth POST routes, and strict `ADMIN`, `FACULTY`, and `STUDENT` authorization.
+- **Question Bank:** Java 21 sealed `Question` domain hierarchy (`Mcq`, `MultiSelect`, `TrueFalse`), `QuestionFactory`, CRUD, filtering, tag management, and 12-column CSV bulk import (`samples/sample_questions.csv`).
+- **Tests & Assignments:** Multi-section examinations, question-bank filter auto-selection, schedule & marks validation, `DRAFT -> PUBLISHED -> CLOSED` lifecycle, and batch/individual student assignments.
+- **Timed Attempts, Autosave & Auto-Submit:** Persisted question/option randomization order, server-authoritative timers, immediate & batched autosave (`PUT /api/v1/attempts/{attemptId}/answers`), seamless resume, lock-safe manual submit, and background `@Scheduled` auto-submission.
+- **Evaluation, Publishing & Analytics:** Strategy-based scoring (`StandardScoringStrategy`, `NegativeMarkingStrategy`), `CompletableFuture` bulk evaluation, transactional result publishing, post-publication student reviews, immutable `ResultReport` Builder analytics, question difficulty index, and RFC 4180 UTF-8 CSV exports.
 
-- Admin, Faculty and Student role model with role checks in the domain services.
-- MCQ, multi-select and true/false question types using a sealed interface.
-- QuestionFactory creates the correct question implementation.
-- Test sections, marks, difficulty, batch assignment and active date windows.
-- Student test listing restricted to the student's batch and active window.
-- Random question order for each attempt.
-- Answer validation and immutable answer snapshots.
-- Server-side Clock controls attempt deadlines.
-- Automatic submission when an expired attempt is detected.
-- Standard and negative-marking scoring strategies.
-- Java 21 pattern matching, Streams, Collectors and CompletableFuture.
-- Result reports and analytics.
-- MySQL schema, constraints, indexes, seed data, joins, aggregations, views and transaction examples.
+## Tech Stack & Prerequisites
+- **Java:** JDK 21
+- **Maven:** Apache Maven 3.9+
+- **Database:** MySQL 8+ (local database `exam_platform`)
+- **Framework:** Spring Boot 3.4.2 (`Web`, `Data JPA`, `Validation`, `Security`, `Actuator`, `Mail`)
+- **Database Migrations:** Flyway (`V1`–`V4`)
+- **API Docs:** Springdoc OpenAPI (`2.8.6`) / Swagger UI
+- **Testing:** JUnit 5, Mockito, Spring Boot Test, Spring Security Test, MockMvc, H2 (`MODE=MySQL` test profile); Vitest + React Testing Library + `jsdom` (frontend)
 
-## Spring Boot Implementation
+## Roles & Permissions
+| Role | Core Capabilities | Access Restrictions |
+| :--- | :--- | :--- |
+| **ADMIN** | Create/update/enable/disable all user accounts, manage academic batches, inspect/manage platform tests & analytics | Cannot attend or submit student examination attempts |
+| **FACULTY** | Author & CSV-import questions, create/edit/publish/close tests, assign tests, evaluate & publish results, view analytics & export CSVs | Scoped strictly to own created tests; blocked from `/api/v1/admin/**` (`403`) |
+| **STUDENT** | Register/login, attend assigned exams in active windows, save/resume/submit attempts, view published scores & answer reviews | Blocked from question bank, evaluation, analytics, other students' attempts/results, and unpublished scores |
 
-- Spring Boot 3.4.2 with Java 21.
-- Spring Web REST controllers and request validation.
-- Spring Data JPA with MySQL database connectivity.
-- JPA entities and Spring Data repositories for exam and attempt records.
-- Repository adapters connect the existing `ExamRepository` and `AttemptRepository` domain interfaces to JPA.
-- Constructor-based dependency injection and configuration beans.
-- DTOs keep internal domain objects separate from API request and response data.
-- Centralized REST exception handling.
-- OpenAPI documentation and Swagger UI through springdoc.
-- H2 in-memory database is used only for automated tests.
-- A sample exam is inserted only when exam ID 101 is not already present.
+## Architecture Overview & Project Structure (`com.janus.exam` + `frontend/`)
+- `config` — OpenAPI (`OpenApiConfig` with `bearerAuth`) and JWT configuration (`JwtProperties`)
+- `common` — Standard `ApiResponse<T>` envelope and hardened `GlobalExceptionHandler`
+- `security` — `SecurityConfig` (headers, non-wildcard CORS, stateless filter chain), `JwtService` (`uid`/`role`/`tv` checks), `JwtAuthenticationFilter`, `ApiSecurityHeadersFilter`, `AuthRateLimitFilter`, `UserPrincipal`, JSON 401/403 handlers
+- `auth` — Student registration, login, token-version logout, password change (`confirmNewPassword` check), optional env-driven admin bootstrap
+- `user` — `app_user`, `role`, `batch`, `student`, `faculty` entities, profiles, batch & admin user management
+- `question` — Sealed `Question` model (`Mcq`, `MultiSelect`, `TrueFalse`), `QuestionFactory`, CRUD, dynamic search/filtering, tag management, CSV bulk import, and student-safe DTOs
+- `test` — Examination creation, scheduling, sections, Question Bank mapping, `DRAFT -> PUBLISHED -> CLOSED` lifecycle, `TestAccessValidator`, and batch/individual student assignments
+- `attempt` — Timed examination start, persisted randomization, navigation, immediate & batched autosave (`PUT /api/v1/attempts/{attemptId}/answers`), resume, history, lock-protected submit, `@Scheduled` auto-submit, server timer, `ScoringStrategy`, `QuestionEvaluator`
+- `result` — Single & `CompletableFuture` bulk evaluation, staff result filtering & review, transactional publishing, student `/results/my/**`, immutable `ResultReport` Builder analytics, difficulty index, section metrics, topper rankings, and UTF-8 CSV exports
 
-### Persistence design note
+## Environment & MySQL Setup
+1. Ensure MySQL is running locally and accepts connections for database `exam_platform` (`createDatabaseIfNotExist=true` is enabled in `DB_URL`).
+2. Copy `.env.example` to `.env` (`.env` is gitignored — never commit real credentials) and set:
+   - `DB_URL` (e.g., `jdbc:mysql://localhost:3306/exam_platform?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC`)
+   - `DB_USERNAME`
+   - `DB_PASSWORD`
+   - `JWT_SECRET` (Base64-encoded random 256-bit / 32+ byte secret)
+   - `CORS_ALLOWED_ORIGINS` (explicit allowed origins, e.g. `http://localhost:3000,http://localhost:5173`; wildcard `*` is rejected)
+3. Flyway automatically applies `V1`–`V4` migrations on startup (`ddl-auto: validate`).
 
-To preserve the existing domain model, the JPA adapter stores each `ExamTest` and `ExamAttempt` aggregate as a JSON payload in its own database row. The question type is explicitly mapped for JSON serialization. This is a practical persistence adapter for the current learning project; it is not yet a normalized JPA mapping of every table in `database/01_schema.sql`. The existing SQL schema remains available for the next stage of relational redesign.
-
-### REST Endpoints
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/api/exams?studentId=101` | List exams available to the demo student. |
-| POST | `/api/exams/101/attempts` | Start an exam attempt. |
-| PUT | `/api/attempts/{attemptId}/answers` | Save an answer for a question. |
-| POST | `/api/attempts/{attemptId}/submit` | Submit the attempt and calculate the result. |
-
-### Example Requests
-
-Start an attempt:
-
-```http
-POST /api/exams/101/attempts
-Content-Type: application/json
-```
-
-```json
-{
-  "studentId": 101
-}
-```
-
-Save an answer:
-
-```http
-PUT /api/attempts/5001/answers
-Content-Type: application/json
-```
-
-```json
-{
-  "studentId": 101,
-  "questionId": 1,
-  "selectedAnswers": ["Record"]
-}
-```
-
-Submit an attempt:
-
-```http
-POST /api/attempts/5001/submit
-Content-Type: application/json
-```
-
-```json
-{
-  "studentId": 101
-}
-```
-
-The attempt ID is generated when an attempt starts. Use the actual ID returned in that response for later requests.
-
-### API Documentation
-
-After starting the application, open:
-
-- Swagger UI: `http://localhost:8080/swagger-ui/index.html`
-- OpenAPI JSON: `http://localhost:8080/v3/api-docs`
-
-## Technology and Concepts
-
-| Area | Concepts |
-|---|---|
-| Language | Java 21, records, sealed interfaces, pattern matching, switch expressions |
-| OOP | Encapsulation, composition, interfaces, service and repository layers |
-| Functional Java | Lambdas, Streams, Collectors |
-| Design patterns | Factory, Strategy, Repository and Builder-style report |
-| Concurrency | CompletableFuture and concurrent in-memory repositories |
-| Reliability | Custom exceptions, immutable collections, validation and Clock injection |
-| Backend | Spring Boot, Spring Web, IoC, dependency injection, REST, DTOs |
-| Persistence | Spring Data JPA, Hibernate, MySQL, repository adapters, JSON aggregate storage |
-| API quality | Bean Validation, exception handling, OpenAPI and Swagger UI |
-| Build and tests | Maven, JUnit 5, Spring Boot Test, H2 test database |
-| Database preparation | MySQL schema, keys, constraints, joins, indexes, views and transactions |
-
-## Project Structure
-
-~~~text
-Project/
-├── database/
-│   ├── 01_schema.sql
-│   ├── 02_sample_data.sql
-│   ├── 03_analytics.sql
-│   ├── 04_transaction_lab.sql
-│   └── 05_jpa_storage.sql
-├── output/
-│   └── demo-run-guide.txt
-├── src/
-│   ├── main/
-│   │   ├── java/com/janus/exam/
-│   │   │   ├── analytics/
-│   │   │   ├── api/
-│   │   │   ├── app/
-│   │   │   ├── exception/
-│   │   │   ├── model/
-│   │   │   ├── persistence/
-│   │   │   │   ├── adapter/
-│   │   │   │   ├── entity/
-│   │   │   │   └── repository/
-│   │   │   ├── repository/
-│   │   │   ├── service/
-│   │   │   └── strategy/
-│   │   └── resources/application.properties
-│   └── test/
-│       ├── java/com/janus/exam/
-│       └── resources/application-test.properties
-├── .gitignore
-├── pom.xml
-└── README.md
-~~~
-
-## Configure MySQL
-
-1. Install and start MySQL Server.
-2. Open MySQL Workbench or the MySQL command line.
-3. Create the project database:
-
-~~~sql
-CREATE DATABASE online_examination;
-~~~
-
-4. Set your MySQL username and password in the environment variables before running the application. The default username is `root`; the default password is blank.
-
-PowerShell example for the current terminal:
-
-~~~powershell
-$env:DB_USERNAME = "root"
-$env:DB_PASSWORD = "your_mysql_password"
-~~~
-
-You can also override the JDBC URL:
-
-~~~powershell
-$env:DB_URL = "jdbc:mysql://localhost:3306/online_examination?createDatabaseIfNotExist=true&serverTimezone=UTC"
-~~~
-
-Hibernate creates or updates the two JPA storage tables when the application starts. Existing rows are retained because `spring.jpa.hibernate.ddl-auto=update` is configured.
-
-The equivalent SQL reference is `database/05_jpa_storage.sql`. The other SQL scripts in the database folder describe the normalized relational design and can be practised separately.
-
-## Run the Application in VS Code
-
-Requirements: JDK 21, Maven 3.9 or later, and MySQL Server.
-
-Open PowerShell in the `Project` folder:
-
-~~~powershell
+## Run & Test Commands (PowerShell)
+```powershell
+# Run all unit and integration tests (44 tests)
 mvn clean test
-mvn spring-boot:run
-~~~
 
-The automated Spring Boot test uses H2, so `mvn clean test` does not require a running MySQL server.
-
-When the application starts, open Swagger UI or send requests to the endpoints listed above.
-
-To build the executable JAR:
-
-~~~powershell
+# Build and verify full package JAR
 mvn clean package
-~~~
 
-The earlier console demonstration is still available:
+# Run the application on port 8080 (automatically loads .env)
+mvn spring-boot:run
+```
 
-~~~powershell
-mvn exec:java
-~~~
+## Swagger UI, OpenAPI & Health Check
+- Swagger UI: `http://localhost:8080/swagger-ui.html` (redirects to `/swagger-ui/index.html`)
+- OpenAPI JSON: `http://localhost:8080/v3/api-docs`
+- Health Check: `http://localhost:8080/actuator/health`
+- Using JWT in Swagger UI: Call `POST /api/v1/auth/login` (public), copy `data.accessToken`, click **Authorize**, and paste the token without typing `Bearer `.
 
-## Current Implementation Boundaries
+## Security Notes & Local Accounts
+- Roles seeded automatically by Flyway: `ADMIN`, `FACULTY`, `STUDENT`.
+- Initial `ADMIN` account can be created on first startup by setting temporary `ADMIN_BOOTSTRAP_EMAIL` and `ADMIN_BOOTSTRAP_PASSWORD` environment variables (never store real credentials in repository files).
+- Cross-faculty/student IDOR protection restricts faculty to their own tests/analytics/attempts and students to their own active attempts and published results only.
+- In-memory rate limiting protects single-node auth endpoints (`429 Too Many Requests`); clustered production deployments should add a distributed Redis/API-gateway limiter and terminate TLS (`HTTPS`) at a reverse proxy.
 
-- The REST API persists exam and attempt aggregates in MySQL through Spring Data JPA.
-- The current JPA adapter stores aggregate JSON payloads. The normalized tables in `database/01_schema.sql` are not yet mapped to individual JPA entities.
-- The sample student ID is supplied in API requests for learning and demonstration. This is not secure authentication; a real deployment must identify users through authenticated sessions or tokens.
-- Role checks exist in the domain services, but Spring Security, password hashing and role-based endpoint authorization are not implemented.
-- The API returns question text and options without exposing correct answers before submission.
-- The server-side timer is enforced by the existing domain service. A production system must persist attempt state and use a trusted server clock.
-- Browser-based frontend, autosave scheduling, reconnect/resume UI, deployment and 300-concurrent-attempt load testing remain future stages.
+## React Frontend & Full-Stack Startup (Phases 16–17)
+A separate React 18 (`18.3.1`) + Vite (`5.4.21`) frontend resides in [frontend/](frontend/) (`http://localhost:5173`).
 
-## Verification
+1. **Start MySQL** on `localhost:3306` (ensure the local MySQL service is running for database `exam_platform`).
+2. **Start Backend** from project root (`http://localhost:8080`, reads root `.env` variables `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `CORS_ALLOWED_ORIGINS`):
+   ```powershell
+   mvn spring-boot:run
+   ```
+3. **Start Frontend** from `frontend/` (`VITE_API_BASE_URL=http://localhost:8080` in `frontend/.env`):
+   ```powershell
+   cd frontend
+   npm install
+   npm run dev   # On Windows PowerShell with script execution restricted, use: npm.cmd run dev
+   ```
+4. **Role Workflows:**
+   - **ADMIN** (`/admin`): Dashboard overview, user provisioning/updates/enabling (`/admin/users`), batch management (`/admin/batches`), plus academic/question/test oversight.
+   - **FACULTY** (`/faculty`): Question bank CRUD & CSV bulk import (`/faculty/questions`), test creation/draft editing/sections/publishing/assignments (`/faculty/tests`), evaluation & result publishing (`/faculty/results`), and analytics + CSV report downloads (`/faculty/analytics/:testId`).
+   - **STUDENT** (`/student`): Self-registration (`/register`) or admin-created login, active assigned exams, distraction-free timed exam attempt (`/student/exam/:attemptId`) with 30s dirty-only autosave and server-enforced submission, attempt history (`/student/history`), and published result reviews (`/student/results`).
 
-The existing Java console/domain version was previously built and tested with JDK 21 and Maven. The Spring Boot test now starts the application against an isolated H2 database and checks the exam-list API.
-
-Run `mvn clean test` locally to verify the complete updated project. The GitHub file updates were committed, but a new Maven build could not be run from this environment.
+See [frontend/README.md](frontend/README.md) for frontend scripts, environment details, and known limitations, [TESTING_GUIDE.md](TESTING_GUIDE.md) for automated and live E2E verification steps, [API_DOCUMENTATION.md](API_DOCUMENTATION.md) for the complete REST API contract, and [PROJECT_DEMONSTRATION_GUIDE.md](PROJECT_DEMONSTRATION_GUIDE.md) for the full project presentation and viva walkthrough.

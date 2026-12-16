@@ -1,9 +1,10 @@
 target/
-out/
-build/
-*.class
-.env
-.idea/
-.vscode/
+!.mvn/wrapper/maven-wrapper.jar
 *.log
+.env
+.env.*
+!.env.example
+.idea/
+*.iml
+.vscode/
 .DS_Store
