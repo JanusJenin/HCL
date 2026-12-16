@@ -21,7 +21,7 @@ public class OpenApiConfig {
     public OpenAPI examPlatformOpenApi() {
         final String securitySchemeName = "bearerAuth";
         return new OpenAPI()
-                .servers(List.of(new Server().url("http://localhost:8080").description("Local Development Server")))
+                .servers(List.of(new Server().url("/").description("Current Server")))
                 .info(new Info()
                         .title("JFS-03 Online Examination & Assessment Platform API")
                         .version("1.0.0")

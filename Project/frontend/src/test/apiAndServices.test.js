@@ -23,6 +23,7 @@ describe('API client & services', () => {
     };
     expect(extractApiError(fieldErr)).toContain('email: Email must be valid');
     expect(extractApiError({ response: { status: 429, data: {} } })).toContain('Too many requests');
+    expect(extractApiError({ message: 'Network Error' })).toContain('Cannot reach backend server');
   });
 
   it('calls backend login and CSV download endpoints accurately', async () => {

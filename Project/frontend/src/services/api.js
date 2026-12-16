@@ -2,6 +2,8 @@ import axios from 'axios';
 
 const TOKEN_STORAGE_KEY = 'exam_platform_access_token';
 const PUBLIC_AUTH_PATHS = ['/api/v1/auth/login', '/api/v1/auth/register'];
+export const RESOLVED_API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || (import.meta.env.PROD ? '' : 'http://localhost:8080');
 
 export function getStoredToken() {
   try {
@@ -49,6 +51,9 @@ export function extractApiError(error, fallbackMessage = 'Request failed. Please
   if (error?.response?.status === 429) {
     return 'Too many requests. Please wait a moment and try again.';
   }
+  if (!error?.response) {
+    return `Cannot reach backend server (${RESOLVED_API_BASE_URL || 'configured API URL'}). Ensure the Spring Boot backend is running and CORS permits this origin.`;
+  }
   if (error?.message && !error.message.includes('status code')) {
     return error.message;
   }
@@ -56,7 +61,7 @@ export function extractApiError(error, fallbackMessage = 'Request failed. Please
 }
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080',
+  baseURL: RESOLVED_API_BASE_URL,
   headers: {
     'Content-Type': 'application/json'
   }

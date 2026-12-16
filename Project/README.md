@@ -34,7 +34,26 @@ Traditional paper-based and loosely secured online assessments suffer from manua
 | **FACULTY** | Author & CSV-import questions, create/edit/publish/close tests, assign tests, evaluate & publish results, view analytics & export CSVs | Scoped strictly to own created tests; blocked from `/api/v1/admin/**` (`403`) |
 | **STUDENT** | Register/login, attend assigned exams in active windows, save/resume/submit attempts, view published scores & answer reviews | Blocked from question bank, evaluation, analytics, other students' attempts/results, and unpublished scores |
 
-## Architecture Overview & Project Structure (`com.janus.exam` + `frontend/`)
+## Architecture Overview & Project Structure
+
+```text
+Project/
+├── src/main/                # Java 21 Spring Boot backend (config, common, security, auth, user, question, test, attempt, result, Flyway V1–V4)
+├── src/test/                # JUnit 5, Mockito & MockMvc integration test suites (44 backend tests)
+├── frontend/                # React 18 + Vite 5.4.21 frontend (src/, server.mjs SPA server, railway.toml, tests)
+├── samples/                 # Sample 12-column question bulk-import CSV
+├── start-local.ps1          # One-command Windows startup script (MySQL2610 + backend + frontend)
+├── stop-local.ps1           # Safe shutdown script stopping only processes started by start-local.ps1
+├── LOCAL_SETUP_GUIDE.md     # Beginner-friendly Windows local setup & troubleshooting guide
+├── RAILWAY_DEPLOYMENT_GUIDE.md  # Production 3-service Railway deployment guide
+├── nixpacks.toml            # Railway Java 21 + Maven build toolchain pin
+├── railway.toml             # Railway backend build/start/healthcheck config
+├── pom.xml                  # Maven configuration (Spring Boot 3.4.2, Java 21)
+├── .env.example             # Sample backend environment variables (copy to .env)
+└── README.md / API_DOCUMENTATION.md / TESTING_GUIDE.md / PROJECT_DEMONSTRATION_GUIDE.md
+```
+
+Module breakdown (`com.janus.exam`):
 - `config` — OpenAPI (`OpenApiConfig` with `bearerAuth`) and JWT configuration (`JwtProperties`)
 - `common` — Standard `ApiResponse<T>` envelope and hardened `GlobalExceptionHandler`
 - `security` — `SecurityConfig` (headers, non-wildcard CORS, stateless filter chain), `JwtService` (`uid`/`role`/`tv` checks), `JwtAuthenticationFilter`, `ApiSecurityHeadersFilter`, `AuthRateLimitFilter`, `UserPrincipal`, JSON 401/403 handlers
@@ -52,50 +71,58 @@ Traditional paper-based and loosely secured online assessments suffer from manua
    - `DB_USERNAME`
    - `DB_PASSWORD`
    - `JWT_SECRET` (Base64-encoded random 256-bit / 32+ byte secret)
-   - `CORS_ALLOWED_ORIGINS` (explicit allowed origins, e.g. `http://localhost:3000,http://localhost:5173`; wildcard `*` is rejected)
+   - `CORS_ALLOWED_ORIGINS` (explicit allowed origins, e.g. `http://localhost:3000,http://localhost:5173,http://127.0.0.1:5173`; wildcard `*` is rejected)
 3. Flyway automatically applies `V1`–`V4` migrations on startup (`ddl-auto: validate`).
 
-## Run & Test Commands (PowerShell)
+## RUN PROJECT LOCALLY
+
+> **Important:** The clickable localhost links below work **only while the backend and frontend are running on your own computer**.
+
+- [Open Frontend](http://localhost:5173)
+- [Backend](http://localhost:8080)
+- [Swagger API Documentation](http://localhost:8080/swagger-ui/index.html)
+- [Backend Health](http://localhost:8080/actuator/health)
+
+### Prerequisites
+- Java 21 (`JDK 21`), Apache Maven (`mvn`), Node.js LTS (`npm.cmd`), and MySQL (`MySQL2610` on port `3306`).
+- Configure private `Project/.env` (from `.env.example`) and `Project/frontend/.env` (`VITE_API_BASE_URL=http://localhost:8080` from `frontend/.env.example`).
+
+### Option 1 — Recommended One-Command PowerShell Start / Stop (Windows)
 ```powershell
-# Run all unit and integration tests (44 tests)
-mvn clean test
+cd "C:\Users\JANUS JENIN A\Documents\HCL\Project"
+powershell -ExecutionPolicy Bypass -File .\start-local.ps1
+```
+To stop only the local backend and frontend processes launched by `start-local.ps1`:
+```powershell
+powershell -ExecutionPolicy Bypass -File .\stop-local.ps1
+```
+See [LOCAL_SETUP_GUIDE.md](LOCAL_SETUP_GUIDE.md) for detailed instructions and troubleshooting.
 
-# Build and verify full package JAR
-mvn clean package
-
-# Run the application on port 8080 (automatically loads .env)
+### Option 2 — Manual Two-Terminal Startup & Test Commands (PowerShell)
+```powershell
+# Terminal 1 — Start backend on port 8080
+cd "C:\Users\JANUS JENIN A\Documents\HCL\Project"
 mvn spring-boot:run
+
+# Terminal 2 — Start frontend on port 5173
+cd "C:\Users\JANUS JENIN A\Documents\HCL\Project\frontend"
+npm.cmd run dev
+
+# Verification & Builds
+mvn clean test
+mvn clean package
+cd frontend; npm.cmd test; npm.cmd run build
 ```
 
-## Swagger UI, OpenAPI & Health Check
-- Swagger UI: `http://localhost:8080/swagger-ui.html` (redirects to `/swagger-ui/index.html`)
-- OpenAPI JSON: `http://localhost:8080/v3/api-docs`
-- Health Check: `http://localhost:8080/actuator/health`
-- Using JWT in Swagger UI: Call `POST /api/v1/auth/login` (public), copy `data.accessToken`, click **Authorize**, and paste the token without typing `Bearer `.
+## Production Deployment (Railway — Distinct from Localhost)
+Production deployment uses three separate Railway services (**MySQL**, **Backend** from `/Project`, **Frontend** from `/Project/frontend`) configured via [railway.toml](railway.toml), [nixpacks.toml](nixpacks.toml), [frontend/railway.toml](frontend/railway.toml), and [frontend/server.mjs](frontend/server.mjs).
 
-## Security Notes & Local Accounts
-- Roles seeded automatically by Flyway: `ADMIN`, `FACULTY`, `STUDENT`.
-- Initial `ADMIN` account can be created on first startup by setting temporary `ADMIN_BOOTSTRAP_EMAIL` and `ADMIN_BOOTSTRAP_PASSWORD` environment variables (never store real credentials in repository files).
-- Cross-faculty/student IDOR protection restricts faculty to their own tests/analytics/attempts and students to their own active attempts and published results only.
-- In-memory rate limiting protects single-node auth endpoints (`429 Too Many Requests`); clustered production deployments should add a distributed Redis/API-gateway limiter and terminate TLS (`HTTPS`) at a reverse proxy.
+- **Localhost URLs (Development Only):** Frontend `http://localhost:5173`, Backend `http://localhost:8080`.
+- **Production URLs (After Deploying on Railway):** *Not yet deployed on Railway from this environment (no Railway CLI/account authorization attached).* Follow [RAILWAY_DEPLOYMENT_GUIDE.md](RAILWAY_DEPLOYMENT_GUIDE.md) to connect GitHub, inject Railway MySQL variables, set `VITE_API_BASE_URL` to your deployed HTTPS backend URL, and verify live public URLs.
 
-## React Frontend & Full-Stack Startup (Phases 16–17)
-A separate React 18 (`18.3.1`) + Vite (`5.4.21`) frontend resides in [frontend/](frontend/) (`http://localhost:5173`).
-
-1. **Start MySQL** on `localhost:3306` (ensure the local MySQL service is running for database `exam_platform`).
-2. **Start Backend** from project root (`http://localhost:8080`, reads root `.env` variables `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `CORS_ALLOWED_ORIGINS`):
-   ```powershell
-   mvn spring-boot:run
-   ```
-3. **Start Frontend** from `frontend/` (`VITE_API_BASE_URL=http://localhost:8080` in `frontend/.env`):
-   ```powershell
-   cd frontend
-   npm install
-   npm run dev   # On Windows PowerShell with script execution restricted, use: npm.cmd run dev
-   ```
-4. **Role Workflows:**
+### Role Workflows
    - **ADMIN** (`/admin`): Dashboard overview, user provisioning/updates/enabling (`/admin/users`), batch management (`/admin/batches`), plus academic/question/test oversight.
    - **FACULTY** (`/faculty`): Question bank CRUD & CSV bulk import (`/faculty/questions`), test creation/draft editing/sections/publishing/assignments (`/faculty/tests`), evaluation & result publishing (`/faculty/results`), and analytics + CSV report downloads (`/faculty/analytics/:testId`).
    - **STUDENT** (`/student`): Self-registration (`/register`) or admin-created login, active assigned exams, distraction-free timed exam attempt (`/student/exam/:attemptId`) with 30s dirty-only autosave and server-enforced submission, attempt history (`/student/history`), and published result reviews (`/student/results`).
 
-See [frontend/README.md](frontend/README.md) for frontend scripts, environment details, and known limitations, [TESTING_GUIDE.md](TESTING_GUIDE.md) for automated and live E2E verification steps, [API_DOCUMENTATION.md](API_DOCUMENTATION.md) for the complete REST API contract, and [PROJECT_DEMONSTRATION_GUIDE.md](PROJECT_DEMONSTRATION_GUIDE.md) for the full project presentation and viva walkthrough.
+See [frontend/README.md](frontend/README.md), [LOCAL_SETUP_GUIDE.md](LOCAL_SETUP_GUIDE.md), [RAILWAY_DEPLOYMENT_GUIDE.md](RAILWAY_DEPLOYMENT_GUIDE.md), [TESTING_GUIDE.md](TESTING_GUIDE.md), [API_DOCUMENTATION.md](API_DOCUMENTATION.md), and [PROJECT_DEMONSTRATION_GUIDE.md](PROJECT_DEMONSTRATION_GUIDE.md).
