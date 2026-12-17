@@ -31,6 +31,15 @@
         </dependency>
     </dependencies>
     <build>
+        <sourceDirectory>code</sourceDirectory>
+        <resources>
+            <resource>
+                <directory>code</directory>
+                <includes>
+                    <include>**/*.properties</include>
+                </includes>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
