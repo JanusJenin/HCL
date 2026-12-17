@@ -63,8 +63,9 @@ The relational schema contains **16 tables** managed cleanly by immutable Flyway
 
 ## 8. Admin Workflow (`/admin`)
 - Sign in and view platform KPIs (Total Users, Faculty, Students, Batches, Examinations).
-- Search, provision, edit, or enable/disable **Admin**, **Faculty**, and **Student** accounts (`/admin/users`).
+- Search, provision, edit, reset passwords (`Reset Password` revoking old JWT sessions), or enable/disable **Admin**, **Faculty**, and **Student** accounts (`/admin/users`).
 - Create and toggle Academic Batches active/inactive (`/admin/batches`). Only active batches appear in public student registration.
+- *Controlled Admin Bootstrap / Recovery:* First-time Admin provisioning or emergency Admin password recovery runs strictly via server environment variables (`ADMIN_BOOTSTRAP_EMAIL`, `ADMIN_BOOTSTRAP_PASSWORD`, `ADMIN_BOOTSTRAP_RESET=true`), never via public registration.
 
 ---
 

@@ -34,6 +34,7 @@
   - `DB_PASSWORD` (`${{MySQL.MYSQLPASSWORD}}`)
   - `JWT_SECRET` (cryptographically generated Base64 secret stored only in Railway Variables)
   - `CORS_ALLOWED_ORIGINS` (`https://frontend-production-b262781e.up.railway.app`)
+  - *Temporary Admin Bootstrap / Reset (set only during setup, remove afterward):* `ADMIN_BOOTSTRAP_EMAIL`, `ADMIN_BOOTSTRAP_PASSWORD`, `ADMIN_BOOTSTRAP_NAME`, `ADMIN_BOOTSTRAP_RESET`
 
 ### Service 3 — React SPA Frontend (`/Project/frontend`)
 - **Service Root Directory:** `/Project/frontend`

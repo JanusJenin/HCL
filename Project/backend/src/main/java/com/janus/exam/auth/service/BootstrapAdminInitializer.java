@@ -29,6 +29,7 @@ public class BootstrapAdminInitializer implements ApplicationRunner {
     private final String bootstrapEmail;
     private final String bootstrapPassword;
     private final String bootstrapName;
+    private final boolean resetExistingAdmin;
 
     public BootstrapAdminInitializer(
             AppUserRepository userRepository,
@@ -36,7 +37,8 @@ public class BootstrapAdminInitializer implements ApplicationRunner {
             PasswordEncoder passwordEncoder,
             @Value("${ADMIN_BOOTSTRAP_EMAIL:}") String bootstrapEmail,
             @Value("${ADMIN_BOOTSTRAP_PASSWORD:}") String bootstrapPassword,
-            @Value("${ADMIN_BOOTSTRAP_NAME:Platform Administrator}") String bootstrapName
+            @Value("${ADMIN_BOOTSTRAP_NAME:Platform Administrator}") String bootstrapName,
+            @Value("${ADMIN_BOOTSTRAP_RESET:false}") boolean resetExistingAdmin
     ) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
@@ -44,6 +46,7 @@ public class BootstrapAdminInitializer implements ApplicationRunner {
         this.bootstrapEmail = bootstrapEmail;
         this.bootstrapPassword = bootstrapPassword;
         this.bootstrapName = bootstrapName;
+        this.resetExistingAdmin = resetExistingAdmin;
     }
 
     @Override
@@ -52,10 +55,28 @@ public class BootstrapAdminInitializer implements ApplicationRunner {
         if (bootstrapEmail.isBlank() || bootstrapPassword.isBlank()) {
             return;
         }
-        if (userRepository.countByRoleName(RoleName.ADMIN) > 0) {
+        String normalizedEmail = bootstrapEmail.trim().toLowerCase();
+        if (bootstrapPassword.length() < 8) {
+            log.warn("Skipping ADMIN bootstrap/reset because ADMIN_BOOTSTRAP_PASSWORD is shorter than 8 characters");
             return;
         }
-        if (userRepository.existsByEmailIgnoreCase(bootstrapEmail.trim())) {
+
+        if (userRepository.countByRoleName(RoleName.ADMIN) > 0) {
+            if (!resetExistingAdmin) {
+                return;
+            }
+            userRepository.findByEmailWithRole(normalizedEmail).ifPresent(existing -> {
+                if (existing.getRole().getName() == RoleName.ADMIN) {
+                    existing.setPasswordHash(passwordEncoder.encode(bootstrapPassword));
+                    existing.setEnabled(true);
+                    existing.incrementTokenVersion();
+                    userRepository.save(existing);
+                    log.info("Reset bootstrap ADMIN credentials for: {}", existing.getEmail());
+                }
+            });
+            return;
+        }
+        if (userRepository.existsByEmailIgnoreCase(normalizedEmail)) {
             return;
         }
 
@@ -63,7 +84,7 @@ public class BootstrapAdminInitializer implements ApplicationRunner {
                 .orElseThrow(() -> new IllegalStateException("ADMIN role missing in database"));
 
         AppUser admin = new AppUser();
-        admin.setEmail(bootstrapEmail.trim().toLowerCase());
+        admin.setEmail(normalizedEmail);
         admin.setPasswordHash(passwordEncoder.encode(bootstrapPassword));
         admin.setFullName(bootstrapName.trim());
         admin.setRole(adminRole);

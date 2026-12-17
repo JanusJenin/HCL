@@ -6,6 +6,7 @@ import com.janus.exam.auth.dto.ChangePasswordRequest;
 import com.janus.exam.auth.dto.LoginRequest;
 import com.janus.exam.auth.dto.RegisterStudentRequest;
 import com.janus.exam.support.TestDatabaseCleaner;
+import com.janus.exam.user.dto.AdminResetPasswordRequest;
 import com.janus.exam.user.dto.AdminUpdateUserRequest;
 import com.janus.exam.user.dto.BatchRequest;
 import com.janus.exam.user.dto.CreateFacultyRequest;
@@ -271,7 +272,7 @@ class AuthAndUserIntegrationTest {
                                 new BatchRequest("MECH-26", "Mech", "MECH", "2025-2026", true))))
                 .andExpect(status().isForbidden());
 
-        // Admin updates faculty details and disables account
+        // Admin updates faculty details, resets password (revoking prior tokens), and disables account
         mockMvc.perform(put("/api/v1/admin/users/" + facultyUserId)
                         .header("Authorization", "Bearer " + adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -279,6 +280,36 @@ class AuthAndUserIntegrationTest {
                                 new AdminUpdateUserRequest("Dr. Priya Updated", null, null, null, "AI & DS", "Professor"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.facultyProfile.designation").value("Professor"));
+
+        // Non-admin cannot reset another user's password -> 403
+        mockMvc.perform(patch("/api/v1/admin/users/" + facultyUserId + "/password")
+                        .header("Authorization", "Bearer " + studentToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                new AdminResetPasswordRequest("NewFacultyPass123!", "NewFacultyPass123!"))))
+                .andExpect(status().isForbidden());
+
+        // Mismatched confirmation rejected -> 400
+        mockMvc.perform(patch("/api/v1/admin/users/" + facultyUserId + "/password")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                new AdminResetPasswordRequest("NewFacultyPass123!", "MismatchPass123!"))))
+                .andExpect(status().isBadRequest());
+
+        // Admin resets faculty password -> old token invalidated (401), new password logs in cleanly (200)
+        mockMvc.perform(patch("/api/v1/admin/users/" + facultyUserId + "/password")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                new AdminResetPasswordRequest("ResetFacultyPass123!", "ResetFacultyPass123!"))))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/v1/users/me")
+                        .header("Authorization", "Bearer " + facultyToken))
+                .andExpect(status().isUnauthorized());
+
+        facultyToken = loginAndExtractToken("prof@exam.local", "ResetFacultyPass123!");
 
         mockMvc.perform(patch("/api/v1/admin/users/" + facultyUserId + "/status")
                         .header("Authorization", "Bearer " + adminToken)
@@ -294,7 +325,7 @@ class AuthAndUserIntegrationTest {
 
         mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new LoginRequest("prof@exam.local", "ProfPass123!"))))
+                        .content(objectMapper.writeValueAsString(new LoginRequest("prof@exam.local", "ResetFacultyPass123!"))))
                 .andExpect(status().isForbidden());
 
         // Admin cannot disable their own account

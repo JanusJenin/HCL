@@ -52,6 +52,11 @@ export const userService = {
     return data.data;
   },
 
+  async resetUserPassword(id, payload) {
+    const { data } = await api.patch(`/api/v1/admin/users/${id}/password`, payload);
+    return data.data;
+  },
+
   async listBatches({ activeOnly, page = 0, size = 50 } = {}) {
     const params = { page, size };
     if (activeOnly !== undefined && activeOnly !== null) params.activeOnly = activeOnly;

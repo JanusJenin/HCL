@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import api, { clearStoredToken, extractApiError, getStoredToken, setStoredToken } from '../services/api';
 import { authService } from '../services/authService';
 import { resultService } from '../services/resultService';
+import { userService } from '../services/userService';
 
 describe('API client & services', () => {
   it('stores and clears JWT tokens in sessionStorage', () => {
@@ -48,7 +49,15 @@ describe('API client & services', () => {
     });
     expect(file.filename).toBe('test-6-results.csv');
 
+    const patchSpy = vi.spyOn(api, 'patch').mockResolvedValueOnce({ data: { success: true } });
+    await userService.resetUserPassword(4, { newPassword: 'NewPassword123', confirmNewPassword: 'NewPassword123' });
+    expect(patchSpy).toHaveBeenCalledWith('/api/v1/admin/users/4/password', {
+      newPassword: 'NewPassword123',
+      confirmNewPassword: 'NewPassword123'
+    });
+
     postSpy.mockRestore();
     getSpy.mockRestore();
+    patchSpy.mockRestore();
   });
 });

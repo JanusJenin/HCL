@@ -3,6 +3,7 @@ package com.janus.exam.user.service;
 import com.janus.exam.common.exception.BadRequestException;
 import com.janus.exam.common.exception.DuplicateResourceException;
 import com.janus.exam.common.exception.ResourceNotFoundException;
+import com.janus.exam.user.dto.AdminResetPasswordRequest;
 import com.janus.exam.user.dto.AdminUpdateUserRequest;
 import com.janus.exam.user.dto.CreateAdminRequest;
 import com.janus.exam.user.dto.CreateFacultyRequest;
@@ -246,6 +247,22 @@ public class UserServiceImpl implements UserService {
         userRepository.save(user);
 
         return buildProfileResponse(user);
+    }
+
+    @Override
+    @Transactional
+    public void resetUserPasswordByAdmin(Long targetUserId, AdminResetPasswordRequest request) {
+        if (request.confirmNewPassword() != null && !request.confirmNewPassword().isBlank()
+                && !request.newPassword().equals(request.confirmNewPassword())) {
+            throw new BadRequestException("New password and confirmation do not match");
+        }
+
+        AppUser user = userRepository.findByIdWithRole(targetUserId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found: " + targetUserId));
+
+        user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
+        user.incrementTokenVersion();
+        userRepository.save(user);
     }
 
     @Override

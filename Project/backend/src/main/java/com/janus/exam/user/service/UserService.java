@@ -1,5 +1,6 @@
 package com.janus.exam.user.service;
 
+import com.janus.exam.user.dto.AdminResetPasswordRequest;
 import com.janus.exam.user.dto.AdminUpdateUserRequest;
 import com.janus.exam.user.dto.CreateAdminRequest;
 import com.janus.exam.user.dto.CreateFacultyRequest;
@@ -32,6 +33,8 @@ public interface UserService {
     UserProfileResponse updateUserByAdmin(Long userId, AdminUpdateUserRequest request);
 
     UserProfileResponse updateUserStatus(Long targetUserId, Long currentAdminId, boolean enabled);
+
+    void resetUserPasswordByAdmin(Long targetUserId, AdminResetPasswordRequest request);
 
     PagedResponse<UserProfileResponse> listStudents(Long batchId, Pageable pageable);
 

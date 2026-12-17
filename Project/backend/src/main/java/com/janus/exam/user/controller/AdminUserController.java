@@ -2,6 +2,7 @@ package com.janus.exam.user.controller;
 
 import com.janus.exam.common.response.ApiResponse;
 import com.janus.exam.security.SecurityUtils;
+import com.janus.exam.user.dto.AdminResetPasswordRequest;
 import com.janus.exam.user.dto.AdminUpdateUserRequest;
 import com.janus.exam.user.dto.CreateAdminRequest;
 import com.janus.exam.user.dto.CreateFacultyRequest;
@@ -113,5 +114,15 @@ public class AdminUserController {
                 request.enabled()
         );
         return ResponseEntity.ok(ApiResponse.ok("User status updated", updated));
+    }
+
+    @PatchMapping("/{id}/password")
+    @Operation(summary = "Reset a user account password and revoke existing JWT sessions")
+    public ResponseEntity<ApiResponse<Void>> resetPassword(
+            @PathVariable Long id,
+            @Valid @RequestBody AdminResetPasswordRequest request
+    ) {
+        userService.resetUserPasswordByAdmin(id, request);
+        return ResponseEntity.ok(ApiResponse.ok("User password reset successfully", null));
     }
 }

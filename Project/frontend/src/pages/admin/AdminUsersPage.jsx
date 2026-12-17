@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Edit2, Plus, Power, Search } from 'lucide-react';
+import { Edit2, KeyRound, Plus, Power, Search } from 'lucide-react';
 import {
   ConfirmModal,
   EmptyState,
@@ -49,6 +49,10 @@ export function AdminUsersPage() {
 
   const [statusTarget, setStatusTarget] = useState(null);
   const [toggling, setToggling] = useState(false);
+
+  const [resetTarget, setResetTarget] = useState(null);
+  const [resetForm, setResetForm] = useState({ newPassword: '', confirmNewPassword: '' });
+  const [resettingPwd, setResettingPwd] = useState(false);
 
   const loadData = useCallback(async (targetPage = page) => {
     setLoading(true);
@@ -164,6 +168,33 @@ export function AdminUsersPage() {
     }
   };
 
+  const openResetPassword = (u) => {
+    setResetTarget(u);
+    setResetForm({ newPassword: '', confirmNewPassword: '' });
+  };
+
+  const handleResetPasswordSubmit = async (e) => {
+    e.preventDefault();
+    if (!resetTarget) return;
+    if (resetForm.newPassword !== resetForm.confirmNewPassword) {
+      notify('New password and confirmation do not match.', 'error');
+      return;
+    }
+    setResettingPwd(true);
+    try {
+      await userService.resetUserPassword(resetTarget.id, {
+        newPassword: resetForm.newPassword,
+        confirmNewPassword: resetForm.confirmNewPassword
+      });
+      notify(`Password updated for ${resetTarget.email}. Existing sessions revoked.`, 'success');
+      setResetTarget(null);
+    } catch (err) {
+      notify(extractApiError(err, 'Failed to reset password.'), 'error');
+    } finally {
+      setResettingPwd(false);
+    }
+  };
+
   const items = usersPage?.items || [];
 
   return (
@@ -268,6 +299,9 @@ export function AdminUsersPage() {
                       <div className="btn-row">
                         <button type="button" className="btn btn-secondary btn-sm" onClick={() => openEdit(u)}>
                           <Edit2 size={14} /> Edit
+                        </button>
+                        <button type="button" className="btn btn-secondary btn-sm" onClick={() => openResetPassword(u)}>
+                          <KeyRound size={14} /> Reset Password
                         </button>
                         <button
                           type="button"
@@ -460,6 +494,49 @@ export function AdminUsersPage() {
         onCancel={() => setStatusTarget(null)}
         onConfirm={handleConfirmStatus}
       />
+
+      {resetTarget && (
+        <div className="modal-overlay" role="dialog" aria-modal="true">
+          <div className="modal-card">
+            <h2 style={{ margin: '0 0 8px' }}>Reset Password — {resetTarget.fullName}</h2>
+            <p style={{ margin: '0 0 14px', fontSize: '0.88rem', color: 'var(--text-muted)' }}>
+              Set a new password for {resetTarget.email}. Any previously active JWT tokens for this user will be revoked immediately.
+            </p>
+            <form onSubmit={handleResetPasswordSubmit}>
+              <div className="form-group">
+                <label htmlFor="reset-new-pwd">New Password (min 8 chars)</label>
+                <input
+                  id="reset-new-pwd"
+                  type="password"
+                  minLength={8}
+                  className="form-control"
+                  required
+                  value={resetForm.newPassword}
+                  onChange={(e) => setResetForm((p) => ({ ...p, newPassword: e.target.value }))}
+                />
+              </div>
+              <div className="form-group">
+                <label htmlFor="reset-confirm-pwd">Confirm New Password</label>
+                <input
+                  id="reset-confirm-pwd"
+                  type="password"
+                  minLength={8}
+                  className="form-control"
+                  required
+                  value={resetForm.confirmNewPassword}
+                  onChange={(e) => setResetForm((p) => ({ ...p, confirmNewPassword: e.target.value }))}
+                />
+              </div>
+              <div className="btn-row" style={{ justifyContent: 'flex-end', marginTop: 12 }}>
+                <button type="button" className="btn btn-secondary" onClick={() => setResetTarget(null)}>Cancel</button>
+                <button type="submit" className="btn btn-primary" disabled={resettingPwd}>
+                  {resettingPwd ? 'Updating...' : 'Set Password'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
