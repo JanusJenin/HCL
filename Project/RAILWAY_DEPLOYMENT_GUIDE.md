@@ -3,7 +3,7 @@
 This guide configures the three-service production architecture on **Railway** using GitHub repository `https://github.com/JanusJenin/HCL`:
 
 1. **MySQL Database Service** (Railway Managed MySQL)
-2. **Spring Boot Backend Service** (Root directory: `/Project`)
+2. **Spring Boot Backend Service** (Root directory: `/Project/backend`)
 3. **React Frontend Service** (Root directory: `/Project/frontend`)
 
 > **Important:** Never hardcode credentials or use `localhost` URLs in production variables. Backend-to-database communication uses Railway **private networking** (`mysql.railway.internal`).
@@ -17,13 +17,13 @@ This guide configures the three-service production architecture on **Railway** u
 
 ---
 
-## Step 2 — Configure & Deploy Spring Boot Backend (`/Project`)
+## Step 2 — Configure & Deploy Spring Boot Backend (`/Project/backend`)
 1. Add a new service from GitHub repo `JanusJenin/HCL` (`main`).
 2. In **Settings -> Source**, set **Root Directory** to:
    ```text
-   /Project
+   /Project/backend
    ```
-3. Verify build & start settings (pre-configured via `Project/nixpacks.toml` and `Project/railway.toml`):
+3. Verify build & start settings (pre-configured via `Project/backend/nixpacks.toml` and `Project/backend/railway.toml`):
    - **Build Command:** `mvn clean package -DskipTests=false`
    - **Start Command:** `java -jar target/exam-platform-0.0.1-SNAPSHOT.jar`
    - **Healthcheck Path:** `/actuator/health`

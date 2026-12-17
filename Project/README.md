@@ -1,135 +1,158 @@
 # Online Examination & Assessment Platform
 
-A production-structured **Java 21 + Spring Boot 3.4.2 + MySQL + React 18 + Vite** platform for managing users, academic batches, question banks, scheduled examinations, batch/student test assignments, timed student attempts with autosave/resume and server-enforced automatic submission, automated evaluation (with negative marking), transactional result publishing, analytics reporting, and UTF-8 CSV exports.
+A production-deployed **Java 21 + Spring Boot 3.4.2 + MySQL + React 18 + Vite** platform for managing users, academic cohorts, multi-type question banks, scheduled examinations, batch/student assignments, server-timed student attempts with dirty-only autosave and refresh resume, automated evaluation (with negative marking), transactional result publishing, analytical dashboards, and RFC 4180 UTF-8 CSV exports.
 
-## Problem Statement & Objectives
-Traditional paper-based and loosely secured online assessments suffer from manual exam logistics, client-tamperable timers, lost answers during connectivity glitches, delayed grading, and risks of unauthorized answer-key or result exposure.
+### Live Application
 
-**Main Objectives:**
-- Enforce role-separated workflows for **Admin**, **Faculty**, and **Student** accounts via stateless JWT authentication and BCrypt password hashing.
-- Support structured Question Bank authoring (`MCQ`, `MULTI_SELECT`, `TRUE_FALSE`) with CSV bulk import and randomized test delivery.
-- Guarantee examination integrity using server-authoritative timers, dirty-only 30-second & immediate autosave, seamless attempt resume, and lock-safe / scheduled auto-submission.
-- Automate objective scoring (`ScoringStrategy` with optional negative marking), bulk `CompletableFuture` evaluation, faculty-controlled result publishing, and downloadable analytics CSV reports.
+- **Frontend:** https://frontend-production-b262781e.up.railway.app
+- **Backend:** https://backend-production-6d48ffbc.up.railway.app
+- **Swagger API:** https://backend-production-6d48ffbc.up.railway.app/swagger-ui/index.html
+- **Health:** https://backend-production-6d48ffbc.up.railway.app/actuator/health
 
-## Main Features
-- **Authentication & RBAC:** Stateless HMAC-SHA256 JWT authentication, BCrypt password hashing, token-version logout and password-change invalidation, per-IP rate limiting on auth POST routes, public active-batch lookup (`GET /api/v1/auth/batches`) for dynamic Student registration, and strict `ADMIN`, `FACULTY`, and `STUDENT` authorization.
-- **Question Bank:** Java 21 sealed `Question` domain hierarchy (`Mcq`, `MultiSelect`, `TrueFalse`), `QuestionFactory`, CRUD, filtering, tag management, and 12-column CSV bulk import (`samples/sample_questions.csv`).
-- **Tests & Assignments:** Multi-section examinations, question-bank filter auto-selection, schedule & marks validation, **minimum 10-question enforcement before publishing (`DRAFT -> PUBLISHED -> CLOSED`)**, and batch/individual student assignments.
-- **Timed Attempts, Autosave & Auto-Submit:** Persisted question/option randomization order, server-authoritative timers, immediate & batched autosave (`PUT /api/v1/attempts/{attemptId}/answers`), seamless resume, lock-safe manual submit, and background `@Scheduled` auto-submission.
-- **Evaluation, Publishing & Analytics:** Strategy-based scoring (`StandardScoringStrategy`, `NegativeMarkingStrategy`), `CompletableFuture` bulk evaluation, transactional result publishing, post-publication student reviews, immutable `ResultReport` Builder analytics, question difficulty index, and RFC 4180 UTF-8 CSV exports.
+---
 
-## Tech Stack & Prerequisites
-- **Java:** JDK 21
-- **Maven:** Apache Maven 3.9+
-- **Database:** MySQL 8+ (local database `exam_platform`)
-- **Framework:** Spring Boot 3.4.2 (`Web`, `Data JPA`, `Validation`, `Security`, `Actuator`, `Mail`)
-- **Database Migrations:** Flyway (`V1`–`V4`)
-- **API Docs:** Springdoc OpenAPI (`2.8.6`) / Swagger UI
-- **Testing:** JUnit 5, Mockito, Spring Boot Test, Spring Security Test, MockMvc, H2 (`MODE=MySQL` test profile); Vitest + React Testing Library + `jsdom` (frontend)
+## Project Overview
 
-## Roles & Permissions
-| Role | Core Capabilities | Access Restrictions |
-| :--- | :--- | :--- |
-| **ADMIN** | Create/update/enable/disable all user accounts, manage academic batches, inspect/manage platform tests & analytics | Cannot attend or submit student examination attempts |
-| **FACULTY** | Author & CSV-import questions, create/edit/publish/close tests, assign tests, evaluate & publish results, view analytics & export CSVs | Scoped strictly to own created tests; blocked from `/api/v1/admin/**` (`403`) |
-| **STUDENT** | Register/login, attend assigned exams in active windows, save/resume/submit attempts, view published scores & answer reviews | Blocked from question bank, evaluation, analytics, other students' attempts/results, and unpublished scores |
+Academic institutions and training programs need a dependable, tamper-resistant platform for conducting online assessments from authoring through analytics. **Online Examination & Assessment Platform** separates concerns across a stateless Spring Boot REST API backend, a Flyway-governed MySQL database, and a responsive React SPA frontend.
 
-## Architecture Overview & Project Structure
+### Problem Statement & Objectives
+Traditional paper workflows and loosely secured assessment scripts suffer from client-side timer manipulation, lost responses during brief network drops, slow manual grading, and answer-key leakage before submission.
+
+**Core Objectives:**
+- Enforce strict role-based workflows for **Admin**, **Faculty**, and **Student** accounts using stateless JWT authentication and BCrypt hashing.
+- Support structured Question Bank authoring (`MCQ`, `MULTI_SELECT`, `TRUE_FALSE`) with 12-column CSV bulk import and minimum 10-question publishing readiness checks.
+- Guarantee exam integrity through server-authoritative expiry timestamps, dirty-only 30-second & immediate autosave, seamless attempt resume on page reload, lock-protected submission, and scheduled auto-submission.
+- Automate objective grading (`StandardScoringStrategy`, `NegativeMarkingStrategy`), bulk evaluation, transactional result publishing, visual analytics, and CSV reporting.
+
+---
+
+## Repository & Folder Organization
 
 ```text
 Project/
-├── src/main/                # Java 21 Spring Boot backend (config, common, security, auth, user, question, test, attempt, result, Flyway V1–V4)
-├── src/test/                # JUnit 5, Mockito & MockMvc integration test suites (45 backend tests)
-├── frontend/                # React 18 + Vite 5.4.21 frontend (src/, server.mjs SPA server, railway.toml, tests)
-├── samples/                 # Sample 12-column question bulk-import CSV
-├── start-local.ps1          # One-command Windows startup script (MySQL2610 + backend + frontend)
-├── stop-local.ps1           # Safe shutdown script stopping only processes started by start-local.ps1
-├── LOCAL_SETUP_GUIDE.md     # Beginner-friendly Windows local setup & troubleshooting guide
-├── RAILWAY_DEPLOYMENT_GUIDE.md  # Production 3-service Railway deployment guide
-├── nixpacks.toml            # Railway Java 21 + Maven build toolchain pin
-├── railway.toml             # Railway backend build/start/healthcheck config
-├── pom.xml                  # Maven configuration (Spring Boot 3.4.2, Java 21)
-├── .env.example             # Sample backend environment variables (copy to .env)
-└── README.md / API_DOCUMENTATION.md / TESTING_GUIDE.md / PROJECT_DEMONSTRATION_GUIDE.md
+├── frontend/                   # React 18 + Vite 5 SPA & Railway Node production server
+│   ├── src/                    # Components, contexts, Axios services, role pages, Vitest suite
+│   ├── index.html
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── vite.config.js
+│   ├── server.mjs              # Static SPA host with React Router fallback
+│   ├── railway.toml
+│   ├── .env.example
+│   ├── .gitignore
+│   └── README.md
+│
+├── backend/                    # Java 21 + Spring Boot 3.4.2 REST API & Flyway migrations
+│   ├── src/
+│   │   ├── main/               # Entities, repositories, services, controllers, V1–V4 SQL migrations
+│   │   └── test/               # JUnit 5, Mockito & MockMvc integration tests (45 tests)
+│   ├── pom.xml
+│   ├── nixpacks.toml
+│   ├── railway.toml
+│   ├── .env.example
+│   └── .gitignore
+│
+├── samples/                    # Sample 12-column CSV file (sample_questions.csv)
+├── start-local.ps1             # Windows local runner (MySQL2610 + backend + frontend)
+├── stop-local.ps1              # Stops only processes started by start-local.ps1
+├── README.md
+├── DEPLOYMENT.md
+├── DEPLOYMENT_REPORT.md
+├── RAILWAY_DEPLOYMENT_GUIDE.md
+├── HCL_JURY_DEMO_GUIDE.md
+├── DEMO_GUIDE.md
+├── LOCAL_SETUP_GUIDE.md
+├── PROJECT_OVERVIEW.md
+├── ARCHITECTURE.md
+├── DATABASE_DESIGN.md
+├── API_DOCUMENTATION.md
+├── TESTING_GUIDE.md
+├── UI_DESIGN_NOTES.md
+├── DEVELOPMENT_PROGRESS.md
+└── .gitignore
 ```
 
-Module breakdown (`com.janus.exam`):
-- `config` — OpenAPI (`OpenApiConfig` with `bearerAuth`) and JWT configuration (`JwtProperties`)
-- `common` — Standard `ApiResponse<T>` envelope and hardened `GlobalExceptionHandler`
-- `security` — `SecurityConfig` (headers, non-wildcard CORS, stateless filter chain), `JwtService` (`uid`/`role`/`tv` checks), `JwtAuthenticationFilter`, `ApiSecurityHeadersFilter`, `AuthRateLimitFilter`, `UserPrincipal`, JSON 401/403 handlers
-- `auth` — Student registration, login, token-version logout, password change (`confirmNewPassword` check), optional env-driven admin bootstrap
-- `user` — `app_user`, `role`, `batch`, `student`, `faculty` entities, profiles, batch & admin user management
-- `question` — Sealed `Question` model (`Mcq`, `MultiSelect`, `TrueFalse`), `QuestionFactory`, CRUD, dynamic search/filtering, tag management, CSV bulk import, and student-safe DTOs
-- `test` — Examination creation, scheduling, sections, Question Bank mapping, `DRAFT -> PUBLISHED -> CLOSED` lifecycle, `TestAccessValidator`, and batch/individual student assignments
-- `attempt` — Timed examination start, persisted randomization, navigation, immediate & batched autosave (`PUT /api/v1/attempts/{attemptId}/answers`), resume, history, lock-protected submit, `@Scheduled` auto-submit, server timer, `ScoringStrategy`, `QuestionEvaluator`
-- `result` — Single & `CompletableFuture` bulk evaluation, staff result filtering & review, transactional publishing, student `/results/my/**`, immutable `ResultReport` Builder analytics, difficulty index, section metrics, topper rankings, and UTF-8 CSV exports
+- **`Project/frontend/`**: Contains all React user interface modules, role-based routes, Axios client configuration, CSS design tokens, Vitest tests, and `server.mjs` SPA fallback server (`Root Directory = /Project/frontend` on Railway).
+- **`Project/backend/`**: Contains all Java 21 source code, Spring Security & JWT configuration, JPA entities/repositories, Flyway SQL migrations (`V1`–`V4`), Maven `pom.xml`, and automated tests (`Root Directory = /Project/backend` on Railway).
 
-## Environment & MySQL Setup
-1. Ensure MySQL is running locally and accepts connections for database `exam_platform` (`createDatabaseIfNotExist=true` is enabled in `DB_URL`).
-2. Copy `.env.example` to `.env` (`.env` is gitignored — never commit real credentials) and set:
-   - `DB_URL` (e.g., `jdbc:mysql://localhost:3306/exam_platform?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC`)
-   - `DB_USERNAME`
-   - `DB_PASSWORD`
-   - `JWT_SECRET` (Base64-encoded random 256-bit / 32+ byte secret)
-   - `CORS_ALLOWED_ORIGINS` (explicit allowed origins, e.g. `http://localhost:3000,http://localhost:5173,http://127.0.0.1:5173`; wildcard `*` is rejected)
-3. Flyway automatically applies `V1`–`V4` migrations on startup (`ddl-auto: validate`).
+---
 
-## RUN PROJECT LOCALLY
+## Technology Stack
 
-> **Important:** The clickable localhost links below work **only while the backend and frontend are running on your own computer**.
+- **Backend:** Java 21, Spring Boot 3.4.2 (`Web`, `Data JPA`, `Validation`, `Security`, `Actuator`, `Mail`), Hibernate 6, Flyway, Springdoc OpenAPI (`2.8.6`)
+- **Frontend:** React 18.3.1, Vite 5.4.21, React Router DOM v6, Axios, Lucide React, CSS3
+- **Database:** MySQL 8+ / 9+ (Flyway migrations `V1`–`V4`, `ddl-auto: validate`)
+- **Testing:** JUnit 5, Mockito, Spring MockMvc, H2 MySQL-compatibility profile; Vitest, React Testing Library, `jsdom`
+- **Cloud Hosting:** Railway (`MySQL`, `backend`, `frontend`)
 
-- [Open Frontend](http://localhost:5173)
-- [Backend](http://localhost:8080)
-- [Swagger API Documentation](http://localhost:8080/swagger-ui/index.html)
-- [Backend Health](http://localhost:8080/actuator/health)
+---
 
-### Prerequisites
-- Java 21 (`JDK 21`), Apache Maven (`mvn`), Node.js LTS (`npm.cmd`), and MySQL (`MySQL2610` on port `3306`).
-- Configure private `Project/.env` (from `.env.example`) and `Project/frontend/.env` (`VITE_API_BASE_URL=http://localhost:8080` from `frontend/.env.example`).
+## Platform Features & Modules
 
-### Option 1 — Recommended One-Command PowerShell Start / Stop (Windows)
-```powershell
-cd "C:\Users\JANUS JENIN A\Documents\HCL\Project"
-powershell -ExecutionPolicy Bypass -File .\start-local.ps1
-```
-To stop only the local backend and frontend processes launched by `start-local.ps1`:
-```powershell
-powershell -ExecutionPolicy Bypass -File .\stop-local.ps1
-```
-See [LOCAL_SETUP_GUIDE.md](LOCAL_SETUP_GUIDE.md) for detailed instructions and troubleshooting.
+### Admin Module (`/admin`)
+- Platform metrics dashboard (`Total Users`, `Faculty`, `Students`, `Batches`, `Examinations`)
+- User directory, role filtering, account provisioning (`ADMIN`, `FACULTY`, `STUDENT`), updates, and enable/disable controls (`/admin/users`)
+- Academic cohort CRUD & active/inactive status toggling (`/admin/batches`)
 
-### Option 2 — Manual Two-Terminal Startup & Test Commands (PowerShell)
-```powershell
-# Terminal 1 — Start backend on port 8080
-cd "C:\Users\JANUS JENIN A\Documents\HCL\Project"
-mvn spring-boot:run
+### Faculty Module (`/faculty`)
+- Question Bank authoring (`MCQ`, `MULTI_SELECT`, `TRUE_FALSE`), tags/difficulty filters, and 12-column CSV bulk import (`/faculty/questions`)
+- Multi-section test creation, draft updates, filter-based question selection, **enforced 10-question minimum before publishing**, and schedule/marks validation (`/faculty/tests`)
+- Cohort and individual student assignment (`/faculty/tests/:testId`)
+- Single & bulk `CompletableFuture` evaluation, transactional result publishing, topper rankings, section/difficulty analytics bars, and UTF-8 CSV downloads (`/faculty/results`, `/faculty/analytics/:testId`)
 
-# Terminal 2 — Start frontend on port 5173
-cd "C:\Users\JANUS JENIN A\Documents\HCL\Project\frontend"
-npm.cmd run dev
+### Student Module (`/student`)
+- Public self-registration (`/register`) featuring a live active-batch dropdown (`GET /api/v1/auth/batches`) with auto-populated Department and server-assigned `STUDENT` role
+- Assigned active-window examination dashboard, pre-exam instructions modal, server-authoritative countdown timer, question palette progress bar, Mark for Review, 30s dirty-only & immediate autosave, browser-refresh attempt resume, and lock-safe submission (`/student/exam/:attemptId`)
+- Attempt history (`/student/history`) and post-publication score breakdown, answer highlights, and explanations (`/student/results`, `/student/results/:resultId`)
 
-# Verification & Builds
-mvn clean test
-mvn clean package
-cd frontend; npm.cmd test; npm.cmd run build
-```
+---
 
-## Production Deployment (Railway — Live Public URLs)
-Deployed cleanly as three Railway services (`MySQL`, `backend` from `/Project`, and `frontend` from `/Project/frontend`) using [railway.toml](railway.toml), [nixpacks.toml](nixpacks.toml), [frontend/railway.toml](frontend/railway.toml), and [frontend/server.mjs](frontend/server.mjs):
+## Architecture, Database & Security
 
-- **Public Frontend Portal:** https://frontend-production-b262781e.up.railway.app
-- **Public Backend API:** https://backend-production-6d48ffbc.up.railway.app
-- **Backend Health Check:** https://backend-production-6d48ffbc.up.railway.app/actuator/health (`{"status":"UP"}`)
-- **Backend Swagger UI:** https://backend-production-6d48ffbc.up.railway.app/swagger-ui/index.html
-- **Localhost URLs (Local Development Only):** Frontend `http://localhost:5173`, Backend `http://localhost:8080`.
+- **Modular Monolith (`com.janus.exam`):** Organized across `auth`, `user`, `question`, `test`, `attempt`, `result`, `security`, `config`, and `common` with standard `ApiResponse<T>` envelopes and centralized `GlobalExceptionHandler`. See [ARCHITECTURE.md](ARCHITECTURE.md).
+- **Relational Schema (16 Tables):** Governed by immutable Flyway migrations `V1`–`V4` (`role`, `app_user`, `batch`, `student`, `faculty`, `question`, `option`, `tag`, `question_tag`, `test`, `test_section`, `test_question`, `test_assignment`, `attempt`, `attempt_answer`, `result`). See [DATABASE_DESIGN.md](DATABASE_DESIGN.md).
+- **Security Controls:**
+  - Stateless HMAC-SHA256 JWT (`uid`, `role`, token-version `tv` revocation on logout/password change)
+  - BCrypt password hashing
+  - Explicit origin CORS allowlist (`CORS_ALLOWED_ORIGINS`), security response headers, and per-IP auth rate limiting
+  - Pre-submission/pre-publication answer-key hiding and strict IDOR ownership validation
 
-### Role Workflows
-   - **ADMIN** (`/admin`): Dashboard overview, user provisioning/updates/enabling (`/admin/users`), batch management (`/admin/batches`), plus academic/question/test oversight.
-   - **FACULTY** (`/faculty`): Question bank CRUD & CSV bulk import (`/faculty/questions`), test creation/draft editing/sections/publishing/assignments (`/faculty/tests`), evaluation & result publishing (`/faculty/results`), and analytics + CSV report downloads (`/faculty/analytics/:testId`).
-   - **STUDENT** (`/student`): Self-registration (`/register`) or admin-created login, active assigned exams, distraction-free timed exam attempt (`/student/exam/:attemptId`) with 30s dirty-only autosave and server-enforced submission, attempt history (`/student/history`), and published result reviews (`/student/results`).
+---
 
-See [frontend/README.md](frontend/README.md), [UI_DESIGN_NOTES.md](UI_DESIGN_NOTES.md), [DEPLOYMENT_REPORT.md](DEPLOYMENT_REPORT.md), [LOCAL_SETUP_GUIDE.md](LOCAL_SETUP_GUIDE.md), [RAILWAY_DEPLOYMENT_GUIDE.md](RAILWAY_DEPLOYMENT_GUIDE.md), [TESTING_GUIDE.md](TESTING_GUIDE.md), [API_DOCUMENTATION.md](API_DOCUMENTATION.md), and [PROJECT_DEMONSTRATION_GUIDE.md](PROJECT_DEMONSTRATION_GUIDE.md).
+## Testing Verification
+
+- **Backend (`Project/backend/`):** `mvn clean test` & `mvn clean package` -> **45/45 tests passed**, `0` failures, `0` errors (`BUILD SUCCESS`).
+- **Frontend (`Project/frontend/`):** `npm.cmd test` & `npm.cmd run build` -> **13/13 tests passed** across 4 Vitest suites; optimized production bundle built in `dist/`.
+- **Live Public End-to-End (Railway HTTPS):** Verified public registration, active batch filtering, 10-question exam workflow (start, autosave, refresh resume, submit), Faculty evaluation/publishing/analytics/CSV export, Student result review, Admin cohort management, RBAC `403`, direct SPA route refresh (`HTTP 200`), and responsive `390x844` mobile layout with zero console or network errors. See [TESTING_GUIDE.md](TESTING_GUIDE.md).
+
+---
+
+## Local Setup Instructions
+
+1. Ensure MySQL (`MySQL2610` on port `3306`) is running locally.
+2. Copy [`backend/.env.example`](backend/.env.example) to `backend/.env` and set your local `DB_PASSWORD` and random `JWT_SECRET`.
+3. Copy [`frontend/.env.example`](frontend/.env.example) to `frontend/.env` (`VITE_API_BASE_URL=http://localhost:8080`).
+4. Run one-command startup from `Project/`:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\start-local.ps1
+   ```
+   Or manually run `mvn spring-boot:run` in `Project/backend/` and `npm.cmd run dev` in `Project/frontend/`.
+5. Stop local app servers cleanly with:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\stop-local.ps1
+   ```
+See [LOCAL_SETUP_GUIDE.md](LOCAL_SETUP_GUIDE.md) for troubleshooting.
+
+---
+
+## Deployment Information
+
+Hosted on Railway project **`Online Exam Platform`** across three services (`MySQL`, `backend` rooted at `/Project/backend`, and `frontend` rooted at `/Project/frontend`). Full architecture, environment variable names, and verification records are in [DEPLOYMENT.md](DEPLOYMENT.md), [DEPLOYMENT_REPORT.md](DEPLOYMENT_REPORT.md), and [RAILWAY_DEPLOYMENT_GUIDE.md](RAILWAY_DEPLOYMENT_GUIDE.md).
+
+---
 
 ## Known Limitations
-- **Question Types:** Designed for automated objective evaluation (`MCQ`, `MULTI_SELECT`, `TRUE_FALSE`); manual descriptive/essay grading and live camera/tab proctoring are not included.
-- **Cloud Hosting:** Production deployment configuration (`railway.toml`, `nixpacks.toml`, `frontend/railway.toml`, `frontend/server.mjs`) is ready, while live Railway provisioning requires your own Railway/GitHub login and billing confirmation.
+- **Question Types:** Automated evaluation supports objective types (`MCQ`, `MULTI_SELECT`, `TRUE_FALSE`); free-text essay grading and webcam/browser-tab proctoring are outside this release's scope.
+- **Railway Trial Quotas:** Live cloud availability and compute runtime depend on your Railway workspace Trial/Hobby plan limits.
+
+For step-by-step live jury walkthrough instructions, see [HCL_JURY_DEMO_GUIDE.md](HCL_JURY_DEMO_GUIDE.md).

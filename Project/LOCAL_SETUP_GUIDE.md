@@ -14,8 +14,8 @@ Follow this step-by-step guide to run the Spring Boot backend, React Vite fronte
 
 ## 2. One-Time Environment File Setup
 
-### Backend (`Project/.env`)
-1. Copy `.env.example` to `.env` inside `C:\Users\JANUS JENIN A\Documents\HCL\Project`.
+### Backend (`Project/backend/.env`)
+1. Copy `backend/.env.example` to `backend/.env` inside `C:\Users\JANUS JENIN A\Documents\HCL\Project\backend`.
 2. Fill in your local MySQL password and JWT secret (never share or commit `.env`):
    - `DB_URL` (`jdbc:mysql://localhost:3306/exam_platform?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC`)
    - `DB_USERNAME` (`root`)
@@ -67,7 +67,7 @@ If you prefer separate visible terminals:
 
 **Terminal 1 (Backend):**
 ```powershell
-cd "C:\Users\JANUS JENIN A\Documents\HCL\Project"
+cd "C:\Users\JANUS JENIN A\Documents\HCL\Project\backend"
 mvn spring-boot:run
 ```
 

@@ -1,11 +1,16 @@
 target/
+backend/target/
 !.mvn/wrapper/maven-wrapper.jar
 *.log
 .env
 .env.*
+backend/.env
+backend/.env.*
 !.env.example
+!backend/.env.example
 .idea/
 *.iml
 .vscode/
 .DS_Store
 .local-run/
+.railway/

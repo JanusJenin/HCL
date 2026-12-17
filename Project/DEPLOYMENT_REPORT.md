@@ -10,12 +10,12 @@
 
 - **Railway Project Name:** `Online Exam Platform` (`bb389399-1fd0-4c28-b8ff-00cf3e5be03e`)
 - **Service A — MySQL (`MySQL`):** Provisioned privately on Railway (`SUCCESS`, MySQL 9.7.4, internal network `mysql.railway.internal:3306`, persistent volume `/var/lib/mysql`). Flyway automatically applied all migrations `V1`–`V4` cleanly; Hibernate `ddl-auto: validate` passed on startup.
-- **Service B — Spring Boot Backend (`backend`):**
+- **Service B — Spring Boot Backend (`/Project/backend`):**
   - **Public HTTPS URL:** `https://backend-production-6d48ffbc.up.railway.app`
   - **Health Check:** `https://backend-production-6d48ffbc.up.railway.app/actuator/health` -> **HTTP 200 `{"status":"UP"}`**
   - **Swagger / OpenAPI UI:** `https://backend-production-6d48ffbc.up.railway.app/swagger-ui/index.html` -> **HTTP 200**
   - **CORS Origin:** Configured explicitly to `https://frontend-production-b262781e.up.railway.app` (verified `Access-Control-Allow-Origin` header matches cleanly).
-- **Service C — React Frontend (`frontend`):**
+- **Service C — React Frontend (`/Project/frontend`):**
   - **Public HTTPS URL:** `https://frontend-production-b262781e.up.railway.app`
   - **API Build Integration:** Built on Railway with `VITE_API_BASE_URL=https://backend-production-6d48ffbc.up.railway.app` (confirmed no `localhost:8080` references in compiled bundle).
   - **SPA Fallback (`server.mjs`):** Confirmed **HTTP 200** on direct load and browser refresh across `/`, `/login`, `/register`, and `/student/results/1`.

@@ -3,6 +3,7 @@ $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 
 $projectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
+$backendDir  = Join-Path $projectRoot "backend"
 $frontendDir = Join-Path $projectRoot "frontend"
 $runtimeDir  = Join-Path $projectRoot ".local-run"
 $pidFile     = Join-Path $runtimeDir "pids.json"
@@ -39,9 +40,9 @@ if (-not $npmCmd) {
 }
 
 # 2. Check environment configuration files (never prints secret contents)
-$rootEnv = Join-Path $projectRoot ".env"
-if (-not (Test-Path $rootEnv)) {
-    Write-Error "Missing root .env file at '$rootEnv'. Copy .env.example to .env and configure DB_PASSWORD and JWT_SECRET."
+$backendEnv = Join-Path $backendDir ".env"
+if (-not (Test-Path $backendEnv)) {
+    Write-Error "Missing backend .env file at '$backendEnv'. Copy backend\.env.example to backend\.env and configure DB_PASSWORD and JWT_SECRET."
     exit 1
 }
 
@@ -95,7 +96,7 @@ $frontendErr = Join-Path $runtimeDir "frontend.err.log"
 Write-Host "[2/4] Starting Spring Boot backend on http://localhost:8080 ..."
 $backendProc = Start-Process -FilePath "cmd.exe" `
     -ArgumentList "/c", "mvn spring-boot:run" `
-    -WorkingDirectory $projectRoot `
+    -WorkingDirectory $backendDir `
     -RedirectStandardOutput $backendOut `
     -RedirectStandardError $backendErr `
     -PassThru `
