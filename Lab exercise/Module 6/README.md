@@ -1,3 +1,115 @@
-# Module 6
+# Module 6 — Spring Security and JWT
 
-Lab exercises for Module 6.
+## Learning Outcome
+
+Understand authentication, authorization, and JWT-based API protection.
+
+## 1. Core Notes
+
+- **Authentication:** Checks who the user is.
+- **Authorization:** Checks what the user is allowed to access.
+- Spring Security uses a filter chain to check requests before they reach controllers.
+- A JWT has three parts: header, payload, and signature.
+- JWT payload is encoded, not encrypted by default.
+- A client sends a token with protected requests using `Authorization: Bearer <token>`.
+- Stateless APIs validate each request without using a server-side session.
+- Use password hashing, HTTPS, token expiry, and role-based access.
+- Never store passwords or secrets in a token or log real bearer tokens.
+
+## 2. Simple Security Configuration
+
+Add Spring Security and OAuth2 Resource Server dependencies to a Spring Boot project.
+
+**SecurityConfig.java**
+
+```java
+@Configuration
+@EnableWebSecurity
+public class SecurityConfig {
+
+    @Bean
+    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        return http
+            .csrf(csrf -> csrf.disable())
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/health").permitAll()
+                .requestMatchers("/admin").hasRole("ADMIN")
+                .anyRequest().authenticated()
+            )
+            .oauth2ResourceServer(oauth -> oauth.jwt())
+            .build();
+    }
+}
+```
+
+**HealthController.java**
+
+```java
+@RestController
+public class HealthController {
+
+    @GetMapping("/health")
+    public String health() {
+        return "Application is running";
+    }
+
+    @GetMapping("/admin")
+    public String admin() {
+        return "Welcome Admin";
+    }
+
+    @GetMapping("/user")
+    public String user() {
+        return "Welcome User";
+    }
+}
+```
+
+The `/health` endpoint is public. The `/admin` endpoint requires the ADMIN role. The `/user` endpoint requires authentication. Configure a trusted JWT issuer in the application before running the API.
+
+## 3. Sample JWT Inspection
+
+A JWT has three dot-separated parts:
+
+```text
+header.payload.signature
+```
+
+Example decoded header:
+
+```json
+{
+  "alg": "HS256",
+  "typ": "JWT"
+}
+```
+
+Example decoded payload:
+
+```json
+{
+  "sub": "student1",
+  "role": "USER",
+  "exp": 1893456000
+}
+```
+
+- **Header:** Contains token type and signing algorithm.
+- **Payload:** Contains claims such as subject, role, and expiry.
+- **Signature:** Helps verify that the token has not been changed.
+
+This is only a sample. Do not share a real access token.
+
+## 4. Student Lab Exercises
+
+1. Configure the public `/health` endpoint.
+2. Protect the `/user` endpoint so authentication is required.
+3. Create USER and ADMIN roles. Allow only ADMIN to access `/admin`.
+4. Inspect the sample JWT above and identify its header, claims, and signature part.
+
+## 5. Quick Knowledge Check
+
+1. What is the difference between authentication and authorization?
+2. Is a JWT payload encrypted by default?
+3. Why should tokens not be logged?
+4. What is the meaning of least privilege?
