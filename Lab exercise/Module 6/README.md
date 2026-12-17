@@ -100,12 +100,47 @@ Example decoded payload:
 
 This is only a sample. Do not share a real access token.
 
-## 4. Student Lab Exercises
+## 4. Student Lab Exercises — Completed
 
-1. Configure the public `/health` endpoint.
-2. Protect the `/user` endpoint so authentication is required.
-3. Create USER and ADMIN roles. Allow only ADMIN to access `/admin`.
-4. Inspect the sample JWT above and identify its header, claims, and signature part.
+### Exercise 1: Configure a public /health endpoint
+
+**Solution:** Add this rule in SecurityConfig.java:
+
+```java
+.requestMatchers("/health").permitAll()
+```
+
+**Expected result:** Anyone can access /health without logging in.
+
+### Exercise 2: Protect the /user endpoint
+
+**Solution:** Require authentication for all other endpoints:
+
+```java
+.anyRequest().authenticated()
+```
+
+**Expected result:** A request to /user without a valid token is rejected. A request with a valid token is allowed.
+
+### Exercise 3: Allow only ADMIN to access /admin
+
+**Solution:** Add this rule before anyRequest():
+
+```java
+.requestMatchers("/admin").hasRole("ADMIN")
+```
+
+**Expected result:** An authenticated ADMIN can access /admin. A USER cannot access it.
+
+### Exercise 4: Identify the parts of a JWT
+
+For the sample token format header.payload.signature:
+
+- **Header:** {"alg":"HS256","typ":"JWT"}
+- **Payload:** {"sub":"student1","role":"USER","exp":1893456000}
+- **Signature:** The third part, used to verify the token.
+
+**Result:** The JWT contains the token type and algorithm in its header, user information in its payload, and a signature for verification.
 
 ## 5. Quick Knowledge Check — Answers
 
