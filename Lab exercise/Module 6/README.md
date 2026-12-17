@@ -107,9 +107,16 @@ This is only a sample. Do not share a real access token.
 3. Create USER and ADMIN roles. Allow only ADMIN to access `/admin`.
 4. Inspect the sample JWT above and identify its header, claims, and signature part.
 
-## 5. Quick Knowledge Check
+## 5. Quick Knowledge Check — Answers
 
-1. What is the difference between authentication and authorization?
-2. Is a JWT payload encrypted by default?
-3. Why should tokens not be logged?
-4. What is the meaning of least privilege?
+1. **What is the difference between authentication and authorization?**  
+   Authentication verifies who the user is. Authorization checks what the user is allowed to access.
+
+2. **Is a JWT payload encrypted by default?**  
+   No. A JWT payload is encoded, not encrypted by default. Anyone with the token can decode and read its claims.
+
+3. **Why should tokens not be logged?**  
+   Tokens can be used to access protected resources. If logged or exposed, someone else may steal and misuse them.
+
+4. **What is the meaning of least privilege?**  
+   Give each user only the minimum permissions needed to perform their work.
