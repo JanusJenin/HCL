@@ -2,52 +2,50 @@
 
 **Report Date:** December 17, 2026  
 **Project Root:** `C:\Users\JANUS JENIN A\Documents\HCL\Project`  
-**GitHub Repository:** `https://github.com/JanusJenin/HCL`
+**GitHub Repository:** `https://github.com/JanusJenin/HCL` (`main`)
 
 ---
 
-## 1. Local & Full-Stack Build / Test Verification
+## 1. Live Production Deployment (Railway)
 
-| Check | Scope | Command | Observed Outcome |
-| :--- | :--- | :--- | :--- |
-| **Backend Integration & Unit Suite** | Phases 2–15 + public batch dropdown + 10-question publish minimum | `mvn clean test` | **45/45 tests passed**, 0 failures, 0 errors, `BUILD SUCCESS` |
-| **Backend Production JAR** | Spring Boot 3.4.2 executable artifact | `mvn package -DskipTests` | Built `target/exam-platform-0.0.1-SNAPSHOT.jar` cleanly |
-| **Frontend Component & Unit Suite** | API client, auth/routes, exam attempt, registration dropdown, 10-question publish UI | `npm.cmd test` | **13/13 tests passed** across 4 test files (`vitest run`) |
-| **Frontend Production Bundle** | Vite 5.4.21 optimized bundle | `npm.cmd run build` | Built `dist/index.html` (`15.75 kB` CSS, `376.71 kB` JS) cleanly |
-| **SPA Route Refresh Check** | `frontend/server.mjs` fallback on port `4173` | `node server.mjs` + HTTP probes | `/login`, `/register`, `/student/results/15` -> **HTTP 200** with root HTML |
-| **Live Full-Stack MySQL + Playwright Verification** | Localhost `:8080` + `:5173` + MySQL `exam_platform` across `1280x800` & `390x844` | Browser E2E + API checks | Dynamic registration (`CSE-2026-LIVE`), 10-question exam (`testId=17`) start/save/review/refresh-resume/submit, Faculty bulk evaluate + publish + analytics bars, Student result detail & explanations, Admin mobile drawer/header (`y=14.8px`, 0 console/network failures) — **All Verified** |
-
----
-
-## 2. Cloud Deployment Status (Railway)
-
-- **Current Cloud Deployment State:** **Paused cleanly before external Railway provisioning / GitHub push (pending user login & billing authorization).**
-- **Reason Stopped Safely:**
-  - `railway` CLI is not installed in this environment (`RAILWAY_CLI_NOT_INSTALLED`).
-  - No Railway account token, GitHub-to-Railway OAuth connection, or billing authorization exists in this session.
-  - Per project instructions, Git changes have **not** been committed or pushed to GitHub without explicit approval.
-- **Pre-Configured Railway Artifacts Ready in Repo:**
-  - Root Backend: [`railway.toml`](railway.toml) (`mvn clean package -DskipTests=false`, `java -jar target/exam-platform-0.0.1-SNAPSHOT.jar`, healthcheck `/actuator/health`), [`nixpacks.toml`](nixpacks.toml) (pins `jdk21` & `maven`), [`application.yml`](src/main/resources/application.yml) (`server.port: ${PORT:8080}`).
-  - Frontend SPA: [`frontend/railway.toml`](frontend/railway.toml) (`npm run build`, `npm start`), [`frontend/server.mjs`](frontend/server.mjs) (serves `dist/` on `$PORT` with React Router SPA fallback).
-  - Detailed Setup Steps: [`RAILWAY_DEPLOYMENT_GUIDE.md`](RAILWAY_DEPLOYMENT_GUIDE.md).
+- **Railway Project Name:** `Online Exam Platform` (`bb389399-1fd0-4c28-b8ff-00cf3e5be03e`)
+- **Service A — MySQL (`MySQL`):** Provisioned privately on Railway (`SUCCESS`, MySQL 9.7.4, internal network `mysql.railway.internal:3306`, persistent volume `/var/lib/mysql`). Flyway automatically applied all migrations `V1`–`V4` cleanly; Hibernate `ddl-auto: validate` passed on startup.
+- **Service B — Spring Boot Backend (`backend`):**
+  - **Public HTTPS URL:** `https://backend-production-6d48ffbc.up.railway.app`
+  - **Health Check:** `https://backend-production-6d48ffbc.up.railway.app/actuator/health` -> **HTTP 200 `{"status":"UP"}`**
+  - **Swagger / OpenAPI UI:** `https://backend-production-6d48ffbc.up.railway.app/swagger-ui/index.html` -> **HTTP 200**
+  - **CORS Origin:** Configured explicitly to `https://frontend-production-b262781e.up.railway.app` (verified `Access-Control-Allow-Origin` header matches cleanly).
+- **Service C — React Frontend (`frontend`):**
+  - **Public HTTPS URL:** `https://frontend-production-b262781e.up.railway.app`
+  - **API Build Integration:** Built on Railway with `VITE_API_BASE_URL=https://backend-production-6d48ffbc.up.railway.app` (confirmed no `localhost:8080` references in compiled bundle).
+  - **SPA Fallback (`server.mjs`):** Confirmed **HTTP 200** on direct load and browser refresh across `/`, `/login`, `/register`, and `/student/results/1`.
 
 ---
 
-## 3. Expected Railway Costs & Required User Authorizations
+## 2. Production Database & Demo Preparation
 
-1. **Expected Railway Plan & Cost Estimate:**
-   - Railway offers a **Trial Plan** (typically limited-time / up to \$5 usage credit for eligible accounts) and a **Hobby Plan (\$5/month base subscription)** with pay-as-you-go resource usage.
-   - Running 3 lightweight services (**MySQL + Spring Boot Java 21 + Node static SPA**) on Railway Hobby typically costs roughly **\$5–\$10/month** depending on memory/CPU uptime; idle trial accounts stop once trial credits or windows expire. Review exact pricing/quotas in your Railway billing dashboard before upgrading.
-2. **Exact Steps Required From You to Complete Cloud Deployment:**
-   1. Review and approve the local Git commit & push to `https://github.com/JanusJenin/HCL` (`main`).
-   2. Log in to **Railway** (`https://railway.app`), authorize GitHub access to `JanusJenin/HCL`, and confirm Trial / Hobby billing preferences.
-   3. Provision **Service 1 (MySQL)** and collect Railway reference variables (`MYSQLHOST`, `MYSQLPORT`, `MYSQLDATABASE`, `MYSQLUSER`, `MYSQLPASSWORD`).
-   4. Provision **Service 2 (Backend — Root `/Project`)** with private `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, a new random 256-bit Base64 `JWT_SECRET`, and temporary `CORS_ALLOWED_ORIGINS`, then generate its HTTPS domain (`https://<backend>.up.railway.app`).
-   5. Provision **Service 3 (Frontend — Root `/Project/frontend`)** with `VITE_API_BASE_URL=https://<backend>.up.railway.app` set **before** build, generate its HTTPS domain (`https://<frontend>.up.railway.app`), and update Backend `CORS_ALLOWED_ORIGINS` to that exact HTTPS frontend origin.
+- **Active Production Cohort:** `CSE-2026-PROD` (`CSE Production Cohort`, Department: `Computer Science & Engineering`, Academic Year: `2026-2027`). Inactive batch `ECE-INACTIVE-PROD` is excluded from `/api/v1/auth/batches`.
+- **10-Question Validation & Sample Examination:**
+  - Verified live production backend rejects `< 10` question publishing with **HTTP 400** (`Examination must contain at least 10 questions before publishing (currently 1)`).
+  - Verified live publishing succeeds with **10** questions (`HTTP 200`) and **11** questions (`HTTP 200`).
+  - Published **`Enterprise Full-Stack Assessment`** (10 distinct questions across 2 sections covering `MCQ`, `MULTI_SELECT`, and `TRUE_FALSE`, `20.00` total marks, negative marking enabled) assigned to `CSE-2026-PROD`.
+
+---
+
+## 3. Automated & Live Public End-to-End Verification Results
+
+| Verification | Scope | Observed Result |
+| :--- | :--- | :--- |
+| **Backend Automated Suite** | `mvn clean test` & `mvn clean package` | **45/45 tests passed**, 0 failures/errors; built executable JAR cleanly |
+| **Frontend Automated Suite** | `npm.cmd test` & `npm.cmd run build` | **13/13 tests passed** across 4 test files; Vite production build succeeded |
+| **Public Registration (`/register`)** | Railway HTTPS frontend + Railway MySQL backend | Active batch dropdown dynamically populated `CSE-2026-PROD` (omitting inactive cohort), auto-populated Department, registered new student, redirected to `/student` |
+| **Public Student Exam Workflow** | `Enterprise Full-Stack Assessment` (10 questions) | Loaded 2 sections & 10 questions, server countdown timer, palette progress bar, MCQ / MULTI_SELECT / TRUE_FALSE answers, Mark for Review, **page refresh & resume**, submission, and RBAC `403` guard on `/admin/users` |
+| **Public Faculty Workflow** | Evaluation, Publishing, Analytics & CSV | Evaluated attempt (`1/1`), published results, verified Section-Wise & Difficulty Index progress bars, downloaded UTF-8 CSV report cleanly |
+| **Public Student Result Review** | `/student/results` & `/student/results/1` | Verified score breakdown bar, `6.00 / 20.00` (`30.00%`), `(Your Choice)` & `✓ Correct Answer` tags, and explanations |
+| **Public Admin & Mobile (`390x844`)** | `/admin`, `/admin/users`, `/admin/batches` | Verified Admin overview, account search, batch list, mobile drawer navigation, and zero console/CORS/API errors |
 
 ---
 
 ## 4. Known Limitations
-- **Railway Cloud Deployment Pending Manual Authorization:** Railway CLI is not installed locally and no Railway account, GitHub OAuth grant, or billing plan is linked to this environment, so public HTTPS production URLs are not yet provisioned.
-- **Railway Demo Bootstrap:** A fresh production Railway MySQL database initializes with Flyway `V1`–`V4` tables and seeded roles (`ADMIN`, `FACULTY`, `STUDENT`), so an initial Admin user (via `ADMIN_BOOTSTRAP_EMAIL` / `ADMIN_BOOTSTRAP_PASSWORD`), an active Academic Batch, and a 10+ question demonstration exam must be configured after first deploy.
-- **Assessment Scope:** Objective question types (`MCQ`, `MULTI_SELECT`, `TRUE_FALSE`) are supported; subjective free-text grading, browser webcam/tab proctoring, and automated email notifications are out of scope for this release.
+- **Question Types:** Designed for automated objective evaluation (`MCQ`, `MULTI_SELECT`, `TRUE_FALSE`); subjective free-text grading, webcam/tab proctoring, and email notifications are not included in this release.
+- **Railway Trial Plan Limits:** Deployed under the Railway Trial environment; trial usage credits/quotas are governed by your Railway workspace plan.

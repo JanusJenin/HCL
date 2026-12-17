@@ -114,11 +114,14 @@ mvn clean package
 cd frontend; npm.cmd test; npm.cmd run build
 ```
 
-## Production Deployment (Railway — Distinct from Localhost)
-Production deployment uses three separate Railway services (**MySQL**, **Backend** from `/Project`, **Frontend** from `/Project/frontend`) configured via [railway.toml](railway.toml), [nixpacks.toml](nixpacks.toml), [frontend/railway.toml](frontend/railway.toml), and [frontend/server.mjs](frontend/server.mjs).
+## Production Deployment (Railway — Live Public URLs)
+Deployed cleanly as three Railway services (`MySQL`, `backend` from `/Project`, and `frontend` from `/Project/frontend`) using [railway.toml](railway.toml), [nixpacks.toml](nixpacks.toml), [frontend/railway.toml](frontend/railway.toml), and [frontend/server.mjs](frontend/server.mjs):
 
-- **Localhost URLs (Development Only):** Frontend `http://localhost:5173`, Backend `http://localhost:8080`.
-- **Production URLs (After Deploying on Railway):** *Not yet deployed on Railway from this environment (no Railway CLI/account authorization attached).* Follow [RAILWAY_DEPLOYMENT_GUIDE.md](RAILWAY_DEPLOYMENT_GUIDE.md) to connect GitHub, inject Railway MySQL variables, set `VITE_API_BASE_URL` to your deployed HTTPS backend URL, and verify live public URLs.
+- **Public Frontend Portal:** https://frontend-production-b262781e.up.railway.app
+- **Public Backend API:** https://backend-production-6d48ffbc.up.railway.app
+- **Backend Health Check:** https://backend-production-6d48ffbc.up.railway.app/actuator/health (`{"status":"UP"}`)
+- **Backend Swagger UI:** https://backend-production-6d48ffbc.up.railway.app/swagger-ui/index.html
+- **Localhost URLs (Local Development Only):** Frontend `http://localhost:5173`, Backend `http://localhost:8080`.
 
 ### Role Workflows
    - **ADMIN** (`/admin`): Dashboard overview, user provisioning/updates/enabling (`/admin/users`), batch management (`/admin/batches`), plus academic/question/test oversight.
