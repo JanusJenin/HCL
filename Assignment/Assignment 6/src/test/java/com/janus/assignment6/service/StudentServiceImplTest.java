@@ -1,8 +1,8 @@
 package com.janus.assignment6.service;
 import com.janus.assignment6.dto.StudentRequest;
 import com.janus.assignment6.entity.Student;
-import com.janus.assignment6.exception.DuplicateEmailException;
-import com.janus.assignment6.exception.StudentNotFoundException;
+import com.janus.assignment6.exception.ApiExceptions.DuplicateEmailException;
+import com.janus.assignment6.exception.ApiExceptions.StudentNotFoundException;
 import com.janus.assignment6.repository.StudentRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
