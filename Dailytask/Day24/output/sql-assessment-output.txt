@@ -1,0 +1,14 @@
+Expected results from seed.sql
+
+1. Total employees: 6
+2. Employees with salary between 40000 and 60000: Anu, Arun, Kavin, Meena
+3. Names starting with A: Anu, Arun
+4. Employees in department 1 or 2: Anu, Arun, Bala, Divya, Meena
+5. Salary order (highest first): Divya, Meena, Arun, Anu, Kavin, Bala
+6. Employee counts: Engineering = 3, Sales = 2, Human Resources = 1
+7. Departments with average salary above 45000: Sales
+8. Completed order totals: Anu = 1200.00, Bala = 900.00, Divya = 3200.00, Meena = 1800.00
+9. Employees without orders: none
+10. Transaction: salary update is rolled back; employee 101 remains at 45000.00
+
+Exact row ordering may depend on the database unless ORDER BY is specified.
