@@ -1,0 +1,10 @@
+Expected console output (Spring startup log lines are omitted)
+
+Email sender bean created.
+Email: Your library book is due tomorrow.
+SMS: Your library book is due tomorrow.
+
+When the application context closes:
+Email sender bean closed.
+
+The exact lifecycle shutdown message appears when the Spring application context is closed.

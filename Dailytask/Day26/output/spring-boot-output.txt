@@ -1,0 +1,12 @@
+GET http://localhost:8080/api/status
+
+Expected response:
+HCL Training Service is running in development mode.
+
+GET http://localhost:8080/actuator/health
+
+Expected response:
+{"status":"UP"}
+
+For the prod profile, the status endpoint should report:
+HCL Training Service is running in production mode.

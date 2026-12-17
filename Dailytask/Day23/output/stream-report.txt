@@ -1,0 +1,5 @@
+Revenue by category: {Books=150.0, Electronics=200.0}
+Completed orders: 2
+Average completed order: 175.00
+
+Note: Map display order may vary because groupingBy does not guarantee iteration order.
