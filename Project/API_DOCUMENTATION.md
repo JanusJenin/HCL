@@ -12,8 +12,11 @@ All endpoints return a consistent `ApiResponse<T>` JSON envelope (`success`, `me
 ## Phase 3: Authentication (`/api/v1/auth`)
 | Method | Endpoint | Access | Description | Status Codes |
 | :--- | :--- | :--- | :--- | :--- |
-| `POST` | `/api/v1/auth/register` | Public | Register a new `STUDENT` account (requires active `batchCode`) | `201`, `400`, `404`, `409` |
-| `POST` | `/api/v1/auth/login` | Public | Authenticate email + password and issue JWT | `200`, `400`, `401`, `403` |
+| `GET` | `/api/v1/auth/batches` | Public | List active batches for the registration dropdown | `200` |
+| `POST` | `/api/v1/auth/register` | Public | Register unverified `STUDENT` (`confirmPassword`, active `batchCode`) & email 6-digit OTP | `201`, `400`, `404`, `409`, `429`, `503` |
+| `POST` | `/api/v1/auth/verify-email` | Public | Verify 6-digit OTP, activate account, and mark `emailVerified=true` | `200`, `400`, `429` |
+| `POST` | `/api/v1/auth/resend-otp` | Public | Resend 6-digit OTP with 60s cooldown & prior-OTP invalidation | `200`, `400`, `429`, `503` |
+| `POST` | `/api/v1/auth/login` | Public | Authenticate email + password, enforce verified email & `expectedRole`, issue JWT | `200`, `400`, `401`, `403`, `429` |
 | `POST` | `/api/v1/auth/logout` | Authenticated | Increment `tokenVersion` to invalidate current user's JWTs | `200`, `401` |
 | `POST` | `/api/v1/auth/change-password` | Authenticated | Verify current password, update BCrypt hash, invalidate old JWTs | `200`, `400`, `401` |
 
@@ -31,10 +34,14 @@ All endpoints return a consistent `ApiResponse<T>` JSON envelope (`success`, `me
 | `GET` | `/api/v1/admin/users` | `ADMIN` | Search/filter users (`role`, `enabled`, `search`, pagination) | `200`, `401`, `403` |
 | `GET` | `/api/v1/admin/users/{id}` | `ADMIN` | Get user details by ID | `200`, `401`, `403`, `404` |
 | `POST` | `/api/v1/admin/users/admins` | `ADMIN` | Create an `ADMIN` account | `201`, `400`, `401`, `403`, `409` |
-| `POST` | `/api/v1/admin/users/faculty` | `ADMIN` | Create a `FACULTY` account and profile | `201`, `400`, `401`, `403`, `409` |
+| `POST` | `/api/v1/admin/users/faculty` | `ADMIN` | Create a `FACULTY` account (pending email verification) and send OTP email | `201`, `400`, `401`, `403`, `409`, `503` |
 | `POST` | `/api/v1/admin/users/students` | `ADMIN` | Create a `STUDENT` account and profile | `201`, `400`, `401`, `403`, `409` |
 | `PUT` | `/api/v1/admin/users/{id}` | `ADMIN` | Update user and student/faculty profile attributes | `200`, `400`, `401`, `403`, `404` |
 | `PATCH` | `/api/v1/admin/users/{id}/status` | `ADMIN` | Enable or disable account (cannot disable self; revokes active JWTs) | `200`, `400`, `401`, `403`, `404` |
+| `PATCH` | `/api/v1/admin/users/{id}/password` | `ADMIN` | Reset user password and revoke prior JWTs | `200`, `400`, `401`, `403`, `404` |
+| `GET` | `/api/v1/admin/users/{id}/verification` | `ADMIN` | Check user's email verification status & active OTP metadata | `200`, `401`, `403`, `404` |
+| `POST` | `/api/v1/admin/users/{id}/verification/resend` | `ADMIN` | Resend verification OTP email to a pending Faculty or Student user | `200`, `400`, `401`, `403`, `404`, `429`, `503` |
+| `PATCH` | `/api/v1/admin/users/{id}/verification` | `ADMIN` | Admin-controlled explicit email verification update for institutional accounts | `200`, `400`, `401`, `403`, `404` |
 
 ## Phase 3: Batch Management (`/api/v1/batches`)
 | Method | Endpoint | Access | Description | Status Codes |

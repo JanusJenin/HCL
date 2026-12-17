@@ -15,5 +15,6 @@
 - **Pattern Matching:** `switch` over sealed `Question` during evaluation (Phase 10)
 - **Strategy Pattern:** `ScoringStrategy` (`StandardScoringStrategy`, `NegativeMarkingStrategy`) (Phase 10)
 - **Builder Pattern:** `ResultReport.Builder` for analytics reports (Phase 12)
-- **Java Records:** Immutable request/response DTOs (Phases 3–12)
+- **Java Records:** Immutable request/response DTOs (Phases 3–19)
 - **CompletableFuture & Streams/Collectors:** Bulk evaluation & analytics aggregation (Phases 10–12)
+- **Email OTP & Brute-Force Guard:** `EmailVerificationServiceImpl` + `OtpAttemptRecorder` (`REQUIRES_NEW` transaction boundary), `SecureRandom` 6-digit codes hashed with BCrypt, 5-minute expiry, 60-second resend cooldown, previous-OTP invalidation, and HTML SMTP delivery via `JavaMailSender` (`EmailServiceImpl`)

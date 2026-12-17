@@ -6,9 +6,13 @@ Run the full automated suite in PowerShell:
 mvn clean test
 ```
 
-### Current Test Coverage (45 Tests Passing)
+### Current Test Coverage (51 Backend Tests Passing)
 1. **`SchemaMigrationTest` (1 test):**
-   - Validates Flyway `V1`–`V4`, Hibernate entity mappings (`ddl-auto: validate`), seeded roles, and `JwtProperties` binding.
+   - Validates Flyway `V1`–`V5`, Hibernate entity mappings (`ddl-auto: validate`), seeded roles, and `JwtProperties` binding.
+2. **`EmailServiceImplUnitTest` (2 Mockito unit tests):**
+   - Verifies missing `MAIL_*` SMTP configuration throws `EmailDeliveryException` (`503` config error, never pretending email was sent) and wraps `MailSendException` failures cleanly.
+3. **`EmailOtpVerificationIntegrationTest` (3 MockMvc end-to-end tests):**
+   - Covers student registration validation (`invalid email`, `confirmPassword` mismatch, `duplicate email`), inactive account creation with BCrypt-hashed OTP and zero pre-verify JWT, unverified `403` vs wrong-password `401` anti-enumeration login protection, 5-attempt OTP lockout (`REQUIRES_NEW` counter persistence), 60s resend cooldown (`429` + `Retry-After`), prior OTP invalidation, 5-minute OTP expiry, Faculty creation verification email & Admin resend/approval, Admin preservation, and unauthorized `401`/`403` checks on Admin verification routes (via in-memory `TestMailCapture` under `test` profile).
 2. **`JwtServiceTest` (3 unit tests):**
    - JWT generation and claim extraction.
    - Rejection when `tokenVersion` mismatches (after logout/password change) or when user is disabled.
@@ -76,10 +80,12 @@ mvn clean test
    - Click **Authorize** in Swagger UI and enter the JWT token (without needing to type `Bearer ` manually in Swagger's HTTP Bearer dialog).
    - Test `/api/v1/batches`, `/api/v1/admin/users`, `/api/v1/auth/register`, `/api/v1/users/me`, and `/api/v1/auth/logout`.
 
-## Frontend Automated Tests (Vitest + React Testing Library)
+## Frontend Automated Tests (Vitest + React Testing Library — 16 Tests Passing across 5 Files)
 Located in `frontend/src/test/`:
 - `apiAndServices.test.js` (3 tests): Bearer token header injection, `401` global `auth:unauthorized` dispatch & token clearing, and normalized error extraction.
-- `authAndRoutes.test.jsx` (4 tests): Unauthenticated redirect to `/login`, Student blocked from `/admin` (`/unauthorized`), Faculty routed to `/faculty`, and login + session token hydration.
+- `authAndRoutes.test.jsx` (5 tests): Redirect to `/login` portal selection, `/faculty/login` with `expectedRole: 'FACULTY'`, `/admin/login` cross-role `403` rejection & `/student/login` render, `403` Unauthorized route guard, and Student dashboard load.
+- `emailOtpVerification.test.jsx` (2 tests): Confirmation password validation, invalid OTP error message, Resend OTP action, verification success screen, and post-verification Student portal login.
+- `registrationAndPublishValidation.test.jsx` (3 tests): Active batch dropdown population, auto-populated Department, redirect to `/verify-email` on registration, zero-batch empty state, and `< 10` vs `10` question publish validation.
 - `examAttempt.test.jsx` (3 tests): Resumed MCQ attempt save/review/submit flow, `AUTO_SUBMITTED` expired view, and fake-timer verification proving the 30-second periodic dirty-only autosave fires while the 1-second timer ticks.
 
 Run inside `frontend/`:

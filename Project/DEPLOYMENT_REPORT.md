@@ -9,7 +9,7 @@
 ## 1. Live Production Deployment (Railway)
 
 - **Railway Project Name:** `Online Exam Platform` (`bb389399-1fd0-4c28-b8ff-00cf3e5be03e`)
-- **Service A — MySQL (`MySQL`):** Provisioned privately on Railway (`SUCCESS`, MySQL 9.7.4, internal network `mysql.railway.internal:3306`, persistent volume `/var/lib/mysql`). Flyway automatically applied all migrations `V1`–`V4` cleanly; Hibernate `ddl-auto: validate` passed on startup.
+- **Service A — MySQL (`MySQL`):** Provisioned privately on Railway (`SUCCESS`, MySQL 9.7.4, internal network `mysql.railway.internal:3306`, persistent volume `/var/lib/mysql`). Flyway `V1`–`V4` applied live; `V5__email_otp_verification.sql` is ready in repository and awaits SMTP configuration before deploying backend. Hibernate `ddl-auto: validate` enforced.
 - **Service B — Spring Boot Backend (`/Project/backend`):**
   - **Public HTTPS URL:** `https://backend-production-6d48ffbc.up.railway.app`
   - **Health Check:** `https://backend-production-6d48ffbc.up.railway.app/actuator/health` -> **HTTP 200 `{"status":"UP"}`**
@@ -36,8 +36,8 @@
 
 | Verification | Scope | Observed Result |
 | :--- | :--- | :--- |
-| **Backend Automated Suite** | `mvn clean test` & `mvn clean package` | **45/45 tests passed**, 0 failures/errors; built executable JAR cleanly |
-| **Frontend Automated Suite** | `npm.cmd test` & `npm.cmd run build` | **13/13 tests passed** across 4 test files; Vite production build succeeded |
+| **Backend Automated Suite** | `mvn clean test` & `mvn clean package` | **51/51 tests passed**, 0 failures/errors; built executable JAR cleanly |
+| **Frontend Automated Suite** | `npm.cmd test` & `npm.cmd run build` | **16/16 tests passed** across 5 test files; Vite production build succeeded |
 | **Public Registration (`/register`)** | Railway HTTPS frontend + Railway MySQL backend | Active batch dropdown dynamically populated `CSE-2026-PROD` (omitting inactive cohort), auto-populated Department, registered new student, redirected to `/student` |
 | **Public Student Exam Workflow** | `Enterprise Full-Stack Assessment` (10 questions) | Loaded 2 sections & 10 questions, server countdown timer, palette progress bar, MCQ / MULTI_SELECT / TRUE_FALSE answers, Mark for Review, **page refresh & resume**, submission, and RBAC `403` guard on `/admin/users` |
 | **Public Faculty Workflow** | Evaluation, Publishing, Analytics & CSV | Evaluated attempt (`1/1`), published results, verified Section-Wise & Difficulty Index progress bars, downloaded UTF-8 CSV report cleanly |
@@ -47,5 +47,6 @@
 ---
 
 ## 4. Known Limitations
-- **Question Types:** Designed for automated objective evaluation (`MCQ`, `MULTI_SELECT`, `TRUE_FALSE`); subjective free-text grading, webcam/tab proctoring, and email notifications are not included in this release.
+- **Pending Live SMTP Configuration:** Email OTP delivery (`MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM`, `MAIL_SMTP_AUTH`, `MAIL_SMTP_STARTTLS`) is implemented and unit/integration tested with `TestMailCapture` / `JavaMailSender`; live Railway email delivery awaits configuring those `MAIL_*` environment variables on Railway `backend` before redeploying `V5` + OTP changes.
+- **Question Types:** Designed for automated objective evaluation (`MCQ`, `MULTI_SELECT`, `TRUE_FALSE`); subjective free-text grading and webcam/tab proctoring are not included in this release.
 - **Railway Trial Plan Limits:** Deployed under the Railway Trial environment; trial usage credits/quotas are governed by your Railway workspace plan.

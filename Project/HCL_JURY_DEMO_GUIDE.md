@@ -43,8 +43,8 @@ The backend (`Project/backend/`, package `com.janus.exam`) follows a clean **Mod
 ## 6. Frontend and Backend Folder Explanation
 ```text
 Project/
-├── backend/     # Spring Boot Java 21 API, Flyway migrations, pom.xml, nixpacks.toml, railway.toml, 46 JUnit/MockMvc tests
-├── frontend/    # React 18 + Vite 5 UI, Axios services, CSS3 design system, server.mjs, railway.toml, 14 Vitest tests
+├── backend/     # Spring Boot Java 21 API, Flyway migrations, pom.xml, nixpacks.toml, railway.toml, 51 JUnit/MockMvc tests
+├── frontend/    # React 18 + Vite 5 UI, Axios services, CSS3 design system, server.mjs, railway.toml, 16 Vitest tests
 ├── samples/     # Sample 12-column CSV import file (sample_questions.csv)
 ├── start-local.ps1 / stop-local.ps1   # Beginner-friendly Windows PowerShell startup/shutdown scripts
 └── README.md / DEPLOYMENT.md / HCL_JURY_DEMO_GUIDE.md / ...
@@ -53,8 +53,8 @@ Project/
 ---
 
 ## 7. Database Design
-The relational schema contains **16 tables** managed cleanly by immutable Flyway migrations (`V1`–`V4`) and validated by Hibernate (`ddl-auto: validate`):
-- **Users & Cohorts:** `role`, `app_user` (with `token_version`), `batch`, `student`, `faculty`
+The relational schema contains **17 tables** managed cleanly by immutable Flyway migrations (`V1`–`V5`) and validated by Hibernate (`ddl-auto: validate`):
+- **Users, Verification & Cohorts:** `role`, `app_user` (`email_verified`, `email_verified_at`, `token_version`), `email_verification_otp`, `batch`, `student`, `faculty`
 - **Question Bank:** `question`, `option`, `tag`, `question_tag`
 - **Tests & Assignments:** `test`, `test_section`, `test_question`, `test_assignment`
 - **Attempts & Results:** `attempt` (`expires_at`, `question_order`, `status`), `attempt_answer`, `result` (`obtained_marks`, `percentage`, `passed`, `published`, `published_at`)
@@ -78,8 +78,8 @@ The relational schema contains **16 tables** managed cleanly by immutable Flyway
 
 ---
 
-## 10. Student Workflow (`/student`, `/student/login`, `/register`)
-- Sign in through `/student/login` or self-register publicly on `/register` using the dynamic **Academic Batch** dropdown (`GET /api/v1/auth/batches`), which hides inactive cohorts and auto-populates **Department**.
+## 10. Student Workflow (`/student`, `/student/login`, `/register`, `/verify-email`)
+- Sign in through `/student/login` or self-register publicly on `/register` using the dynamic **Academic Batch** dropdown (`GET /api/v1/auth/batches`), which hides inactive cohorts and auto-populates **Department**, then verify your 6-digit OTP on `/verify-email` before logging in.
 - View active assigned examinations on `/student`, review instructions, attend timed exams, mark questions for review, rely on automatic 30s dirty-only autosave, resume cleanly after browser reload, submit, and inspect published scores + explanations (`/student/results`).
 
 ---
@@ -103,8 +103,8 @@ The relational schema contains **16 tables** managed cleanly by immutable Flyway
 ---
 
 ## 13. Testing Results
-- **Backend (`Project/backend/`):** `mvn clean test` & `mvn clean package` -> **46/46 tests passed**, `0` failures, `0` errors (`BUILD SUCCESS`).
-- **Frontend (`Project/frontend/`):** `npm.cmd test` & `npm.cmd run build` -> **14/14 tests passed** across 4 Vitest files (`vitest run`); Vite build clean.
+- **Backend (`Project/backend/`):** `mvn clean test` & `mvn clean package` -> **51/51 tests passed**, `0` failures, `0` errors (`BUILD SUCCESS`).
+- **Frontend (`Project/frontend/`):** `npm.cmd test` & `npm.cmd run build` -> **16/16 tests passed** across 5 Vitest files (`vitest run`); Vite build clean.
 - **Live Public Production Verification:** End-to-end desktop (`1280x800`), mobile (`390x844`), and CORS checks passed against the deployed Railway HTTPS domains with zero console or failed API errors.
 
 ---
