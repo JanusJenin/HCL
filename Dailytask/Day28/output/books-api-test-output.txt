@@ -1,0 +1,30 @@
+Example API test flow
+
+1. POST /api/v1/books
+   Status: 201 Created
+   Response:
+   {"id":1,"title":"Java Basics","author":"Ravi","price":450.0}
+   Location: /api/v1/books/1
+
+2. GET /api/v1/books
+   Status: 200 OK
+   Response:
+   [{"id":1,"title":"Java Basics","author":"Ravi","price":450.0}]
+
+3. GET /api/v1/books/1
+   Status: 200 OK
+   Response:
+   {"id":1,"title":"Java Basics","author":"Ravi","price":450.0}
+
+4. GET /api/v1/books?title=java
+   Status: 200 OK
+   Response:
+   [{"id":1,"title":"Java Basics","author":"Ravi","price":450.0}]
+
+5. PUT /api/v1/books/1
+   Status: 200 OK
+
+6. DELETE /api/v1/books/1
+   Status: 204 No Content
+
+These are example responses for the documented test flow. Run the application and repeat the requests to capture actual Postman output.
