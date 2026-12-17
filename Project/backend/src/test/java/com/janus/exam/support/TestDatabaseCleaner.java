@@ -1,6 +1,7 @@
 package com.janus.exam.support;
 
 import com.janus.exam.attempt.repository.AttemptRepository;
+import com.janus.exam.auth.repository.EmailVerificationOtpRepository;
 import com.janus.exam.question.repository.QuestionRepository;
 import com.janus.exam.question.repository.TagRepository;
 import com.janus.exam.result.repository.ResultRepository;
@@ -27,8 +28,10 @@ public class TestDatabaseCleaner {
     private final TagRepository tagRepository;
     private final StudentRepository studentRepository;
     private final FacultyRepository facultyRepository;
+    private final EmailVerificationOtpRepository emailVerificationOtpRepository;
     private final AppUserRepository userRepository;
     private final BatchRepository batchRepository;
+    private final TestMailCapture testMailCapture;
 
     public TestDatabaseCleaner(
             ResultRepository resultRepository,
@@ -39,8 +42,10 @@ public class TestDatabaseCleaner {
             TagRepository tagRepository,
             StudentRepository studentRepository,
             FacultyRepository facultyRepository,
+            EmailVerificationOtpRepository emailVerificationOtpRepository,
             AppUserRepository userRepository,
-            BatchRepository batchRepository
+            BatchRepository batchRepository,
+            TestMailCapture testMailCapture
     ) {
         this.resultRepository = resultRepository;
         this.attemptRepository = attemptRepository;
@@ -50,8 +55,10 @@ public class TestDatabaseCleaner {
         this.tagRepository = tagRepository;
         this.studentRepository = studentRepository;
         this.facultyRepository = facultyRepository;
+        this.emailVerificationOtpRepository = emailVerificationOtpRepository;
         this.userRepository = userRepository;
         this.batchRepository = batchRepository;
+        this.testMailCapture = testMailCapture;
     }
 
     @Transactional
@@ -64,7 +71,9 @@ public class TestDatabaseCleaner {
         tagRepository.deleteAll();
         studentRepository.deleteAll();
         facultyRepository.deleteAll();
+        emailVerificationOtpRepository.deleteAll();
         userRepository.deleteAll();
         batchRepository.deleteAll();
+        testMailCapture.clear();
     }
 }

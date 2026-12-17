@@ -9,6 +9,7 @@ A production-deployed **Java 21 + Spring Boot 3.4.2 + MySQL + React 18 + Vite** 
 - **Teacher (Faculty) Login Portal:** https://frontend-production-b262781e.up.railway.app/faculty/login
 - **Student Login Portal:** https://frontend-production-b262781e.up.railway.app/student/login
 - **Student Registration:** https://frontend-production-b262781e.up.railway.app/register
+- **Email OTP Verification:** https://frontend-production-b262781e.up.railway.app/verify-email
 - **Backend:** https://backend-production-6d48ffbc.up.railway.app
 - **Swagger API:** https://backend-production-6d48ffbc.up.railway.app/swagger-ui/index.html
 - **Health:** https://backend-production-6d48ffbc.up.railway.app/actuator/health
@@ -48,8 +49,8 @@ Project/
 │
 ├── backend/                    # Java 21 + Spring Boot 3.4.2 REST API & Flyway migrations
 │   ├── src/
-│   │   ├── main/               # Entities, repositories, services, controllers, V1–V4 SQL migrations
-│   │   └── test/               # JUnit 5, Mockito & MockMvc integration tests (46 tests)
+│   │   ├── main/               # Entities, repositories, services, controllers, V1–V5 SQL migrations
+│   │   └── test/               # JUnit 5, Mockito & MockMvc integration tests (51 tests)
 │   ├── pom.xml
 │   ├── nixpacks.toml
 │   ├── railway.toml
@@ -77,7 +78,7 @@ Project/
 ```
 
 - **`Project/frontend/`**: Contains all React user interface modules, role-based routes, Axios client configuration, CSS design tokens, Vitest tests, and `server.mjs` SPA fallback server (`Root Directory = /Project/frontend` on Railway).
-- **`Project/backend/`**: Contains all Java 21 source code, Spring Security & JWT configuration, JPA entities/repositories, Flyway SQL migrations (`V1`–`V4`), Maven `pom.xml`, and automated tests (`Root Directory = /Project/backend` on Railway).
+- **`Project/backend/`**: Contains all Java 21 source code, Spring Security & JWT configuration, JPA entities/repositories, Flyway SQL migrations (`V1`–`V5`), Maven `pom.xml`, and automated tests (`Root Directory = /Project/backend` on Railway).
 
 ---
 
@@ -85,7 +86,7 @@ Project/
 
 - **Backend:** Java 21, Spring Boot 3.4.2 (`Web`, `Data JPA`, `Validation`, `Security`, `Actuator`, `Mail`), Hibernate 6, Flyway, Springdoc OpenAPI (`2.8.6`)
 - **Frontend:** React 18.3.1, Vite 5.4.21, React Router DOM v6, Axios, Lucide React, CSS3
-- **Database:** MySQL 8+ / 9+ (Flyway migrations `V1`–`V4`, `ddl-auto: validate`)
+- **Database:** MySQL 8+ / 9+ (Flyway migrations `V1`–`V5`, `ddl-auto: validate`)
 - **Testing:** JUnit 5, Mockito, Spring MockMvc, H2 MySQL-compatibility profile; Vitest, React Testing Library, `jsdom`
 - **Cloud Hosting:** Railway (`MySQL`, `backend`, `frontend`)
 
@@ -96,7 +97,7 @@ Project/
 ### Admin Module (`/admin`, `/admin/login`)
 - Role-restricted Administrator login portal (`/admin/login`) with server-side `expectedRole` validation
 - Platform metrics dashboard (`Total Users`, `Faculty`, `Students`, `Batches`, `Examinations`) and **Create Teacher** shortcut
-- User directory, role filtering, **Create Teacher** & **Create User** provisioning (`ADMIN`, `FACULTY`, `STUDENT`), password reset (`Reset Password`), updates, and enable/disable controls (`/admin/users`)
+- User directory, role filtering, **Create Teacher** & **Create User** provisioning (`ADMIN`, `FACULTY`, `STUDENT`), email verification status badges (`VERIFIED` / `PENDING`), **Resend OTP** / Admin-controlled verification, password reset (`Reset Password`), updates, and enable/disable controls (`/admin/users`)
 - Academic cohort CRUD & active/inactive status toggling (`/admin/batches`)
 
 ### Faculty Module (`/faculty`, `/faculty/login`)
@@ -106,7 +107,7 @@ Project/
 - Single & bulk `CompletableFuture` evaluation, transactional result publishing, topper rankings, section/difficulty analytics bars, and UTF-8 CSV downloads (`/faculty/results`, `/faculty/analytics/:testId`)
 
 ### Student Module (`/student`, `/student/login`)
-- Public self-registration (`/register`) featuring a live active-batch dropdown (`GET /api/v1/auth/batches`) with auto-populated Department and server-assigned `STUDENT` role
+- Public self-registration (`/register`) featuring a live active-batch dropdown (`GET /api/v1/auth/batches`), password confirmation, and 6-digit **Email OTP Verification** (`/verify-email`) before activating account login access
 - Assigned active-window examination dashboard, pre-exam instructions modal, server-authoritative countdown timer, question palette progress bar, Mark for Review, 30s dirty-only & immediate autosave, browser-refresh attempt resume, and lock-safe submission (`/student/exam/:attemptId`)
 - Attempt history (`/student/history`) and post-publication score breakdown, answer highlights, and explanations (`/student/results`, `/student/results/:resultId`)
 
@@ -115,7 +116,7 @@ Project/
 ## Architecture, Database & Security
 
 - **Modular Monolith (`com.janus.exam`):** Organized across `auth`, `user`, `question`, `test`, `attempt`, `result`, `security`, `config`, and `common` with standard `ApiResponse<T>` envelopes and centralized `GlobalExceptionHandler`. See [ARCHITECTURE.md](ARCHITECTURE.md).
-- **Relational Schema (16 Tables):** Governed by immutable Flyway migrations `V1`–`V4` (`role`, `app_user`, `batch`, `student`, `faculty`, `question`, `option`, `tag`, `question_tag`, `test`, `test_section`, `test_question`, `test_assignment`, `attempt`, `attempt_answer`, `result`). See [DATABASE_DESIGN.md](DATABASE_DESIGN.md).
+- **Relational Schema (17 Tables):** Governed by immutable Flyway migrations `V1`–`V5` (`role`, `app_user`, `email_verification_otp`, `batch`, `student`, `faculty`, `question`, `option`, `tag`, `question_tag`, `test`, `test_section`, `test_question`, `test_assignment`, `attempt`, `attempt_answer`, `result`). See [DATABASE_DESIGN.md](DATABASE_DESIGN.md).
 - **Security Controls:**
   - Stateless HMAC-SHA256 JWT (`uid`, `role`, token-version `tv` revocation on logout/password change)
   - BCrypt password hashing
@@ -126,8 +127,8 @@ Project/
 
 ## Testing Verification
 
-- **Backend (`Project/backend/`):** `mvn clean test` & `mvn clean package` -> **46/46 tests passed**, `0` failures, `0` errors (`BUILD SUCCESS`).
-- **Frontend (`Project/frontend/`):** `npm.cmd test` & `npm.cmd run build` -> **14/14 tests passed** across 4 Vitest suites; optimized production bundle built in `dist/`.
+- **Backend (`Project/backend/`):** `mvn clean test` & `mvn package -DskipTests` -> **51/51 tests passed**, `0` failures, `0` errors (`BUILD SUCCESS`).
+- **Frontend (`Project/frontend/`):** `npm.cmd test` & `npm.cmd run build` -> **16/16 tests passed** across 5 Vitest suites; optimized production bundle built in `dist/`.
 - **Live Public End-to-End (Railway HTTPS):** Verified public registration, active batch filtering, 10-question exam workflow (start, autosave, refresh resume, submit), Faculty evaluation/publishing/analytics/CSV export, Student result review, Admin cohort management, RBAC `403`, direct SPA route refresh (`HTTP 200`), and responsive `390x844` mobile layout with zero console or network errors. See [TESTING_GUIDE.md](TESTING_GUIDE.md).
 
 ---

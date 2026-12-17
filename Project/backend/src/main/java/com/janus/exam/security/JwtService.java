@@ -1,6 +1,7 @@
 package com.janus.exam.security;
 
 import com.janus.exam.config.JwtProperties;
+import com.janus.exam.user.entity.RoleName;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
@@ -65,7 +66,8 @@ public class JwtService {
                 && tokenVersion == principal.getTokenVersion()
                 && expiration != null
                 && expiration.after(new Date())
-                && principal.isEnabled();
+                && principal.isEnabled()
+                && (principal.getRole() == RoleName.ADMIN || principal.isEmailVerified());
     }
 
     public long getExpirationMs() {

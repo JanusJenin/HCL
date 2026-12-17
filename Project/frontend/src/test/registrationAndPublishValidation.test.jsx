@@ -84,13 +84,20 @@ describe('Student Registration Batch Dropdown & 10-Question Publish Rule', () =>
         academicYear: '2025-2026'
       }
     ]);
-    authService.registerStudent.mockResolvedValue({ accessToken: 'stu-tok-99', tokenType: 'Bearer' });
-    userService.getMyProfile.mockResolvedValue({ id: 99, role: 'STUDENT', fullName: 'Priya Nair' });
+    authService.registerStudent.mockResolvedValue({
+      email: 'priya.nair@student.edu',
+      fullName: 'Priya Nair',
+      role: 'STUDENT',
+      emailVerified: false,
+      verificationRequired: true,
+      otpExpiresInSeconds: 300,
+      resendCooldownSeconds: 60
+    });
 
     renderWithAuth(
       <Routes>
         <Route path="/register" element={<RegisterPage />} />
-        <Route path="/student" element={<div>Student Home</div>} />
+        <Route path="/verify-email" element={<div>OTP Verification Screen</div>} />
       </Routes>,
       '/register'
     );
@@ -111,19 +118,22 @@ describe('Student Registration Batch Dropdown & 10-Question Publish Rule', () =>
     fireEvent.change(screen.getByLabelText(/Email Address/i), { target: { value: 'priya.nair@student.edu' } });
     fireEvent.change(screen.getByLabelText(/Roll Number/i), { target: { value: 'ECE-26-045' } });
     fireEvent.change(screen.getByLabelText(/^Password/i), { target: { value: 'SecretPass123' } });
+    fireEvent.change(screen.getByLabelText(/Confirm Password/i), { target: { value: 'SecretPass123' } });
 
-    fireEvent.click(screen.getByRole('button', { name: /Create Student Account/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Register & Send Verification OTP/i }));
 
     await waitFor(() => {
       expect(authService.registerStudent).toHaveBeenCalledWith(
         expect.objectContaining({
           fullName: 'Priya Nair',
+          confirmPassword: 'SecretPass123',
           email: 'priya.nair@student.edu',
           rollNumber: 'ECE-26-045',
           batchCode: 'ECE-2026-A',
           semester: 6
         })
       );
+      expect(screen.getByText('OTP Verification Screen')).toBeInTheDocument();
     });
   });
 
@@ -138,7 +148,7 @@ describe('Student Registration Batch Dropdown & 10-Question Publish Rule', () =>
     );
 
     expect(await screen.findByText(/Student registration is currently unavailable/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Create Student Account/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Register & Send Verification OTP/i })).toBeDisabled();
   });
 
   it('blocks publishing draft test with fewer than 10 questions and allows publishing with 10 questions', async () => {

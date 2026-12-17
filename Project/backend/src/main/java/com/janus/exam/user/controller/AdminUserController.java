@@ -1,15 +1,18 @@
 package com.janus.exam.user.controller;
 
+import com.janus.exam.auth.service.EmailVerificationService;
 import com.janus.exam.common.response.ApiResponse;
 import com.janus.exam.security.SecurityUtils;
 import com.janus.exam.user.dto.AdminResetPasswordRequest;
 import com.janus.exam.user.dto.AdminUpdateUserRequest;
+import com.janus.exam.user.dto.AdminVerificationUpdateRequest;
 import com.janus.exam.user.dto.CreateAdminRequest;
 import com.janus.exam.user.dto.CreateFacultyRequest;
 import com.janus.exam.user.dto.CreateStudentRequest;
 import com.janus.exam.user.dto.PagedResponse;
 import com.janus.exam.user.dto.UpdateUserStatusRequest;
 import com.janus.exam.user.dto.UserProfileResponse;
+import com.janus.exam.user.dto.UserVerificationStatusResponse;
 import com.janus.exam.user.entity.RoleName;
 import com.janus.exam.user.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -40,9 +43,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class AdminUserController {
 
     private final UserService userService;
+    private final EmailVerificationService emailVerificationService;
 
-    public AdminUserController(UserService userService) {
+    public AdminUserController(UserService userService, EmailVerificationService emailVerificationService) {
         this.userService = userService;
+        this.emailVerificationService = emailVerificationService;
     }
 
     @GetMapping
@@ -124,5 +129,32 @@ public class AdminUserController {
     ) {
         userService.resetUserPasswordByAdmin(id, request);
         return ResponseEntity.ok(ApiResponse.ok("User password reset successfully", null));
+    }
+
+    @GetMapping("/{id}/verification")
+    @Operation(summary = "Check email verification status and active OTP metadata for a user")
+    public ResponseEntity<ApiResponse<UserVerificationStatusResponse>> getVerificationStatus(@PathVariable Long id) {
+        return ResponseEntity.ok(ApiResponse.ok(emailVerificationService.getStatusForUser(id)));
+    }
+
+    @PostMapping("/{id}/verification/resend")
+    @Operation(summary = "Send or resend verification OTP email to a pending Faculty or Student account")
+    public ResponseEntity<ApiResponse<UserVerificationStatusResponse>> resendVerificationEmail(@PathVariable Long id) {
+        UserVerificationStatusResponse status = emailVerificationService.resendByAdmin(id);
+        return ResponseEntity.ok(ApiResponse.ok("Verification email sent to " + status.email(), status));
+    }
+
+    @PatchMapping("/{id}/verification")
+    @Operation(summary = "Explicitly verify or revoke email verification status for a user under Admin control")
+    public ResponseEntity<ApiResponse<UserVerificationStatusResponse>> updateVerificationStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody AdminVerificationUpdateRequest request
+    ) {
+        UserVerificationStatusResponse status = emailVerificationService.updateVerificationByAdmin(
+                id,
+                SecurityUtils.getCurrentUserId(),
+                request.verified()
+        );
+        return ResponseEntity.ok(ApiResponse.ok("User verification status updated", status));
     }
 }

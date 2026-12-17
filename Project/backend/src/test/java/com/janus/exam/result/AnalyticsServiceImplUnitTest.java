@@ -162,6 +162,7 @@ class AnalyticsServiceImplUnitTest {
         u.setFullName("User " + userId);
         u.setRole(new Role(roleName, roleName.name()));
         u.setEnabled(true);
+        u.setEmailVerified(true);
         return new UserPrincipal(u);
     }
 }

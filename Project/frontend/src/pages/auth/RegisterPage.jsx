@@ -6,7 +6,8 @@ import { useNotifications } from '../../components/common/NotificationContext';
 import { ErrorAlert } from '../../components/common/CommonUi';
 import { authService } from '../../services/authService';
 import { extractApiError } from '../../services/api';
-import { getDashboardPathForRole } from '../../utils/formatters';
+
+const EMAIL_REGEX = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
 
 export function RegisterPage() {
   const { registerStudent } = useAuth();
@@ -21,6 +22,7 @@ export function RegisterPage() {
     fullName: '',
     email: '',
     password: '',
+    confirmPassword: '',
     phone: '',
     rollNumber: '',
     batchCode: '',
@@ -65,6 +67,10 @@ export function RegisterPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    if (!EMAIL_REGEX.test(form.email.trim())) {
+      setError('Please enter a valid email address.');
+      return;
+    }
     if (!selectedBatch) {
       setError('Please select a valid active batch from the dropdown.');
       return;
@@ -73,20 +79,35 @@ export function RegisterPage() {
       setError('Password must be at least 8 characters long.');
       return;
     }
+    if (form.password !== form.confirmPassword) {
+      setError('Password and confirm password do not match.');
+      return;
+    }
+
     setSubmitting(true);
     try {
       const payload = {
         fullName: form.fullName.trim(),
-        email: form.email.trim(),
+        email: form.email.trim().toLowerCase(),
         password: form.password,
+        confirmPassword: form.confirmPassword,
         phone: form.phone.trim() || null,
         rollNumber: form.rollNumber.trim(),
         batchCode: selectedBatch.code,
         semester: form.semester ? Number(form.semester) : null
       };
-      const profile = await registerStudent(payload);
-      notify('Student account registered successfully!', 'success');
-      navigate(getDashboardPathForRole(profile.role), { replace: true });
+      const result = await registerStudent(payload);
+      notify(`Verification OTP sent to ${result?.email || payload.email}.`, 'success');
+      navigate(`/verify-email?email=${encodeURIComponent(result?.email || payload.email)}`, {
+        replace: true,
+        state: {
+          email: result?.email || payload.email,
+          fullName: result?.fullName || payload.fullName,
+          role: result?.role || 'STUDENT',
+          otpExpiresInSeconds: result?.otpExpiresInSeconds || 300,
+          resendCooldownSeconds: result?.resendCooldownSeconds || 60
+        }
+      });
     } catch (err) {
       setError(extractApiError(err, 'Registration failed.'));
     } finally {
@@ -104,7 +125,7 @@ export function RegisterPage() {
           <div>
             <h1 className="auth-title">Create Student Account</h1>
             <p className="auth-subtitle">
-              Register for online assessments by selecting your active academic cohort
+              Register for online assessments — a 6-digit verification OTP will be sent to your email
             </p>
           </div>
         </div>
@@ -231,6 +252,20 @@ export function RegisterPage() {
                 required
               />
             </div>
+
+            <div className="form-group">
+              <label htmlFor="reg-confirm-password">Confirm Password</label>
+              <input
+                id="reg-confirm-password"
+                type="password"
+                minLength={8}
+                className="form-control"
+                placeholder="Re-enter password"
+                value={form.confirmPassword}
+                onChange={(e) => updateField('confirmPassword', e.target.value)}
+                required
+              />
+            </div>
           </div>
 
           <button
@@ -239,17 +274,18 @@ export function RegisterPage() {
             style={{ width: '100%' }}
             disabled={submitting || batchesLoading || batches.length === 0}
           >
-            {submitting ? 'Creating account...' : 'Create Student Account'}
+            {submitting ? 'Sending verification OTP...' : 'Register & Send Verification OTP'}
           </button>
         </form>
 
         <div className="auth-trust-note">
           <ShieldCheck size={14} />
-          <span>New accounts are assigned the Student role securely by the server.</span>
+          <span>Accounts remain inactive until you verify your email address with a 6-digit OTP.</span>
         </div>
 
         <p style={{ marginTop: 14, marginBottom: 0, textAlign: 'center', fontSize: '0.9rem', color: 'var(--text-muted)' }}>
-          Already registered? <Link to="/login">Sign in to your account</Link>
+          Already registered? <Link to="/student/login">Student Login</Link> •{' '}
+          <Link to="/verify-email">Verify Email OTP</Link>
         </p>
       </div>
     </div>

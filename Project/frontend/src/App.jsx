@@ -9,6 +9,7 @@ import { getDashboardPathForRole } from './utils/formatters';
 import { LoginPage } from './pages/auth/LoginPage';
 import { RoleLoginPage } from './pages/auth/RoleLoginPage';
 import { RegisterPage } from './pages/auth/RegisterPage';
+import { VerifyEmailPage } from './pages/auth/VerifyEmailPage';
 import { ProfilePage } from './pages/auth/ProfilePage';
 import { UnauthorizedPage } from './pages/auth/UnauthorizedPage';
 import { NotFoundPage } from './pages/auth/NotFoundPage';
@@ -49,6 +50,7 @@ export function AppRoutes() {
         <Route path="/faculty/login" element={<RoleLoginPage portalRole="FACULTY" />} />
         <Route path="/student/login" element={<RoleLoginPage portalRole="STUDENT" />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
       </Route>
 
       <Route path="/unauthorized" element={<UnauthorizedPage />} />

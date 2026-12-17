@@ -374,6 +374,7 @@ class AttemptManagementIntegrationTest {
         user.setFullName(fullName);
         user.setRole(role);
         user.setEnabled(true);
+        user.setEmailVerified(true);
         return userRepository.save(user);
     }
 

@@ -18,6 +18,7 @@ public class UserPrincipal implements UserDetails {
     private final String passwordHash;
     private final RoleName role;
     private final boolean enabled;
+    private final boolean emailVerified;
     private final int tokenVersion;
     private final Collection<? extends GrantedAuthority> authorities;
 
@@ -27,6 +28,7 @@ public class UserPrincipal implements UserDetails {
         this.passwordHash = user.getPasswordHash();
         this.role = user.getRole().getName();
         this.enabled = user.isEnabled();
+        this.emailVerified = user.isEmailVerified();
         this.tokenVersion = user.getTokenVersion();
         this.authorities = List.of(new SimpleGrantedAuthority("ROLE_" + this.role.name()));
     }
@@ -41,6 +43,10 @@ public class UserPrincipal implements UserDetails {
 
     public int getTokenVersion() {
         return tokenVersion;
+    }
+
+    public boolean isEmailVerified() {
+        return emailVerified;
     }
 
     @Override

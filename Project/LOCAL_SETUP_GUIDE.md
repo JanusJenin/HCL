@@ -22,6 +22,7 @@ Follow this step-by-step guide to run the Spring Boot backend, React Vite fronte
    - `DB_PASSWORD` (your local MySQL root password)
    - `JWT_SECRET` (a strong 32+ byte Base64 secret)
    - `CORS_ALLOWED_ORIGINS` (`http://localhost:3000,http://localhost:5173,http://127.0.0.1:5173`)
+   - SMTP variables required for Email OTP verification (`MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM`, `MAIL_SMTP_AUTH`, `MAIL_SMTP_STARTTLS`) — see `backend/.env.example` for example syntax without committing secrets.
 
 ### Frontend (`Project/frontend/.env`)
 1. Copy `frontend/.env.example` to `frontend/.env` (`start-local.ps1` does this automatically if missing).

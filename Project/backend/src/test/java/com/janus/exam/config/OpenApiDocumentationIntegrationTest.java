@@ -47,6 +47,14 @@ class OpenApiDocumentationIntegrationTest {
         assertThat(registerSecurity.isArray()).isTrue();
         assertThat(registerSecurity).isEmpty();
 
+        JsonNode verifySecurity = root.path("paths").path("/api/v1/auth/verify-email").path("post").path("security");
+        assertThat(verifySecurity.isArray()).isTrue();
+        assertThat(verifySecurity).isEmpty();
+
+        JsonNode resendSecurity = root.path("paths").path("/api/v1/auth/resend-otp").path("post").path("security");
+        assertThat(resendSecurity.isArray()).isTrue();
+        assertThat(resendSecurity).isEmpty();
+
         // CSV export documents text/csv binary response schema
         JsonNode csvSchema = root.path("paths")
                 .path("/api/v1/tests/{testId}/analytics/export/results")

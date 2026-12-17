@@ -16,6 +16,16 @@ export const authService = {
     return data.data;
   },
 
+  async verifyEmail(payload) {
+    const { data } = await api.post('/api/v1/auth/verify-email', payload);
+    return data.data;
+  },
+
+  async resendOtp(payload) {
+    const { data } = await api.post('/api/v1/auth/resend-otp', payload);
+    return data.data;
+  },
+
   async logout() {
     const { data } = await api.post('/api/v1/auth/logout');
     return data;

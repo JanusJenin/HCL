@@ -4,13 +4,22 @@ import com.janus.exam.auth.dto.AuthResponse;
 import com.janus.exam.auth.dto.ChangePasswordRequest;
 import com.janus.exam.auth.dto.LoginRequest;
 import com.janus.exam.auth.dto.RegisterStudentRequest;
+import com.janus.exam.auth.dto.RegisterStudentResponse;
+import com.janus.exam.auth.dto.ResendOtpRequest;
+import com.janus.exam.auth.dto.ResendOtpResponse;
+import com.janus.exam.auth.dto.VerifyEmailRequest;
+import com.janus.exam.auth.dto.VerifyEmailResponse;
 
 /**
- * Service contract for registration, login, logout, and password changes.
+ * Contract for student registration, email OTP verification, login, logout, and password management.
  */
 public interface AuthService {
 
-    AuthResponse registerStudent(RegisterStudentRequest request);
+    RegisterStudentResponse registerStudent(RegisterStudentRequest request);
+
+    VerifyEmailResponse verifyEmail(VerifyEmailRequest request);
+
+    ResendOtpResponse resendOtp(ResendOtpRequest request);
 
     AuthResponse login(LoginRequest request);
 

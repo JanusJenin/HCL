@@ -933,6 +933,24 @@ tbody tr:hover td {
   font-size: 0.83rem;
 }
 
+.otp-code-input {
+  text-align: center;
+  font-family: var(--font-mono, monospace);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.45em;
+  padding: 12px 14px;
+}
+
+.otp-status-row {
+  margin-bottom: 14px;
+  font-size: 0.83rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .auth-brand-pill {
   display: inline-flex;
   align-items: center;

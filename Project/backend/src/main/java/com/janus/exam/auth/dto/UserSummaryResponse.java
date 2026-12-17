@@ -10,6 +10,7 @@ public record UserSummaryResponse(
         String email,
         String fullName,
         RoleName role,
-        boolean enabled
+        boolean enabled,
+        boolean emailVerified
 ) {
 }

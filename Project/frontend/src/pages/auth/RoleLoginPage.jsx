@@ -99,7 +99,18 @@ export function RoleLoginPage({ portalRole = 'STUDENT' }) {
           </div>
         </div>
 
-        {error && <div className="alert alert-error">{error}</div>}
+        {error && (
+          <div className="alert alert-error">
+            <div>{error}</div>
+            {error.toLowerCase().includes('verification pending') && (
+              <div style={{ marginTop: 6 }}>
+                <Link to={email.trim() ? `/verify-email?email=${encodeURIComponent(email.trim())}` : '/verify-email'}>
+                  Verify your email with OTP →
+                </Link>
+              </div>
+            )}
+          </div>
+        )}
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">

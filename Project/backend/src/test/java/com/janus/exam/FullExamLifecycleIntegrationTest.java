@@ -11,6 +11,7 @@ import com.janus.exam.question.dto.QuestionRequest;
 import com.janus.exam.question.entity.DifficultyLevel;
 import com.janus.exam.question.entity.QuestionType;
 import com.janus.exam.support.TestDatabaseCleaner;
+import com.janus.exam.support.TestMailCapture;
 import com.janus.exam.test.dto.AssignTestRequest;
 import com.janus.exam.test.dto.CreateTestRequest;
 import com.janus.exam.test.dto.TestQuestionRequest;
@@ -68,6 +69,9 @@ class FullExamLifecycleIntegrationTest {
     private TestDatabaseCleaner databaseCleaner;
 
     @Autowired
+    private TestMailCapture testMailCapture;
+
+    @Autowired
     private AppUserRepository userRepository;
 
     @Autowired
@@ -91,6 +95,7 @@ class FullExamLifecycleIntegrationTest {
         admin.setFullName("E2E Admin");
         admin.setRole(adminRole);
         admin.setEnabled(true);
+        admin.setEmailVerified(true);
         userRepository.save(admin);
 
         adminToken = login("admin.e2e@exam.local", "AdminPass123!");
@@ -106,6 +111,9 @@ class FullExamLifecycleIntegrationTest {
         postJson("/api/v1/admin/users/faculty", adminToken,
                 new CreateFacultyRequest("fac.e2e@exam.local", "FacPass123!", "Dr. Alan", null,
                         "FAC-E2E-1", "CSE", "Professor"), 201);
+        String facOtp = testMailCapture.getLastOtpFor("fac.e2e@exam.local");
+        postJson("/api/v1/auth/verify-email", null,
+                new com.janus.exam.auth.dto.VerifyEmailRequest("fac.e2e@exam.local", facOtp), 200);
 
         postJson("/api/v1/admin/users/students", adminToken,
                 new CreateStudentRequest("stu1.e2e@exam.local", "StuPass123!", "Ada Lovelace", null,
@@ -304,6 +312,9 @@ class FullExamLifecycleIntegrationTest {
         postJson("/api/v1/admin/users/faculty", adminToken,
                 new CreateFacultyRequest("fac.conc@exam.local", "FacPass123!", "Prof Conc", null,
                         "FAC-CONC-1", "CSE", "Prof"), 201);
+        String concFacOtp = testMailCapture.getLastOtpFor("fac.conc@exam.local");
+        postJson("/api/v1/auth/verify-email", null,
+                new com.janus.exam.auth.dto.VerifyEmailRequest("fac.conc@exam.local", concFacOtp), 200);
         postJson("/api/v1/admin/users/students", adminToken,
                 new CreateStudentRequest("stu.conc@exam.local", "StuPass123!", "Conc Student", null,
                         "CONC-01", batchId, 6), 201);

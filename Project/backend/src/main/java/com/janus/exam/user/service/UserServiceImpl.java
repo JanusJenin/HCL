@@ -1,5 +1,7 @@
 package com.janus.exam.user.service;
 
+import com.janus.exam.auth.entity.VerificationPurpose;
+import com.janus.exam.auth.service.EmailVerificationService;
 import com.janus.exam.common.exception.BadRequestException;
 import com.janus.exam.common.exception.DuplicateResourceException;
 import com.janus.exam.common.exception.ResourceNotFoundException;
@@ -24,6 +26,7 @@ import com.janus.exam.user.repository.BatchRepository;
 import com.janus.exam.user.repository.FacultyRepository;
 import com.janus.exam.user.repository.RoleRepository;
 import com.janus.exam.user.repository.StudentRepository;
+import java.time.Instant;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -42,6 +45,7 @@ public class UserServiceImpl implements UserService {
     private final StudentRepository studentRepository;
     private final FacultyRepository facultyRepository;
     private final PasswordEncoder passwordEncoder;
+    private final EmailVerificationService emailVerificationService;
 
     public UserServiceImpl(
             AppUserRepository userRepository,
@@ -49,7 +53,8 @@ public class UserServiceImpl implements UserService {
             BatchRepository batchRepository,
             StudentRepository studentRepository,
             FacultyRepository facultyRepository,
-            PasswordEncoder passwordEncoder
+            PasswordEncoder passwordEncoder,
+            EmailVerificationService emailVerificationService
     ) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
@@ -57,6 +62,7 @@ public class UserServiceImpl implements UserService {
         this.studentRepository = studentRepository;
         this.facultyRepository = facultyRepository;
         this.passwordEncoder = passwordEncoder;
+        this.emailVerificationService = emailVerificationService;
     }
 
     @Override
@@ -109,7 +115,8 @@ public class UserServiceImpl implements UserService {
                 request.password(),
                 request.fullName(),
                 request.phone(),
-                RoleName.ADMIN
+                RoleName.ADMIN,
+                true
         );
         return buildProfileResponse(savedUser);
     }
@@ -127,7 +134,8 @@ public class UserServiceImpl implements UserService {
                 request.password(),
                 request.fullName(),
                 request.phone(),
-                RoleName.FACULTY
+                RoleName.FACULTY,
+                false
         );
 
         Faculty faculty = new Faculty();
@@ -137,6 +145,8 @@ public class UserServiceImpl implements UserService {
         faculty.setDesignation(trimOrNull(request.designation()));
         Faculty savedFaculty = facultyRepository.save(faculty);
 
+        emailVerificationService.issueAndSendOtp(savedUser, VerificationPurpose.FACULTY_VERIFICATION, false);
+
         return new UserProfileResponse(
                 savedUser.getId(),
                 savedUser.getEmail(),
@@ -144,6 +154,8 @@ public class UserServiceImpl implements UserService {
                 savedUser.getPhone(),
                 savedUser.getRole().getName(),
                 savedUser.isEnabled(),
+                savedUser.isEmailVerified(),
+                savedUser.getEmailVerifiedAt(),
                 savedUser.getCreatedAt(),
                 null,
                 toFacultyDto(savedFaculty)
@@ -169,7 +181,8 @@ public class UserServiceImpl implements UserService {
                 request.password(),
                 request.fullName(),
                 request.phone(),
-                RoleName.STUDENT
+                RoleName.STUDENT,
+                true
         );
 
         Student student = new Student();
@@ -186,6 +199,8 @@ public class UserServiceImpl implements UserService {
                 savedUser.getPhone(),
                 savedUser.getRole().getName(),
                 savedUser.isEnabled(),
+                savedUser.isEmailVerified(),
+                savedUser.getEmailVerifiedAt(),
                 savedUser.getCreatedAt(),
                 toStudentDto(savedStudent),
                 null
@@ -279,6 +294,8 @@ public class UserServiceImpl implements UserService {
                             user.getPhone(),
                             user.getRole().getName(),
                             user.isEnabled(),
+                            user.isEmailVerified(),
+                            user.getEmailVerifiedAt(),
                             user.getCreatedAt(),
                             toStudentDto(student),
                             null
@@ -301,6 +318,8 @@ public class UserServiceImpl implements UserService {
                             user.getPhone(),
                             user.getRole().getName(),
                             user.isEnabled(),
+                            user.isEmailVerified(),
+                            user.getEmailVerifiedAt(),
                             user.getCreatedAt(),
                             null,
                             toFacultyDto(faculty)
@@ -314,7 +333,8 @@ public class UserServiceImpl implements UserService {
             String rawPassword,
             String fullName,
             String phone,
-            RoleName roleName
+            RoleName roleName,
+            boolean emailVerified
     ) {
         String normalizedEmail = email.trim().toLowerCase();
         if (userRepository.existsByEmailIgnoreCase(normalizedEmail)) {
@@ -331,6 +351,10 @@ public class UserServiceImpl implements UserService {
         user.setPhone(trimOrNull(phone));
         user.setRole(role);
         user.setEnabled(true);
+        user.setEmailVerified(emailVerified);
+        if (emailVerified) {
+            user.setEmailVerifiedAt(Instant.now());
+        }
         return userRepository.save(user);
     }
 
@@ -350,6 +374,8 @@ public class UserServiceImpl implements UserService {
                 user.getPhone(),
                 roleName,
                 user.isEnabled(),
+                user.isEmailVerified(),
+                user.getEmailVerifiedAt(),
                 user.getCreatedAt(),
                 studentDto,
                 facultyDto

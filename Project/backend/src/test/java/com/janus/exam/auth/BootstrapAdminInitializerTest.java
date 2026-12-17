@@ -70,6 +70,7 @@ class BootstrapAdminInitializerTest {
         resetRunner.run(null);
 
         assertThat(existingAdmin.isEnabled()).isTrue();
+        assertThat(existingAdmin.isEmailVerified()).isTrue();
         assertThat(existingAdmin.getTokenVersion()).isEqualTo(1);
         assertThat(passwordEncoder.matches("RecoveredPass!2026", existingAdmin.getPasswordHash())).isTrue();
         verify(resetRepo).save(existingAdmin);

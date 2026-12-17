@@ -53,11 +53,7 @@ export function AuthProvider({ children }) {
   };
 
   const registerStudent = async (payload) => {
-    const authData = await authService.registerStudent(payload);
-    setStoredToken(authData.accessToken);
-    const profile = await userService.getMyProfile();
-    setUser(profile);
-    return profile;
+    return authService.registerStudent(payload);
   };
 
   const logout = async () => {

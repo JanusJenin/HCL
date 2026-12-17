@@ -305,6 +305,7 @@ class DatabaseTransactionAndPerformanceTest {
         u.setFullName("Test User");
         u.setRole(role);
         u.setEnabled(true);
+        u.setEmailVerified(true);
         return u;
     }
 }

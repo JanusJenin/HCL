@@ -78,6 +78,7 @@ class JwtServiceTest {
         user.setFullName("Test User");
         user.setRole(role);
         user.setEnabled(enabled);
+        user.setEmailVerified(true);
         user.setTokenVersion(tokenVersion);
         return new UserPrincipal(user);
     }

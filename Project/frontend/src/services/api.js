@@ -1,9 +1,16 @@
 import axios from 'axios';
 
 const TOKEN_STORAGE_KEY = 'exam_platform_access_token';
-const PUBLIC_AUTH_PATHS = ['/api/v1/auth/login', '/api/v1/auth/register', '/api/v1/auth/batches'];
-export const RESOLVED_API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || (import.meta.env.PROD ? '' : 'http://localhost:8080');
+const PUBLIC_AUTH_PATHS = [
+  '/api/v1/auth/login',
+  '/api/v1/auth/register',
+  '/api/v1/auth/verify-email',
+  '/api/v1/auth/resend-otp',
+  '/api/v1/auth/batches'
+];
+export const RESOLVED_API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL || (import.meta.env.PROD ? '' : 'http://localhost:8080')
+).trim().replace(/\/+$/, '');
 
 export function getStoredToken() {
   try {
@@ -62,6 +69,7 @@ export function extractApiError(error, fallbackMessage = 'Request failed. Please
 
 const api = axios.create({
   baseURL: RESOLVED_API_BASE_URL,
+  timeout: 25000,
   headers: {
     'Content-Type': 'application/json'
   }

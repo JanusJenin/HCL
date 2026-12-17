@@ -57,6 +57,21 @@ export const userService = {
     return data.data;
   },
 
+  async getUserVerificationStatus(id) {
+    const { data } = await api.get(`/api/v1/admin/users/${id}/verification`);
+    return data.data;
+  },
+
+  async resendUserVerification(id) {
+    const { data } = await api.post(`/api/v1/admin/users/${id}/verification/resend`);
+    return data.data;
+  },
+
+  async updateUserVerificationStatus(id, verified) {
+    const { data } = await api.patch(`/api/v1/admin/users/${id}/verification`, { verified });
+    return data.data;
+  },
+
   async listBatches({ activeOnly, page = 0, size = 50 } = {}) {
     const params = { page, size };
     if (activeOnly !== undefined && activeOnly !== null) params.activeOnly = activeOnly;

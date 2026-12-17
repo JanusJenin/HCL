@@ -15,6 +15,8 @@ public record UserProfileResponse(
         String phone,
         RoleName role,
         boolean enabled,
+        boolean emailVerified,
+        Instant emailVerifiedAt,
         Instant createdAt,
         StudentProfileDto studentProfile,
         FacultyProfileDto facultyProfile

@@ -32,7 +32,7 @@ export function StatCard({ label, value, icon: Icon }) {
 export function StatusBadge({ status }) {
   const normalized = String(status || '').toUpperCase();
   let variant = '';
-  if (['PUBLISHED', 'COMPLETED', 'EVALUATED', 'ACTIVE', 'PASS', 'PASSED', 'TRUE', 'EASY'].includes(normalized)) {
+  if (['PUBLISHED', 'COMPLETED', 'EVALUATED', 'ACTIVE', 'VERIFIED', 'PASS', 'PASSED', 'TRUE', 'EASY'].includes(normalized)) {
     variant = 'badge-green';
   } else if (['DRAFT', 'IN_PROGRESS', 'PENDING', 'MEDIUM'].includes(normalized)) {
     variant = 'badge-amber';

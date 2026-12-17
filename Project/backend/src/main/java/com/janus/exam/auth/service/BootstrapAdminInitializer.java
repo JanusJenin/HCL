@@ -5,6 +5,7 @@ import com.janus.exam.user.entity.Role;
 import com.janus.exam.user.entity.RoleName;
 import com.janus.exam.user.repository.AppUserRepository;
 import com.janus.exam.user.repository.RoleRepository;
+import java.time.Instant;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -69,6 +70,10 @@ public class BootstrapAdminInitializer implements ApplicationRunner {
                 if (existing.getRole().getName() == RoleName.ADMIN) {
                     existing.setPasswordHash(passwordEncoder.encode(bootstrapPassword));
                     existing.setEnabled(true);
+                    existing.setEmailVerified(true);
+                    if (existing.getEmailVerifiedAt() == null) {
+                        existing.setEmailVerifiedAt(Instant.now());
+                    }
                     existing.incrementTokenVersion();
                     userRepository.save(existing);
                     log.info("Reset bootstrap ADMIN credentials for: {}", existing.getEmail());
@@ -89,6 +94,8 @@ public class BootstrapAdminInitializer implements ApplicationRunner {
         admin.setFullName(bootstrapName.trim());
         admin.setRole(adminRole);
         admin.setEnabled(true);
+        admin.setEmailVerified(true);
+        admin.setEmailVerifiedAt(Instant.now());
         userRepository.save(admin);
 
         log.info("Initialized bootstrap ADMIN user: {}", admin.getEmail());

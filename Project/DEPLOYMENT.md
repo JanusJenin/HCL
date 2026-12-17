@@ -22,7 +22,7 @@
 ### Service 1 — Managed MySQL (`MySQL`)
 - **Engine:** MySQL 9 (`mysql:9` / `9.7.4`), persistent volume `/var/lib/mysql`.
 - **Network Security:** Private Railway internal networking only (`mysql.railway.internal:3306`, database `railway`); zero public database URL exposed.
-- **Schema Management:** Spring Boot backend runs Flyway (`V1__init_schema.sql` through `V4__support_student_test_assignments.sql`) automatically on boot and validates entities with `spring.jpa.hibernate.ddl-auto=validate`.
+- **Schema Management:** Spring Boot backend runs Flyway (`V1__init_schema.sql` through `V5__email_otp_verification.sql`) automatically on boot and validates entities with `spring.jpa.hibernate.ddl-auto=validate`.
 
 ### Service 2 — Spring Boot Backend (`/Project/backend`)
 - **Service Root Directory:** `/Project/backend`
@@ -38,6 +38,14 @@
   - `DB_PASSWORD` (`${{MySQL.MYSQLPASSWORD}}`)
   - `JWT_SECRET` (cryptographically generated Base64 secret stored only in Railway Variables)
   - `CORS_ALLOWED_ORIGINS` (`https://frontend-production-b262781e.up.railway.app`)
+  - *Required SMTP Configuration for Email OTP Verification (set via Railway Variables, never commit secrets):*
+    - `MAIL_HOST` (e.g., `smtp.gmail.com` or `smtp.resend.com` / `smtp.sendgrid.net`)
+    - `MAIL_PORT` (`587`)
+    - `MAIL_USERNAME` (SMTP username)
+    - `MAIL_PASSWORD` (SMTP app password / API key)
+    - `MAIL_FROM` (verified sender address)
+    - `MAIL_SMTP_AUTH` (`true`)
+    - `MAIL_SMTP_STARTTLS` (`true`)
   - *Temporary Admin Bootstrap / Reset (set only during setup, remove afterward):* `ADMIN_BOOTSTRAP_EMAIL`, `ADMIN_BOOTSTRAP_PASSWORD`, `ADMIN_BOOTSTRAP_NAME`, `ADMIN_BOOTSTRAP_RESET`
 
 ### Service 3 — React SPA Frontend (`/Project/frontend`)
@@ -46,7 +54,7 @@
   - Build command: `npm run build`
   - Start command: `npm start` (`node server.mjs`)
   - Healthcheck path: `/`
-- **SPA Routing (`frontend/server.mjs`):** Serves compiled static assets from `dist/` and falls back to `dist/index.html` (`HTTP 200`) for all client-side React Router routes so direct refreshes (`/login`, `/admin/login`, `/faculty/login`, `/student/login`, `/register`, `/student/results/:id`) never 404.
+- **SPA Routing (`frontend/server.mjs`):** Serves compiled static assets from `dist/` and falls back to `dist/index.html` (`HTTP 200`) for all client-side React Router routes so direct refreshes (`/login`, `/admin/login`, `/faculty/login`, `/student/login`, `/register`, `/verify-email`, `/student/results/:id`) never 404.
 - **Configured Build Environment Variable:**
   - `VITE_API_BASE_URL` (`https://backend-production-6d48ffbc.up.railway.app`) — injected at Vite build time so zero `localhost` URLs exist in the production bundle.
 

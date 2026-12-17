@@ -5,7 +5,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.janus.exam.auth.dto.ChangePasswordRequest;
 import com.janus.exam.auth.dto.LoginRequest;
 import com.janus.exam.auth.dto.RegisterStudentRequest;
+import com.janus.exam.auth.dto.VerifyEmailRequest;
 import com.janus.exam.support.TestDatabaseCleaner;
+import com.janus.exam.support.TestMailCapture;
 import com.janus.exam.user.dto.AdminResetPasswordRequest;
 import com.janus.exam.user.dto.AdminUpdateUserRequest;
 import com.janus.exam.user.dto.BatchRequest;
@@ -71,6 +73,9 @@ class AuthAndUserIntegrationTest {
     private TestDatabaseCleaner databaseCleaner;
 
     @Autowired
+    private TestMailCapture testMailCapture;
+
+    @Autowired
     private PasswordEncoder passwordEncoder;
 
     private Batch defaultBatch;
@@ -95,6 +100,7 @@ class AuthAndUserIntegrationTest {
         admin.setFullName("System Admin");
         admin.setRole(adminRole);
         admin.setEnabled(true);
+        admin.setEmailVerified(true);
         adminUser = userRepository.save(admin);
     }
 
@@ -102,6 +108,7 @@ class AuthAndUserIntegrationTest {
     void studentRegistrationHashesPasswordAndRejectsDuplicateEmail() throws Exception {
         RegisterStudentRequest request = new RegisterStudentRequest(
                 "alice@exam.local",
+                "StudentPass123!",
                 "StudentPass123!",
                 "Alice Student",
                 "9876543210",
@@ -115,16 +122,21 @@ class AuthAndUserIntegrationTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.data.accessToken").isNotEmpty())
-                .andExpect(jsonPath("$.data.user.role").value("STUDENT"));
+                .andExpect(jsonPath("$.data.emailVerified").value(false))
+                .andExpect(jsonPath("$.data.verificationRequired").value(true))
+                .andExpect(jsonPath("$.data.accessToken").doesNotExist())
+                .andExpect(jsonPath("$.data.role").value("STUDENT"));
 
         AppUser saved = userRepository.findByEmailIgnoreCase("alice@exam.local").orElseThrow();
+        assertThat(saved.isEnabled()).isFalse();
+        assertThat(saved.isEmailVerified()).isFalse();
         assertThat(saved.getPasswordHash()).isNotEqualTo("StudentPass123!");
         assertThat(passwordEncoder.matches("StudentPass123!", saved.getPasswordHash())).isTrue();
 
         // Duplicate email must be rejected with 409 Conflict
         RegisterStudentRequest duplicate = new RegisterStudentRequest(
                 "alice@exam.local",
+                "StudentPass123!",
                 "StudentPass123!",
                 "Alice Duplicate",
                 null,
@@ -218,7 +230,7 @@ class AuthAndUserIntegrationTest {
         Long newBatchId = objectMapper.readTree(batchResult.getResponse().getContentAsString())
                 .path("data").path("id").asLong();
 
-        // Admin creates faculty
+        // Admin creates faculty (initially pending email verification)
         CreateFacultyRequest facultyReq = new CreateFacultyRequest(
                 "prof@exam.local", "ProfPass123!", "Dr. Priya", "9000011111", "FAC-101", "CSE", "Associate Professor"
         );
@@ -228,10 +240,20 @@ class AuthAndUserIntegrationTest {
                         .content(objectMapper.writeValueAsString(facultyReq)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.data.role").value("FACULTY"))
+                .andExpect(jsonPath("$.data.emailVerified").value(false))
                 .andExpect(jsonPath("$.data.facultyProfile.employeeCode").value("FAC-101"))
                 .andReturn();
         Long facultyUserId = objectMapper.readTree(facultyResult.getResponse().getContentAsString())
                 .path("data").path("id").asLong();
+
+        // Verify faculty email via captured OTP before first login
+        String facultyOtp = testMailCapture.getLastOtpFor("prof@exam.local");
+        assertThat(facultyOtp).matches("^[0-9]{6}$");
+        mockMvc.perform(post("/api/v1/auth/verify-email")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new VerifyEmailRequest("prof@exam.local", facultyOtp))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.emailVerified").value(true));
 
         // Admin creates student in new batch
         CreateStudentRequest studentReq = new CreateStudentRequest(
@@ -371,7 +393,7 @@ class AuthAndUserIntegrationTest {
 
         // 1. Missing batch returns 404 Batch not found
         RegisterStudentRequest missingBatchReq = new RegisterStudentRequest(
-                "missing.eie@exam.local", "StudentPass123!", "EIE Candidate", null, "EIE-001", "EIE-2026-A", 6
+                "missing.eie@exam.local", "StudentPass123!", "StudentPass123!", "EIE Candidate", null, "EIE-001", "EIE-2026-A", 6
         );
         mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -424,28 +446,32 @@ class AuthAndUserIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data[?(@.code=='EIE-2026-A')].name").value("EIE 2026 Section A"));
 
-        // 4. Registration succeeds case-insensitively with leading/trailing whitespace
+        // 4. Registration succeeds case-insensitively with leading/trailing whitespace and sends OTP
         RegisterStudentRequest validMixedCaseReq = new RegisterStudentRequest(
-                "valid.eie@exam.local", "StudentPass123!", "EIE Candidate", null, "EIE-001", "  eie-2026-a  ", 6
+                "valid.eie@exam.local", "StudentPass123!", "StudentPass123!", "EIE Candidate", null, "EIE-001", "  eie-2026-a  ", 6
         );
         mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(validMixedCaseReq)))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.data.user.role").value("STUDENT"));
+                .andExpect(jsonPath("$.data.role").value("STUDENT"))
+                .andExpect(jsonPath("$.data.verificationRequired").value(true));
     }
 
     private String registerSampleStudent(String email, String password, String rollNumber) throws Exception {
         RegisterStudentRequest request = new RegisterStudentRequest(
-                email, password, "Sample Student", null, rollNumber, defaultBatch.getCode(), 5
+                email, password, password, "Sample Student", null, rollNumber, defaultBatch.getCode(), 5
         );
-        MvcResult result = mockMvc.perform(post("/api/v1/auth/register")
+        mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isCreated())
-                .andReturn();
-        JsonNode root = objectMapper.readTree(result.getResponse().getContentAsString());
-        return root.path("data").path("accessToken").asText();
+                .andExpect(status().isCreated());
+        String otp = testMailCapture.getLastOtpFor(email);
+        mockMvc.perform(post("/api/v1/auth/verify-email")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new VerifyEmailRequest(email, otp))))
+                .andExpect(status().isOk());
+        return loginAndExtractToken(email, password);
     }
 
     private String loginAndExtractToken(String email, String password) throws Exception {

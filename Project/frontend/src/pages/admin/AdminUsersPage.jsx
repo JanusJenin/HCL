@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Edit2, KeyRound, Plus, Power, Search, UserPlus } from 'lucide-react';
+import { CheckCircle2, Edit2, KeyRound, Mail, Plus, Power, Search, UserPlus } from 'lucide-react';
 import {
   ConfirmModal,
   EmptyState,
@@ -71,6 +71,8 @@ export function AdminUsersPage() {
   const [resetTarget, setResetTarget] = useState(null);
   const [resetForm, setResetForm] = useState({ newPassword: '', confirmNewPassword: '' });
   const [resettingPwd, setResettingPwd] = useState(false);
+
+  const [verifyingId, setVerifyingId] = useState(null);
 
   const loadData = useCallback(async (targetPage = page) => {
     setLoading(true);
@@ -216,6 +218,32 @@ export function AdminUsersPage() {
     }
   };
 
+  const handleResendVerification = async (u) => {
+    setVerifyingId(u.id);
+    try {
+      await userService.resendUserVerification(u.id);
+      notify(`Verification OTP email sent to ${u.email}.`, 'success');
+      loadData(page);
+    } catch (err) {
+      notify(extractApiError(err, 'Failed to send verification email.'), 'error');
+    } finally {
+      setVerifyingId(null);
+    }
+  };
+
+  const handleAdminMarkVerified = async (u) => {
+    setVerifyingId(u.id);
+    try {
+      await userService.updateUserVerificationStatus(u.id, true);
+      notify(`${u.email} marked as email verified by Admin.`, 'success');
+      loadData(page);
+    } catch (err) {
+      notify(extractApiError(err, 'Failed to update verification status.'), 'error');
+    } finally {
+      setVerifyingId(null);
+    }
+  };
+
   const items = usersPage?.items || [];
 
   return (
@@ -242,7 +270,10 @@ export function AdminUsersPage() {
         >
           <span>
             <strong>{lastCreatedUser.role}</strong> account created successfully for{' '}
-            <strong>{lastCreatedUser.email}</strong>. They can now sign in through their dedicated portal.
+            <strong>{lastCreatedUser.email}</strong>.
+            {lastCreatedUser.role === 'FACULTY'
+              ? ' A 6-digit verification OTP email has been sent; email verification is required on /verify-email before first login.'
+              : ' They can now sign in through their dedicated portal.'}
           </span>
           <button
             type="button"
@@ -321,6 +352,7 @@ export function AdminUsersPage() {
                   <th>Name & Email</th>
                   <th>Role</th>
                   <th>Profile Info</th>
+                  <th>Verification</th>
                   <th>Status</th>
                   <th>Actions</th>
                 </tr>
@@ -339,12 +371,37 @@ export function AdminUsersPage() {
                       {u.facultyProfile && `${u.facultyProfile.employeeCode} • ${u.facultyProfile.department}`}
                       {!u.studentProfile && !u.facultyProfile && 'Platform Admin'}
                     </td>
+                    <td>
+                      <StatusBadge status={u.emailVerified ? 'VERIFIED' : 'PENDING'} />
+                    </td>
                     <td><StatusBadge status={u.enabled ? 'ACTIVE' : 'DISABLED'} /></td>
                     <td>
                       <div className="btn-row">
                         <button type="button" className="btn btn-secondary btn-sm" onClick={() => openEdit(u)}>
                           <Edit2 size={14} /> Edit
                         </button>
+                        {!u.emailVerified && u.role !== 'ADMIN' && (
+                          <>
+                            <button
+                              type="button"
+                              className="btn btn-secondary btn-sm"
+                              disabled={verifyingId === u.id}
+                              onClick={() => handleResendVerification(u)}
+                              title="Send a 6-digit verification OTP email"
+                            >
+                              <Mail size={14} /> {verifyingId === u.id ? 'Sending...' : 'Resend OTP'}
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-success btn-sm"
+                              disabled={verifyingId === u.id}
+                              onClick={() => handleAdminMarkVerified(u)}
+                              title="Verify institutional account under Admin control"
+                            >
+                              <CheckCircle2 size={14} /> Verify
+                            </button>
+                          </>
+                        )}
                         <button type="button" className="btn btn-secondary btn-sm" onClick={() => openResetPassword(u)}>
                           <KeyRound size={14} /> Reset Password
                         </button>

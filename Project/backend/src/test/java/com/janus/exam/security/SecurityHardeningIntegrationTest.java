@@ -417,12 +417,22 @@ class SecurityHardeningIntegrationTest {
         assertThat(profileJson).doesNotContain("passwordHash");
         assertThat(profileJson).doesNotContain(jwtProperties.secret());
 
-        // CORS preflight: allowed origin succeeds, disallowed origin rejected
+        // CORS preflight: allowed origin succeeds on public & protected routes, disallowed origin rejected
         mockMvc.perform(options("/api/v1/auth/login")
                         .header("Origin", "http://localhost:3000")
-                        .header("Access-Control-Request-Method", "POST"))
+                        .header("Access-Control-Request-Method", "POST")
+                        .header("Access-Control-Request-Headers", "Content-Type, Accept"))
                 .andExpect(status().isOk())
-                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:3000"));
+                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:3000"))
+                .andExpect(header().string("Access-Control-Allow-Credentials", "true"));
+
+        mockMvc.perform(options("/api/v1/tests")
+                        .header("Origin", "http://localhost:5173")
+                        .header("Access-Control-Request-Method", "GET")
+                        .header("Access-Control-Request-Headers", "Authorization, Content-Type, X-Requested-With"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5173"))
+                .andExpect(header().string("Access-Control-Allow-Headers", containsString("Authorization")));
 
         mockMvc.perform(options("/api/v1/auth/login")
                         .header("Origin", "https://evil.example.com")
@@ -455,6 +465,7 @@ class SecurityHardeningIntegrationTest {
         user.setFullName(fullName);
         user.setRole(role);
         user.setEnabled(enabled);
+        user.setEmailVerified(true);
         return userRepository.save(user);
     }
 
