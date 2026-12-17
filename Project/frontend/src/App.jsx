@@ -7,6 +7,7 @@ import { ProtectedRoute, PublicOnlyRoute } from './routes/ProtectedRoute';
 import { getDashboardPathForRole } from './utils/formatters';
 
 import { LoginPage } from './pages/auth/LoginPage';
+import { RoleLoginPage } from './pages/auth/RoleLoginPage';
 import { RegisterPage } from './pages/auth/RegisterPage';
 import { ProfilePage } from './pages/auth/ProfilePage';
 import { UnauthorizedPage } from './pages/auth/UnauthorizedPage';
@@ -44,6 +45,9 @@ export function AppRoutes() {
 
       <Route element={<PublicOnlyRoute />}>
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/admin/login" element={<RoleLoginPage portalRole="ADMIN" />} />
+        <Route path="/faculty/login" element={<RoleLoginPage portalRole="FACULTY" />} />
+        <Route path="/student/login" element={<RoleLoginPage portalRole="STUDENT" />} />
         <Route path="/register" element={<RegisterPage />} />
       </Route>
 

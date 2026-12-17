@@ -69,7 +69,7 @@ public class AuthController {
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Authentication succeeded"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Validation error"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Invalid email or password"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "User account is disabled"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "User account is disabled or does not match expected portal role"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "429", description = "Rate limit exceeded")
     })
     public ResponseEntity<ApiResponse<AuthResponse>> login(@Valid @RequestBody LoginRequest request) {

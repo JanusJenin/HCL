@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Edit2, KeyRound, Plus, Power, Search } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { Edit2, KeyRound, Plus, Power, Search, UserPlus } from 'lucide-react';
 import {
   ConfirmModal,
   EmptyState,
@@ -31,6 +32,7 @@ const INITIAL_CREATE = {
 export function AdminUsersPage() {
   const { user: currentUser } = useAuth();
   const { notify } = useNotifications();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [usersPage, setUsersPage] = useState(null);
   const [batches, setBatches] = useState([]);
@@ -38,10 +40,26 @@ export function AdminUsersPage() {
   const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [lastCreatedUser, setLastCreatedUser] = useState(null);
 
   const [showCreate, setShowCreate] = useState(false);
   const [createForm, setCreateForm] = useState(INITIAL_CREATE);
   const [savingCreate, setSavingCreate] = useState(false);
+
+  const openCreateModal = useCallback((accountType = 'STUDENT') => {
+    setCreateForm({ ...INITIAL_CREATE, accountType });
+    setShowCreate(true);
+  }, []);
+
+  useEffect(() => {
+    const requestedRole = searchParams.get('create');
+    if (requestedRole === 'FACULTY' || requestedRole === 'ADMIN' || requestedRole === 'STUDENT') {
+      openCreateModal(requestedRole);
+      const next = new URLSearchParams(searchParams);
+      next.delete('create');
+      setSearchParams(next, { replace: true });
+    }
+  }, [openCreateModal, searchParams, setSearchParams]);
 
   const [editTarget, setEditTarget] = useState(null);
   const [editForm, setEditForm] = useState({});
@@ -107,7 +125,10 @@ export function AdminUsersPage() {
           semester: createForm.semester ? Number(createForm.semester) : null
         });
       }
-      notify(`${createForm.accountType} account created successfully.`, 'success');
+      const createdEmail = createForm.email.trim();
+      const createdRole = createForm.accountType;
+      notify(`${createdRole} account created for ${createdEmail}.`, 'success');
+      setLastCreatedUser({ email: createdEmail, role: createdRole });
       setShowCreate(false);
       setCreateForm(INITIAL_CREATE);
       loadData(0);
@@ -203,11 +224,35 @@ export function AdminUsersPage() {
         title="User Management"
         subtitle="Create, edit, search, and enable/disable Admin, Faculty, and Student accounts"
         actions={(
-          <button type="button" className="btn btn-primary" onClick={() => setShowCreate(true)}>
-            <Plus size={16} /> Create User
-          </button>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <button type="button" className="btn btn-primary" onClick={() => openCreateModal('FACULTY')}>
+              <UserPlus size={16} /> Create Teacher
+            </button>
+            <button type="button" className="btn btn-secondary" onClick={() => openCreateModal('STUDENT')}>
+              <Plus size={16} /> Create User
+            </button>
+          </div>
         )}
       />
+
+      {lastCreatedUser && (
+        <div
+          className="alert alert-success"
+          style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}
+        >
+          <span>
+            <strong>{lastCreatedUser.role}</strong> account created successfully for{' '}
+            <strong>{lastCreatedUser.email}</strong>. They can now sign in through their dedicated portal.
+          </span>
+          <button
+            type="button"
+            className="btn btn-sm btn-secondary"
+            onClick={() => setLastCreatedUser(null)}
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       <div className="card" style={{ marginBottom: 16 }}>
         <div className="form-grid">
@@ -353,7 +398,7 @@ export function AdminUsersPage() {
                     onChange={(e) => setCreateForm((p) => ({ ...p, fullName: e.target.value }))} />
                 </div>
                 <div className="form-group">
-                  <label>Email</label>
+                  <label>Email Address</label>
                   <input type="email" className="form-control" required value={createForm.email}
                     onChange={(e) => setCreateForm((p) => ({ ...p, email: e.target.value }))} />
                 </div>
@@ -381,7 +426,7 @@ export function AdminUsersPage() {
                         onChange={(e) => setCreateForm((p) => ({ ...p, department: e.target.value }))} />
                     </div>
                     <div className="form-group">
-                      <label>Designation</label>
+                      <label>Designation (optional)</label>
                       <input className="form-control" value={createForm.designation}
                         onChange={(e) => setCreateForm((p) => ({ ...p, designation: e.target.value }))} />
                     </div>

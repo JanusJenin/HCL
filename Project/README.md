@@ -4,7 +4,11 @@ A production-deployed **Java 21 + Spring Boot 3.4.2 + MySQL + React 18 + Vite** 
 
 ### Live Application
 
-- **Frontend:** https://frontend-production-b262781e.up.railway.app
+- **Portal Selection:** https://frontend-production-b262781e.up.railway.app/login
+- **Admin Login Portal:** https://frontend-production-b262781e.up.railway.app/admin/login
+- **Teacher (Faculty) Login Portal:** https://frontend-production-b262781e.up.railway.app/faculty/login
+- **Student Login Portal:** https://frontend-production-b262781e.up.railway.app/student/login
+- **Student Registration:** https://frontend-production-b262781e.up.railway.app/register
 - **Backend:** https://backend-production-6d48ffbc.up.railway.app
 - **Swagger API:** https://backend-production-6d48ffbc.up.railway.app/swagger-ui/index.html
 - **Health:** https://backend-production-6d48ffbc.up.railway.app/actuator/health
@@ -45,7 +49,7 @@ Project/
 ├── backend/                    # Java 21 + Spring Boot 3.4.2 REST API & Flyway migrations
 │   ├── src/
 │   │   ├── main/               # Entities, repositories, services, controllers, V1–V4 SQL migrations
-│   │   └── test/               # JUnit 5, Mockito & MockMvc integration tests (45 tests)
+│   │   └── test/               # JUnit 5, Mockito & MockMvc integration tests (46 tests)
 │   ├── pom.xml
 │   ├── nixpacks.toml
 │   ├── railway.toml
@@ -89,18 +93,19 @@ Project/
 
 ## Platform Features & Modules
 
-### Admin Module (`/admin`)
-- Platform metrics dashboard (`Total Users`, `Faculty`, `Students`, `Batches`, `Examinations`)
-- User directory, role filtering, account provisioning (`ADMIN`, `FACULTY`, `STUDENT`), updates, and enable/disable controls (`/admin/users`)
+### Admin Module (`/admin`, `/admin/login`)
+- Role-restricted Administrator login portal (`/admin/login`) with server-side `expectedRole` validation
+- Platform metrics dashboard (`Total Users`, `Faculty`, `Students`, `Batches`, `Examinations`) and **Create Teacher** shortcut
+- User directory, role filtering, **Create Teacher** & **Create User** provisioning (`ADMIN`, `FACULTY`, `STUDENT`), password reset (`Reset Password`), updates, and enable/disable controls (`/admin/users`)
 - Academic cohort CRUD & active/inactive status toggling (`/admin/batches`)
 
-### Faculty Module (`/faculty`)
+### Faculty Module (`/faculty`, `/faculty/login`)
 - Question Bank authoring (`MCQ`, `MULTI_SELECT`, `TRUE_FALSE`), tags/difficulty filters, and 12-column CSV bulk import (`/faculty/questions`)
 - Multi-section test creation, draft updates, filter-based question selection, **enforced 10-question minimum before publishing**, and schedule/marks validation (`/faculty/tests`)
 - Cohort and individual student assignment (`/faculty/tests/:testId`)
 - Single & bulk `CompletableFuture` evaluation, transactional result publishing, topper rankings, section/difficulty analytics bars, and UTF-8 CSV downloads (`/faculty/results`, `/faculty/analytics/:testId`)
 
-### Student Module (`/student`)
+### Student Module (`/student`, `/student/login`)
 - Public self-registration (`/register`) featuring a live active-batch dropdown (`GET /api/v1/auth/batches`) with auto-populated Department and server-assigned `STUDENT` role
 - Assigned active-window examination dashboard, pre-exam instructions modal, server-authoritative countdown timer, question palette progress bar, Mark for Review, 30s dirty-only & immediate autosave, browser-refresh attempt resume, and lock-safe submission (`/student/exam/:attemptId`)
 - Attempt history (`/student/history`) and post-publication score breakdown, answer highlights, and explanations (`/student/results`, `/student/results/:resultId`)
@@ -121,8 +126,8 @@ Project/
 
 ## Testing Verification
 
-- **Backend (`Project/backend/`):** `mvn clean test` & `mvn clean package` -> **45/45 tests passed**, `0` failures, `0` errors (`BUILD SUCCESS`).
-- **Frontend (`Project/frontend/`):** `npm.cmd test` & `npm.cmd run build` -> **13/13 tests passed** across 4 Vitest suites; optimized production bundle built in `dist/`.
+- **Backend (`Project/backend/`):** `mvn clean test` & `mvn clean package` -> **46/46 tests passed**, `0` failures, `0` errors (`BUILD SUCCESS`).
+- **Frontend (`Project/frontend/`):** `npm.cmd test` & `npm.cmd run build` -> **14/14 tests passed** across 4 Vitest suites; optimized production bundle built in `dist/`.
 - **Live Public End-to-End (Railway HTTPS):** Verified public registration, active batch filtering, 10-question exam workflow (start, autosave, refresh resume, submit), Faculty evaluation/publishing/analytics/CSV export, Student result review, Admin cohort management, RBAC `403`, direct SPA route refresh (`HTTP 200`), and responsive `390x844` mobile layout with zero console or network errors. See [TESTING_GUIDE.md](TESTING_GUIDE.md).
 
 ---

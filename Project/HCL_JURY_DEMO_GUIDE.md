@@ -43,8 +43,8 @@ The backend (`Project/backend/`, package `com.janus.exam`) follows a clean **Mod
 ## 6. Frontend and Backend Folder Explanation
 ```text
 Project/
-├── backend/     # Spring Boot Java 21 API, Flyway migrations, pom.xml, nixpacks.toml, railway.toml, 45 JUnit/MockMvc tests
-├── frontend/    # React 18 + Vite 5 UI, Axios services, CSS3 design system, server.mjs, railway.toml, 13 Vitest tests
+├── backend/     # Spring Boot Java 21 API, Flyway migrations, pom.xml, nixpacks.toml, railway.toml, 46 JUnit/MockMvc tests
+├── frontend/    # React 18 + Vite 5 UI, Axios services, CSS3 design system, server.mjs, railway.toml, 14 Vitest tests
 ├── samples/     # Sample 12-column CSV import file (sample_questions.csv)
 ├── start-local.ps1 / stop-local.ps1   # Beginner-friendly Windows PowerShell startup/shutdown scripts
 └── README.md / DEPLOYMENT.md / HCL_JURY_DEMO_GUIDE.md / ...
@@ -61,15 +61,16 @@ The relational schema contains **16 tables** managed cleanly by immutable Flyway
 
 ---
 
-## 8. Admin Workflow (`/admin`)
-- Sign in and view platform KPIs (Total Users, Faculty, Students, Batches, Examinations).
-- Search, provision, edit, reset passwords (`Reset Password` revoking old JWT sessions), or enable/disable **Admin**, **Faculty**, and **Student** accounts (`/admin/users`).
+## 8. Admin Workflow (`/admin`, `/admin/login`)
+- Sign in through `/admin/login` (strictly restricted to `ADMIN` accounts) and view platform KPIs (Total Users, Faculty, Students, Batches, Examinations).
+- Search, provision (**Create Teacher** / **Create User** for `ADMIN`, `FACULTY`, `STUDENT`), edit, reset passwords (`Reset Password` revoking old JWT sessions), or enable/disable accounts (`/admin/users`).
 - Create and toggle Academic Batches active/inactive (`/admin/batches`). Only active batches appear in public student registration.
 - *Controlled Admin Bootstrap / Recovery:* First-time Admin provisioning or emergency Admin password recovery runs strictly via server environment variables (`ADMIN_BOOTSTRAP_EMAIL`, `ADMIN_BOOTSTRAP_PASSWORD`, `ADMIN_BOOTSTRAP_RESET=true`), never via public registration.
 
 ---
 
-## 9. Faculty Workflow (`/faculty`)
+## 9. Faculty Workflow (`/faculty`, `/faculty/login`)
+- Sign in through `/faculty/login` (strictly restricted to `FACULTY` accounts).
 - Author `MCQ`, `MULTI_SELECT`, and `TRUE_FALSE` questions with marks, negative marks, tags, and explanations, or bulk-import via CSV (`/faculty/questions`).
 - Build multi-section drafts, configure exam schedule/duration/passing marks, and monitor the **Publish Readiness (`current / 10 min`)** bar — publishing is blocked below `10` questions (`/faculty/tests`).
 - Assign published exams to active cohorts or specific students.
@@ -77,8 +78,8 @@ The relational schema contains **16 tables** managed cleanly by immutable Flyway
 
 ---
 
-## 10. Student Workflow (`/student`, `/register`)
-- Self-register publicly on `/register` using the dynamic **Academic Batch** dropdown (`GET /api/v1/auth/batches`), which hides inactive cohorts and auto-populates **Department**.
+## 10. Student Workflow (`/student`, `/student/login`, `/register`)
+- Sign in through `/student/login` or self-register publicly on `/register` using the dynamic **Academic Batch** dropdown (`GET /api/v1/auth/batches`), which hides inactive cohorts and auto-populates **Department**.
 - View active assigned examinations on `/student`, review instructions, attend timed exams, mark questions for review, rely on automatic 30s dirty-only autosave, resume cleanly after browser reload, submit, and inspect published scores + explanations (`/student/results`).
 
 ---
@@ -102,8 +103,8 @@ The relational schema contains **16 tables** managed cleanly by immutable Flyway
 ---
 
 ## 13. Testing Results
-- **Backend (`Project/backend/`):** `mvn clean test` & `mvn clean package` -> **45/45 tests passed**, `0` failures, `0` errors (`BUILD SUCCESS`).
-- **Frontend (`Project/frontend/`):** `npm.cmd test` & `npm.cmd run build` -> **13/13 tests passed** across 4 Vitest files (`vitest run`); Vite build clean.
+- **Backend (`Project/backend/`):** `mvn clean test` & `mvn clean package` -> **46/46 tests passed**, `0` failures, `0` errors (`BUILD SUCCESS`).
+- **Frontend (`Project/frontend/`):** `npm.cmd test` & `npm.cmd run build` -> **14/14 tests passed** across 4 Vitest files (`vitest run`); Vite build clean.
 - **Live Public Production Verification:** End-to-end desktop (`1280x800`), mobile (`390x844`), and CORS checks passed against the deployed Railway HTTPS domains with zero console or failed API errors.
 
 ---
@@ -124,7 +125,11 @@ The relational schema contains **16 tables** managed cleanly by immutable Flyway
 ---
 
 ## 15. Public URLs
-- **Frontend Portal:** https://frontend-production-b262781e.up.railway.app
+- **Login Portal Selection:** https://frontend-production-b262781e.up.railway.app/login
+- **Admin Portal:** https://frontend-production-b262781e.up.railway.app/admin/login
+- **Teacher Portal:** https://frontend-production-b262781e.up.railway.app/faculty/login
+- **Student Portal:** https://frontend-production-b262781e.up.railway.app/student/login
+- **Student Registration:** https://frontend-production-b262781e.up.railway.app/register
 - **Backend API:** https://backend-production-6d48ffbc.up.railway.app
 - **Swagger OpenAPI UI:** https://backend-production-6d48ffbc.up.railway.app/swagger-ui/index.html
 - **Backend Health Endpoint:** https://backend-production-6d48ffbc.up.railway.app/actuator/health (`{"status":"UP"}`)
@@ -138,11 +143,12 @@ The relational schema contains **16 tables** managed cleanly by immutable Flyway
 ---
 
 ## 17. Suggested Live Demonstration Sequence (5–7 Minutes)
-1. **Verify Health & Architecture:** Show `/actuator/health` returning `{"status":"UP"}` and open Swagger UI.
-2. **Public Student Registration (`/register`):** Pick `CSE Production Cohort (CSE-2026-PROD)` from the dynamic dropdown (point out auto-filled Department and absence of inactive batches) and register a new student account.
-3. **10-Question Exam, Autosave & Refresh Resume:** Start **Enterprise Full-Stack Assessment**, answer `MCQ`, `MULTI_SELECT`, and `TRUE_FALSE` items, mark one for review, refresh the browser (`F5`) to prove live resume restores answers + timer, and submit.
-4. **Faculty Publishing & Analytics:** Log in using your private faculty account -> show the `10 / 10 min` readiness validation -> run **Bulk Evaluate** -> **Publish Results** -> inspect **Analytics & CSV** and download the CSV report.
-5. **Student Result Review & Admin Controls:** Switch back to the student account to view published marks, `(Your Choice)` vs `✓ Correct Answer` tags, and explanations; optionally show Admin **Batch Management** (`CSE-2026-PROD` `ACTIVE` vs `ECE-INACTIVE-PROD` `DISABLED`) and mobile responsiveness.
+1. **Verify Health & Portal Selection (`/login`):** Show `/actuator/health` returning `{"status":"UP"}`, open `/login` to present the **Admin Portal**, **Teacher Portal**, and **Student Portal** cards, and optionally demonstrate cross-role rejection on `/admin/login`.
+2. **Admin User & Teacher Management (`/admin/login` -> `/admin/users`):** Log in as Admin, show **Create Teacher** / **Create User** (`FACULTY` / `ADMIN` provisioning) and **Reset Password** on faculty accounts, and review Batch Management.
+3. **Public Student Registration (`/register`):** Pick `CSE Production Cohort (CSE-2026-PROD)` from the dynamic dropdown (point out auto-filled Department and absence of inactive batches) and register a new student account.
+4. **10-Question Exam, Autosave & Refresh Resume (`/student/login`):** Start **Enterprise Full-Stack Assessment**, answer `MCQ`, `MULTI_SELECT`, and `TRUE_FALSE` items, mark one for review, refresh the browser (`F5`) to prove live resume restores answers + timer, and submit.
+5. **Faculty Publishing & Analytics (`/faculty/login`):** Log in through the Teacher Portal using your faculty account -> show the `10 / 10 min` readiness validation -> run **Bulk Evaluate** -> **Publish Results** -> inspect **Analytics & CSV** and download the CSV report.
+6. **Student Result Review:** Switch back to the student account to view published marks, `(Your Choice)` vs `✓ Correct Answer` tags, and explanations.
 
 *(Keep production demonstration passwords private — never hardcode or commit production passwords into documentation.)*
 

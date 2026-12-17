@@ -53,7 +53,8 @@ export function AdminDashboardPage() {
         subtitle="Platform user metrics, academic cohorts, and examination oversight"
         actions={(
           <>
-            <Link to="/admin/users" className="btn btn-primary">Manage Users</Link>
+            <Link to="/admin/users?create=FACULTY" className="btn btn-primary">Create Teacher</Link>
+            <Link to="/admin/users" className="btn btn-secondary">Manage Users</Link>
             <Link to="/admin/batches" className="btn btn-secondary">Manage Batches</Link>
           </>
         )}

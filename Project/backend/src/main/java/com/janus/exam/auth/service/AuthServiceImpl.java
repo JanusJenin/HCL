@@ -7,6 +7,7 @@ import com.janus.exam.auth.dto.RegisterStudentRequest;
 import com.janus.exam.auth.dto.UserSummaryResponse;
 import com.janus.exam.common.exception.BadRequestException;
 import com.janus.exam.common.exception.DuplicateResourceException;
+import com.janus.exam.common.exception.ForbiddenOperationException;
 import com.janus.exam.common.exception.ResourceNotFoundException;
 import com.janus.exam.security.JwtService;
 import com.janus.exam.security.UserPrincipal;
@@ -109,6 +110,10 @@ public class AuthServiceImpl implements AuthService {
         UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
         AppUser user = userRepository.findByIdWithRole(principal.getUserId())
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        if (request.expectedRole() != null && user.getRole().getName() != request.expectedRole()) {
+            throw new ForbiddenOperationException(
+                    "Access denied: This login portal is restricted to " + request.expectedRole().name() + " accounts.");
+        }
         return buildAuthResponse(principal, user);
     }
 

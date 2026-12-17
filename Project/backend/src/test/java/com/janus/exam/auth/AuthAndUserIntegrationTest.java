@@ -246,6 +246,35 @@ class AuthAndUserIntegrationTest {
 
         String facultyToken = loginAndExtractToken("prof@exam.local", "ProfPass123!");
 
+        // Portal role validation: accounts can only log in through their matching portal role
+        mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new LoginRequest("admin@exam.local", "AdminPass123!", RoleName.ADMIN))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.user.role").value("ADMIN"));
+        mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new LoginRequest("admin@exam.local", "AdminPass123!", RoleName.FACULTY))))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new LoginRequest("prof@exam.local", "ProfPass123!", RoleName.FACULTY))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.user.role").value("FACULTY"));
+        mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new LoginRequest("prof@exam.local", "ProfPass123!", RoleName.ADMIN))))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new LoginRequest("kiran@exam.local", "KiranPass123!", RoleName.STUDENT))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.user.role").value("STUDENT"));
+        mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new LoginRequest("kiran@exam.local", "KiranPass123!", RoleName.FACULTY))))
+                .andExpect(status().isForbidden());
+
         // Student forbidden on admin and batch endpoints
         mockMvc.perform(get("/api/v1/admin/users")
                         .header("Authorization", "Bearer " + studentToken))
