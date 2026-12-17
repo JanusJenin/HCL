@@ -1,68 +1,103 @@
-# Deployment Guide & Configuration — Online Examination & Assessment Platform
+# Deployment and Local Setup
 
-## 1. Railway Project Overview
+## Live Application
 
-- **Railway Project Name:** `Online Exam Platform` (`bb389399-1fd0-4c28-b8ff-00cf3e5be03e`)
-- **GitHub Repository:** `https://github.com/JanusJenin/HCL` (`main`)
+The application is hosted on Railway.
 
-### Live Production URLs
-- **Login Portal Selection:** https://frontend-production-b262781e.up.railway.app/login
-- **Admin Portal:** https://frontend-production-b262781e.up.railway.app/admin/login
-- **Teacher Portal:** https://frontend-production-b262781e.up.railway.app/faculty/login
-- **Student Portal:** https://frontend-production-b262781e.up.railway.app/student/login
-- **Student Registration:** https://frontend-production-b262781e.up.railway.app/register
-- **Backend API Origin:** https://backend-production-6d48ffbc.up.railway.app
-- **Swagger / OpenAPI UI:** https://backend-production-6d48ffbc.up.railway.app/swagger-ui/index.html
-- **Backend Health Endpoint:** https://backend-production-6d48ffbc.up.railway.app/actuator/health (`{"status":"UP"}`)
+| Service | URL |
+|---|---|
+| Frontend | https://frontend-production-b262781e.up.railway.app |
+| Backend | https://backend-production-6d48ffbc.up.railway.app |
+| Swagger UI | https://backend-production-6d48ffbc.up.railway.app/swagger-ui/index.html |
+| Backend health | https://backend-production-6d48ffbc.up.railway.app/actuator/health |
 
----
+The Railway project has three services: MySQL, backend and frontend.
 
-## 2. Three-Service Production Architecture
+## Service Configuration
 
-### Service 1 — Managed MySQL (`MySQL`)
-- **Engine:** MySQL 9 (`mysql:9` / `9.7.4`), persistent volume `/var/lib/mysql`.
-- **Network Security:** Private Railway internal networking only (`mysql.railway.internal:3306`, database `railway`); zero public database URL exposed.
-- **Schema Management:** Spring Boot backend runs Flyway (`V1__init_schema.sql` through `V5__email_otp_verification.sql`) automatically on boot and validates entities with `spring.jpa.hibernate.ddl-auto=validate`.
+- **Backend root directory:** `/Project/backend`
+- **Frontend root directory:** `/Project/frontend`
+- **Database:** Railway MySQL, accessed by the backend over Railway's private network.
+- **Backend build:** `mvn clean package -DskipTests=false`
+- **Backend start:** `java -jar target/exam-platform-0.0.1-SNAPSHOT.jar`
+- **Backend health check:** `/actuator/health`
+- **Frontend build:** `npm run build`
+- **Frontend start:** `npm start`
 
-### Service 2 — Spring Boot Backend (`/Project/backend`)
-- **Service Root Directory:** `/Project/backend`
-- **Toolchain (`backend/nixpacks.toml`):** `jdk21`, `maven`
-- **Build & Start (`backend/railway.toml`):**
-  - Build command: `mvn clean package -DskipTests=false`
-  - Start command: `java -jar target/exam-platform-0.0.1-SNAPSHOT.jar`
-  - Healthcheck path: `/actuator/health` (`timeout: 180s`)
-  - Port binding: `server.port=${PORT:8080}`
-- **Configured Production Environment Variables (Names Only):**
-  - `DB_URL` (`jdbc:mysql://${{MySQL.MYSQLHOST}}:${{MySQL.MYSQLPORT}}/${{MySQL.MYSQLDATABASE}}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC`)
-  - `DB_USERNAME` (`${{MySQL.MYSQLUSER}}`)
-  - `DB_PASSWORD` (`${{MySQL.MYSQLPASSWORD}}`)
-  - `JWT_SECRET` (cryptographically generated Base64 secret stored only in Railway Variables)
-  - `CORS_ALLOWED_ORIGINS` (`https://frontend-production-b262781e.up.railway.app`)
-  - *Required SMTP Configuration for Email OTP Verification (set via Railway Variables, never commit secrets):*
-    - `MAIL_HOST` (e.g., `smtp.gmail.com` or `smtp.resend.com` / `smtp.sendgrid.net`)
-    - `MAIL_PORT` (`587`)
-    - `MAIL_USERNAME` (SMTP username)
-    - `MAIL_PASSWORD` (SMTP app password / API key)
-    - `MAIL_FROM` (verified sender address)
-    - `MAIL_SMTP_AUTH` (`true`)
-    - `MAIL_SMTP_STARTTLS` (`true`)
-  - *Temporary Admin Bootstrap / Reset (set only during setup, remove afterward):* `ADMIN_BOOTSTRAP_EMAIL`, `ADMIN_BOOTSTRAP_PASSWORD`, `ADMIN_BOOTSTRAP_NAME`, `ADMIN_BOOTSTRAP_RESET`
+The frontend uses `VITE_API_BASE_URL` at build time. Set it to the backend's public HTTPS URL before building the frontend.
 
-### Service 3 — React SPA Frontend (`/Project/frontend`)
-- **Service Root Directory:** `/Project/frontend`
-- **Build & Start (`frontend/railway.toml`):**
-  - Build command: `npm run build`
-  - Start command: `npm start` (`node server.mjs`)
-  - Healthcheck path: `/`
-- **SPA Routing (`frontend/server.mjs`):** Serves compiled static assets from `dist/` and falls back to `dist/index.html` (`HTTP 200`) for all client-side React Router routes so direct refreshes (`/login`, `/admin/login`, `/faculty/login`, `/student/login`, `/register`, `/verify-email`, `/student/results/:id`) never 404.
-- **Configured Build Environment Variable:**
-  - `VITE_API_BASE_URL` (`https://backend-production-6d48ffbc.up.railway.app`) — injected at Vite build time so zero `localhost` URLs exist in the production bundle.
+## Backend Environment Variables
 
----
+Configure these in the hosting provider's private variable settings. Do not put real values in this file or commit them.
 
-## 3. Production Verification Summary
-- `/actuator/health` -> HTTP `200`, `{"status":"UP"}`.
-- `/swagger-ui/index.html` -> HTTP `200`.
-- `GET /api/v1/auth/batches` with `Origin: https://frontend-production-b262781e.up.railway.app` -> HTTP `200` with matching `Access-Control-Allow-Origin` and active-only cohort filtering (`CSE-2026-PROD`).
-- Direct browser refreshes on `/`, `/login`, `/admin/login`, `/faculty/login`, `/student/login`, `/register`, and `/student/results/1` -> HTTP `200`.
-- Complete end-to-end public HTTPS Playwright verification across Admin, Faculty, and Student flows (10-question assessment, autosave, refresh resume, bulk evaluation, result publishing, analytics bars, CSV export, mobile `390x844` layout) -> **All Passed with 0 console/CORS/API errors**.
+- `DB_URL`
+- `DB_USERNAME`
+- `DB_PASSWORD`
+- `JWT_SECRET`
+- `CORS_ALLOWED_ORIGINS`
+- `MAIL_HOST`
+- `MAIL_PORT`
+- `MAIL_USERNAME`
+- `MAIL_PASSWORD`
+- `MAIL_FROM`
+- `MAIL_SMTP_AUTH`
+- `MAIL_SMTP_STARTTLS`
+
+The database URL should use Railway's private MySQL connection details. `CORS_ALLOWED_ORIGINS` should contain the exact frontend origin, without a trailing slash. Bootstrap administrator variables, if used for initial setup or recovery, should be removed after the account is confirmed.
+
+## Frontend Environment Variable
+
+Set:
+
+```env
+VITE_API_BASE_URL=https://backend-production-6d48ffbc.up.railway.app
+```
+
+For local development, use `http://localhost:8080` instead.
+
+## Local Setup (Windows)
+
+Requirements:
+- JDK 21
+- Maven
+- Node.js and npm
+- MySQL running locally
+
+1. Copy `backend/.env.example` to `backend/.env` and configure the local database username, password, URL and JWT secret.
+2. Copy `frontend/.env.example` to `frontend/.env`.
+3. Set `VITE_API_BASE_URL=http://localhost:8080`.
+4. Open PowerShell in the `Project` folder and run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\start-local.ps1
+```
+
+Open http://localhost:5173. The backend runs on port 8080.
+
+To stop the application:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\stop-local.ps1
+```
+
+The stop script stops only the application processes started by the start script. It does not delete the database.
+
+## Deployment Status
+
+Last checked on **17 December 2026**:
+
+- The existing Railway frontend and backend were responding successfully.
+- The backend health endpoint and Swagger page returned HTTP 200.
+- The production database was still at Flyway schema version **V4**.
+- The repository contains the V5 email OTP migration and related frontend/backend changes, but those changes had **not yet been deployed** to the existing Railway services at the time of the check.
+- SMTP variable names were present in Railway configuration. Actual OTP email delivery and the complete registration/verification flow had not yet been tested in production.
+
+Therefore, do not describe email OTP as a working live production feature until V5 and the matching frontend are deployed and a real test email has been received and verified.
+
+## Safety Notes
+
+- Never commit `.env` files, database passwords, JWT secrets, SMTP passwords or administrator passwords.
+- Do not reset or recreate the production MySQL database during deployment.
+- Deploy the backend and frontend to the existing services; do not create duplicate services unless specifically required.
+- After deployment, check the health endpoint, Swagger UI, frontend routes and application logs.
+- Confirm the Flyway schema version before treating a database migration as complete.
