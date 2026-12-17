@@ -151,6 +151,16 @@ class TestManagementIntegrationTest {
                 Set.of("spring")
         )).id();
 
+        for (int i = 3; i <= 11; i++) {
+            questionService.createQuestion(facultyUser.getId(), new QuestionRequest(
+                    "Extra Midterm Q" + i, "Statement " + i + " is true.", QuestionType.TRUE_FALSE,
+                    "Java", "Core", DifficultyLevel.EASY, new BigDecimal("1.00"), BigDecimal.ZERO,
+                    null,
+                    List.of(new OptionRequest("True", true, 1), new OptionRequest("False", false, 2)),
+                    Set.of("extra")
+            ));
+        }
+
         adminToken = login(admin.getEmail(), "AdminPass123!");
         facultyToken = login(facultyUser.getEmail(), "FacultyPass123!");
         studentToken = login(studentUser.getEmail(), "StudentPass123!");
@@ -247,7 +257,73 @@ class TestManagementIntegrationTest {
                 .andExpect(jsonPath("$.data.totalQuestionCount").value(2))
                 .andExpect(jsonPath("$.data.configuredMarks").value(10.0));
 
-        // Update draft test metadata -> 200
+        // Test with 2 questions cannot be published (requires >= 10 questions) -> 400
+        mockMvc.perform(post("/api/v1/tests/" + testId + "/publish")
+                        .header("Authorization", "Bearer " + facultyToken))
+                .andExpect(status().isBadRequest());
+
+        // Adjust marks to fit 10 questions total (q1=5 + q2=5 + 8*1 = 18.00) and update metadata -> 200
+        List<com.janus.exam.question.dto.QuestionResponse> extraQuestions = questionService.searchQuestions(
+                null, null, null, null, "extra", null, org.springframework.data.domain.PageRequest.of(0, 20)
+        ).items();
+        List<TestQuestionRequest> sevenMore = extraQuestions.stream()
+                .limit(7)
+                .map(q -> new TestQuestionRequest(q.id(), new BigDecimal("1.00"), BigDecimal.ZERO, null))
+                .toList();
+        mockMvc.perform(post("/api/v1/tests/" + testId + "/sections/" + sectionId + "/questions")
+                        .header("Authorization", "Bearer " + facultyToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(sevenMore)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.totalQuestionCount").value(9));
+
+        UpdateTestRequest updateReqNine = new UpdateTestRequest(
+                "Java Midterm 2026 Updated",
+                "Updated description",
+                "Java",
+                "Updated exam instructions",
+                90,
+                start,
+                end,
+                new BigDecimal("17.00"),
+                new BigDecimal("5.00"),
+                true,
+                true,
+                true
+        );
+        mockMvc.perform(put("/api/v1/tests/" + testId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(updateReqNine)))
+                .andExpect(status().isOk());
+        mockMvc.perform(put("/api/v1/tests/" + testId + "/sections/" + sectionId)
+                        .header("Authorization", "Bearer " + facultyToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                new TestSectionRequest("Part A", "Core & Spring", 1, new BigDecimal("17.00"), null))))
+                .andExpect(status().isOk());
+
+        // Still 9 questions -> publish rejected -> 400
+        mockMvc.perform(post("/api/v1/tests/" + testId + "/publish")
+                        .header("Authorization", "Bearer " + facultyToken))
+                .andExpect(status().isBadRequest());
+
+        // Add the 10th question and update marks to 18.00
+        mockMvc.perform(post("/api/v1/tests/" + testId + "/sections/" + sectionId + "/questions")
+                        .header("Authorization", "Bearer " + facultyToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(List.of(
+                                new TestQuestionRequest(extraQuestions.get(7).id(), new BigDecimal("1.00"), BigDecimal.ZERO, null)))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.totalQuestionCount").value(10));
+
+        mockMvc.perform(put("/api/v1/tests/" + testId + "/sections/" + sectionId)
+                        .header("Authorization", "Bearer " + facultyToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                new TestSectionRequest("Part A", "Core & Spring", 1, new BigDecimal("18.00"), null))))
+                .andExpect(status().isOk());
+
         UpdateTestRequest updateReq = new UpdateTestRequest(
                 "Java Midterm 2026 Updated",
                 "Updated description",
@@ -256,7 +332,7 @@ class TestManagementIntegrationTest {
                 90,
                 start,
                 end,
-                new BigDecimal("10.00"),
+                new BigDecimal("18.00"),
                 new BigDecimal("5.00"),
                 true,
                 true,
@@ -270,11 +346,39 @@ class TestManagementIntegrationTest {
                 .andExpect(jsonPath("$.data.title").value("Java Midterm 2026 Updated"))
                 .andExpect(jsonPath("$.data.durationMinutes").value(90));
 
-        // Publish test -> 200 PUBLISHED
+        // Publish test with 10 questions -> 200 PUBLISHED
         mockMvc.perform(post("/api/v1/tests/" + testId + "/publish")
                         .header("Authorization", "Bearer " + facultyToken))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.status").value("PUBLISHED"));
+                .andExpect(jsonPath("$.data.status").value("PUBLISHED"))
+                .andExpect(jsonPath("$.data.totalQuestionCount").value(10));
+
+        // More than 10 questions (11 questions) is also allowed to publish -> 200 PUBLISHED
+        List<TestQuestionRequest> elevenItems = new java.util.ArrayList<>();
+        elevenItems.add(new TestQuestionRequest(q1Id, new BigDecimal("1.00"), BigDecimal.ZERO, 1));
+        elevenItems.add(new TestQuestionRequest(q2Id, new BigDecimal("1.00"), BigDecimal.ZERO, 2));
+        for (int i = 0; i < 9; i++) {
+            elevenItems.add(new TestQuestionRequest(extraQuestions.get(i).id(), new BigDecimal("1.00"), BigDecimal.ZERO, i + 3));
+        }
+        CreateTestRequest elevenReq = new CreateTestRequest(
+                "Java 11-Question Exam", "Exceeds minimum 10", "Java", null, 45,
+                start, end, new BigDecimal("11.00"), new BigDecimal("4.00"),
+                false, false, false,
+                List.of(new TestSectionRequest("Part A", null, 1, new BigDecimal("11.00"), elevenItems))
+        );
+        MvcResult elevenCreate = mockMvc.perform(post("/api/v1/tests")
+                        .header("Authorization", "Bearer " + facultyToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(elevenReq)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        Long elevenTestId = objectMapper.readTree(elevenCreate.getResponse().getContentAsString())
+                .path("data").path("id").asLong();
+        mockMvc.perform(post("/api/v1/tests/" + elevenTestId + "/publish")
+                        .header("Authorization", "Bearer " + facultyToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("PUBLISHED"))
+                .andExpect(jsonPath("$.data.totalQuestionCount").value(11));
 
         // Published test cannot be edited or deleted -> 400
         mockMvc.perform(put("/api/v1/tests/" + testId)

@@ -1,7 +1,7 @@
-# Project Demonstration Guide — JFS-03: Online Examination & Assessment Platform
+# Project Demonstration Guide — Online Examination & Assessment Platform
 
 ## 1. Project Introduction
-**JFS-03 – Online Examination & Assessment Platform** is a full-stack web application designed for academic institutions to conduct secure, timed online examinations. Built with a modular **Java 21 / Spring Boot 3.4.2** REST API backend, a **MySQL (`exam_platform`)** relational database managed via **Flyway**, and a responsive **React 18 / Vite** single-page frontend, the platform automates every stage from question bank management to evaluation, result publication, and analytical reporting.
+**Online Examination & Assessment Platform** is a full-stack web application designed for academic institutions to conduct secure, timed online examinations. Built with a modular **Java 21 / Spring Boot 3.4.2** REST API backend, a **MySQL (`exam_platform`)** relational database managed via **Flyway**, and a responsive **React 18 / Vite** single-page frontend, the platform automates every stage from question bank management to evaluation, result publication, and analytical reporting.
 
 ---
 

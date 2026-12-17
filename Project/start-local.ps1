@@ -1,4 +1,4 @@
-# Start JFS-03 Online Examination & Assessment Platform Locally (Windows PowerShell)
+# Start Online Examination & Assessment Platform Locally (Windows PowerShell)
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 
@@ -20,7 +20,7 @@ function Test-PortListening([int]$port) {
     return [bool](Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue)
 }
 
-Write-Host "=== JFS-03 Local Startup ===" -ForegroundColor Cyan
+Write-Host "=== Online Examination & Assessment Platform Local Startup ===" -ForegroundColor Cyan
 
 # 1. Ensure Node.js is available in PATH if installed in LocalAppData
 $localNode = Join-Path $env:LOCALAPPDATA "Programs\nodejs"
@@ -187,7 +187,7 @@ Write-Host "[OK] Frontend is UP at http://localhost:5173" -ForegroundColor Green
 } | ConvertTo-Json | Set-Content -Path $pidFile -Encoding UTF8
 
 Write-Host ""
-Write-Host "[4/4] JFS-03 Platform is running locally!" -ForegroundColor Cyan
+Write-Host "[4/4] Online Examination & Assessment Platform is running locally!" -ForegroundColor Cyan
 Write-Host "  Frontend : http://localhost:5173"
 Write-Host "  Backend  : http://localhost:8080"
 Write-Host "  Swagger  : http://localhost:8080/swagger-ui/index.html"

@@ -48,6 +48,12 @@ export function AppLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const navItems = NAV_BY_ROLE[role] || [];
+  const initials = (user?.fullName || user?.email || 'U')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join('') || 'U';
 
   const handleLogout = async () => {
     await logout();
@@ -68,8 +74,8 @@ export function AppLayout() {
             <FileCheck2 size={20} />
           </div>
           <div>
-            <div className="brand-title">JFS-03 Exam</div>
-            <div className="brand-sub">Assessment Platform</div>
+            <div className="brand-title">Exam Platform</div>
+            <div className="brand-sub">Online Assessment Suite</div>
           </div>
         </div>
 
@@ -100,11 +106,18 @@ export function AppLayout() {
         </nav>
 
         <div className="sidebar-footer">
-          <div style={{ fontWeight: 600, fontSize: '0.9rem', marginBottom: 2 }}>{user?.fullName}</div>
-          <div style={{ fontSize: '0.78rem', color: 'var(--text-light)', marginBottom: 10 }}>
-            {role} • {user?.email}
+          <div className="sidebar-user-row">
+            <div className="avatar-chip" aria-hidden="true">{initials}</div>
+            <div>
+              <div className="sidebar-user-name">{user?.fullName}</div>
+              <div className="sidebar-user-meta">{role} • {user?.email}</div>
+            </div>
           </div>
-          <button type="button" className="btn btn-secondary btn-sm" style={{ width: '100%' }} onClick={handleLogout}>
+          <button
+            type="button"
+            className="btn btn-sm sidebar-signout-btn"
+            onClick={handleLogout}
+          >
             <LogOut size={15} /> Sign Out
           </button>
         </div>
@@ -112,7 +125,7 @@ export function AppLayout() {
 
       <div className="main-area">
         <header className="topbar">
-          <div className="btn-row">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: 1 }}>
             <button
               type="button"
               className="mobile-menu-btn"
@@ -121,11 +134,13 @@ export function AppLayout() {
             >
               {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
-            <span style={{ fontWeight: 600, color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-              Online Examination & Assessment Portal
+            <span className="topbar-subtitle">
+              Online Examination & Assessment Platform
             </span>
           </div>
-          <span className="badge badge-blue">{role}</span>
+          <div className="btn-row" style={{ flexShrink: 0, marginLeft: 8 }}>
+            <span className="badge badge-blue">{role}</span>
+          </div>
         </header>
 
         <main className="page-content">

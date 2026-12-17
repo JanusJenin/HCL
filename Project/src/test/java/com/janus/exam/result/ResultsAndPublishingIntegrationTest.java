@@ -145,14 +145,25 @@ class ResultsAndPublishingIntegrationTest {
         q1WrongOptId = q1.options().get(0).id();
         q1RightOptId = q1.options().get(1).id();
 
+        List<TestQuestionRequest> tenQuestions = new java.util.ArrayList<>();
+        tenQuestions.add(new TestQuestionRequest(q1.id(), new BigDecimal("10.00"), BigDecimal.ZERO, 1));
+        for (int i = 2; i <= 10; i++) {
+            Long extraId = questionService.createQuestion(ownerFaculty.getId(), new QuestionRequest(
+                    "Result Extra Q" + i, "Statement " + i, QuestionType.TRUE_FALSE,
+                    "Java", "Versions", DifficultyLevel.EASY, new BigDecimal("1.00"), BigDecimal.ZERO,
+                    null, List.of(new OptionRequest("True", true, 1), new OptionRequest("False", false, 2)),
+                    Set.of("java")
+            )).id();
+            tenQuestions.add(new TestQuestionRequest(extraId, new BigDecimal("1.00"), BigDecimal.ZERO, i));
+        }
+
         Instant now = Instant.now();
         TestDetailResponse test = testService.createTest(ownerFaculty.getId(), new CreateTestRequest(
                 "Result Publishing Exam", "Phase 11 test", "Java", null, 30,
                 now.minus(5, ChronoUnit.MINUTES), now.plus(2, ChronoUnit.HOURS),
-                new BigDecimal("10.00"), new BigDecimal("5.00"),
+                new BigDecimal("19.00"), new BigDecimal("8.00"),
                 false, false, false,
-                List.of(new TestSectionRequest("Section 1", null, 1, new BigDecimal("10.00"),
-                        List.of(new TestQuestionRequest(q1.id(), new BigDecimal("10.00"), BigDecimal.ZERO, 1))))
+                List.of(new TestSectionRequest("Section 1", null, 1, new BigDecimal("19.00"), tenQuestions))
         ));
         testId = test.id();
         tq1Id = test.sections().get(0).questions().get(0).id();
@@ -163,10 +174,9 @@ class ResultsAndPublishingIntegrationTest {
         emptyTestId = testService.createTest(ownerFaculty.getId(), new CreateTestRequest(
                 "Empty Result Exam", "No attempts", "Java", null, 30,
                 now.minus(5, ChronoUnit.MINUTES), now.plus(2, ChronoUnit.HOURS),
-                new BigDecimal("10.00"), new BigDecimal("5.00"),
+                new BigDecimal("19.00"), new BigDecimal("8.00"),
                 false, false, false,
-                List.of(new TestSectionRequest("Section 1", null, 1, new BigDecimal("10.00"),
-                        List.of(new TestQuestionRequest(q1.id(), new BigDecimal("10.00"), BigDecimal.ZERO, 1))))
+                List.of(new TestSectionRequest("Section 1", null, 1, new BigDecimal("19.00"), tenQuestions))
         )).id();
         testService.publishTest(emptyTestId);
 

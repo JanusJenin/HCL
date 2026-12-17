@@ -163,11 +163,34 @@ class AnalyticsAndCsvExportIntegrationTest {
                 Set.of("jvm")
         ));
 
+        List<TestQuestionRequest> sectionCQuestions = new java.util.ArrayList<>();
+        List<TestQuestionRequest> emptyTestQuestions = new java.util.ArrayList<>();
+        emptyTestQuestions.add(new TestQuestionRequest(q1.id(), new BigDecimal("4.00"), BigDecimal.ZERO, 1));
+        for (int i = 4; i <= 10; i++) {
+            Long extraId = questionService.createQuestion(ownerFaculty.getId(), new QuestionRequest(
+                    "Analytics Extra Q" + i, "Statement " + i, QuestionType.TRUE_FALSE,
+                    "Java", "Core", DifficultyLevel.EASY, new BigDecimal("1.00"), BigDecimal.ZERO,
+                    null, List.of(new OptionRequest("True", true, 1), new OptionRequest("False", false, 2)),
+                    Set.of("java")
+            )).id();
+            sectionCQuestions.add(new TestQuestionRequest(extraId, new BigDecimal("1.00"), BigDecimal.ZERO, i - 3));
+            emptyTestQuestions.add(new TestQuestionRequest(extraId, new BigDecimal("1.00"), BigDecimal.ZERO, i - 2));
+        }
+        for (int i = 11; i <= 12; i++) {
+            Long extraId = questionService.createQuestion(ownerFaculty.getId(), new QuestionRequest(
+                    "Empty Extra Q" + i, "Statement " + i, QuestionType.TRUE_FALSE,
+                    "Java", "Core", DifficultyLevel.EASY, new BigDecimal("1.00"), BigDecimal.ZERO,
+                    null, List.of(new OptionRequest("True", true, 1), new OptionRequest("False", false, 2)),
+                    Set.of("java")
+            )).id();
+            emptyTestQuestions.add(new TestQuestionRequest(extraId, new BigDecimal("1.00"), BigDecimal.ZERO, i - 2));
+        }
+
         Instant now = Instant.now();
         TestDetailResponse test = testService.createTest(ownerFaculty.getId(), new CreateTestRequest(
                 "Java Analytics Exam", "Phase 12 test", "Java", null, 45,
                 now.minus(5, ChronoUnit.MINUTES), now.plus(2, ChronoUnit.HOURS),
-                new BigDecimal("12.00"), new BigDecimal("6.00"),
+                new BigDecimal("19.00"), new BigDecimal("6.00"),
                 true, false, false,
                 List.of(
                         new TestSectionRequest("Section A: Core, Basics", null, 1, new BigDecimal("4.00"),
@@ -176,7 +199,9 @@ class AnalyticsAndCsvExportIntegrationTest {
                                 List.of(
                                         new TestQuestionRequest(q2.id(), new BigDecimal("6.00"), new BigDecimal("1.50"), 1),
                                         new TestQuestionRequest(q3.id(), new BigDecimal("2.00"), BigDecimal.ZERO, 2)
-                                ))
+                                )),
+                        new TestSectionRequest("Section C: Unanswered", null, 3, new BigDecimal("7.00"),
+                                sectionCQuestions)
                 )
         ));
         testId = test.id();
@@ -189,10 +214,10 @@ class AnalyticsAndCsvExportIntegrationTest {
         emptyTestId = testService.createTest(ownerFaculty.getId(), new CreateTestRequest(
                 "Empty Analytics Exam", "Zero results check", "Java", null, 30,
                 now.minus(5, ChronoUnit.MINUTES), now.plus(2, ChronoUnit.HOURS),
-                new BigDecimal("4.00"), new BigDecimal("2.00"),
+                new BigDecimal("13.00"), new BigDecimal("5.00"),
                 false, false, false,
-                List.of(new TestSectionRequest("Only Section", null, 1, new BigDecimal("4.00"),
-                        List.of(new TestQuestionRequest(q1.id(), new BigDecimal("4.00"), BigDecimal.ZERO, 1))))
+                List.of(new TestSectionRequest("Only Section", null, 1, new BigDecimal("13.00"),
+                        emptyTestQuestions))
         )).id();
         testService.publishTest(emptyTestId);
 
@@ -267,7 +292,7 @@ class AnalyticsAndCsvExportIntegrationTest {
         mockMvc.perform(get("/api/v1/tests/" + testId + "/analytics/sections")
                         .header("Authorization", "Bearer " + ownerFacultyToken))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.length()").value(2))
+                .andExpect(jsonPath("$.data.length()").value(3))
                 .andExpect(jsonPath("$.data[0].sectionTitle").value("Section A: Core, Basics"))
                 .andExpect(jsonPath("$.data[0].averageObtainedMarks").value(4.00))
                 .andExpect(jsonPath("$.data[0].performancePercentage").value(100.00))
@@ -281,7 +306,7 @@ class AnalyticsAndCsvExportIntegrationTest {
         mockMvc.perform(get("/api/v1/tests/" + testId + "/analytics/questions")
                         .header("Authorization", "Bearer " + ownerFacultyToken))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.length()").value(3))
+                .andExpect(jsonPath("$.data.length()").value(10))
                 .andExpect(jsonPath("$.data[0].validResponses").value(3))
                 .andExpect(jsonPath("$.data[0].correctCount").value(3))
                 .andExpect(jsonPath("$.data[0].difficultyIndex").value(100.00))

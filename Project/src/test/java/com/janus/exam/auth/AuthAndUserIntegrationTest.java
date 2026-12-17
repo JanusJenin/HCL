@@ -305,6 +305,76 @@ class AuthAndUserIntegrationTest {
                 .andExpect(status().isBadRequest());
     }
 
+    @Test
+    void studentRegistrationEnforcesExistingActiveBatchAndHandlesCaseAndWhitespace() throws Exception {
+        String adminToken = loginAndExtractToken("admin@exam.local", "AdminPass123!");
+
+        // 1. Missing batch returns 404 Batch not found
+        RegisterStudentRequest missingBatchReq = new RegisterStudentRequest(
+                "missing.eie@exam.local", "StudentPass123!", "EIE Candidate", null, "EIE-001", "EIE-2026-A", 6
+        );
+        mockMvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(missingBatchReq)))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Batch not found: EIE-2026-A"));
+
+        // 2. Admin creates inactive batch with lowercase/padded code -> normalized to uppercase EIE-2026-A
+        BatchRequest inactiveCreate = new BatchRequest("  eie-2026-a  ", "EIE 2026 A", "EIE", "2026-2027", false);
+        MvcResult createdRes = mockMvc.perform(post("/api/v1/batches")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(inactiveCreate)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.code").value("EIE-2026-A"))
+                .andExpect(jsonPath("$.data.active").value(false))
+                .andReturn();
+        Long eieBatchId = objectMapper.readTree(createdRes.getResponse().getContentAsString())
+                .path("data").path("id").asLong();
+
+        // Admin views batch by ID
+        mockMvc.perform(get("/api/v1/batches/" + eieBatchId)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.code").value("EIE-2026-A"));
+
+        // Inactive batch is excluded from public registration batch dropdown
+        mockMvc.perform(get("/api/v1/auth/batches"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[?(@.code=='EIE-2026-A')]").isEmpty());
+
+        // Inactive batch is rejected during registration (400 Bad Request)
+        mockMvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(missingBatchReq)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Cannot register into an inactive batch"));
+
+        // 3. Admin updates and activates batch
+        BatchRequest activateReq = new BatchRequest("EIE-2026-A", "EIE 2026 Section A", "EIE", "2026-2027", true);
+        mockMvc.perform(put("/api/v1/batches/" + eieBatchId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(activateReq)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.active").value(true));
+
+        // Activated batch now appears automatically in public registration dropdown
+        mockMvc.perform(get("/api/v1/auth/batches"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[?(@.code=='EIE-2026-A')].name").value("EIE 2026 Section A"));
+
+        // 4. Registration succeeds case-insensitively with leading/trailing whitespace
+        RegisterStudentRequest validMixedCaseReq = new RegisterStudentRequest(
+                "valid.eie@exam.local", "StudentPass123!", "EIE Candidate", null, "EIE-001", "  eie-2026-a  ", 6
+        );
+        mockMvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(validMixedCaseReq)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.user.role").value("STUDENT"));
+    }
+
     private String registerSampleStudent(String email, String password, String rollNumber) throws Exception {
         RegisterStudentRequest request = new RegisterStudentRequest(
                 email, password, "Sample Student", null, rollNumber, defaultBatch.getCode(), 5

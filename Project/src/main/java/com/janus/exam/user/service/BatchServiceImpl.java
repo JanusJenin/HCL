@@ -6,8 +6,10 @@ import com.janus.exam.common.exception.ResourceNotFoundException;
 import com.janus.exam.user.dto.BatchRequest;
 import com.janus.exam.user.dto.BatchResponse;
 import com.janus.exam.user.dto.PagedResponse;
+import com.janus.exam.user.dto.PublicBatchOptionDto;
 import com.janus.exam.user.entity.Batch;
 import com.janus.exam.user.repository.BatchRepository;
+import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -84,6 +86,20 @@ public class BatchServiceImpl implements BatchService {
                 ? batchRepository.findByActiveTrue(pageable)
                 : batchRepository.findAll(pageable);
         return PagedResponse.from(page.map(this::toResponse));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<PublicBatchOptionDto> listActiveBatchOptions() {
+        return batchRepository.findByActiveTrueOrderByNameAscCodeAsc().stream()
+                .map(b -> new PublicBatchOptionDto(
+                        b.getId(),
+                        b.getCode(),
+                        b.getName(),
+                        b.getDepartment(),
+                        b.getAcademicYear()
+                ))
+                .toList();
     }
 
     private BatchResponse toResponse(Batch batch) {

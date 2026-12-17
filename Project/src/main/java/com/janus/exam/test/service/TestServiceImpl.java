@@ -52,6 +52,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class TestServiceImpl implements TestService {
 
+    public static final int MIN_QUESTIONS_TO_PUBLISH = 10;
+
     private final TestRepository testRepository;
     private final TestSectionRepository sectionRepository;
     private final TestQuestionRepository testQuestionRepository;
@@ -420,8 +422,9 @@ public class TestServiceImpl implements TestService {
         }
 
         List<TestQuestion> allQuestions = testQuestionRepository.findByTestIdWithQuestion(testId);
-        if (allQuestions.isEmpty()) {
-            throw new BadRequestException("Test must contain at least one question before publishing");
+        if (allQuestions.size() < MIN_QUESTIONS_TO_PUBLISH) {
+            throw new BadRequestException("Examination must contain at least "
+                    + MIN_QUESTIONS_TO_PUBLISH + " questions before publishing (currently " + allQuestions.size() + ")");
         }
 
         Map<Long, List<TestQuestion>> questionsBySection = allQuestions.stream()

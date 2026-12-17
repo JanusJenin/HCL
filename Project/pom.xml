@@ -14,7 +14,7 @@
     <groupId>com.janus</groupId>
     <artifactId>exam-platform</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>JFS-03 Online Examination and Assessment Platform</name>
+    <name>Online Examination and Assessment Platform</name>
     <description>Online Examination and Assessment Platform built with Java 21, Spring Boot 3.4.2, and MySQL</description>
 
     <properties>

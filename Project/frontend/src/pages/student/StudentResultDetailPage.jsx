@@ -56,6 +56,19 @@ export function StudentResultDetailPage() {
         <StatCard label="Outcome" value={detail.passed ? 'PASSED' : 'FAILED'} icon={HelpCircle} />
       </div>
 
+      <div className="card" style={{ marginBottom: 18 }}>
+        <div className="progress-meta">
+          <span>Overall Score Performance</span>
+          <span>{formatMarks(detail.percentage)}% ({detail.passed ? 'PASSED' : 'FAILED'})</span>
+        </div>
+        <div className="progress-track">
+          <div
+            className={`progress-fill ${detail.passed ? 'progress-green' : 'progress-red'}`}
+            style={{ width: `${Math.max(0, Math.min(100, Number(detail.percentage) || 0))}%` }}
+          />
+        </div>
+      </div>
+
       <div className="card">
         <h2 className="card-title">Question-Wise Answer Review</h2>
         {(detail.questionReviews || []).map((q, idx) => (

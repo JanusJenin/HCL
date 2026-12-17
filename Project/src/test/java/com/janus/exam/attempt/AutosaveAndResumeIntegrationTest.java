@@ -169,18 +169,28 @@ class AutosaveAndResumeIntegrationTest {
         multiOptIds = multi.options().stream().map(o -> o.id()).toList();
         tfOptIds = tf.options().stream().map(o -> o.id()).toList();
 
+        List<TestQuestionRequest> tenQuestions = new java.util.ArrayList<>();
+        tenQuestions.add(new TestQuestionRequest(mcq.id(), new BigDecimal("2.00"), BigDecimal.ZERO, 1));
+        tenQuestions.add(new TestQuestionRequest(multi.id(), new BigDecimal("4.00"), BigDecimal.ZERO, 2));
+        tenQuestions.add(new TestQuestionRequest(tf.id(), new BigDecimal("2.00"), BigDecimal.ZERO, 3));
+        for (int i = 4; i <= 10; i++) {
+            Long extraId = questionService.createQuestion(facultyUser.getId(), new QuestionRequest(
+                    "Autosave Extra Q" + i, "Statement " + i, QuestionType.TRUE_FALSE,
+                    "Science", "General", DifficultyLevel.EASY, new BigDecimal("1.00"), BigDecimal.ZERO,
+                    null,
+                    List.of(new OptionRequest("True", true, 1), new OptionRequest("False", false, 2)),
+                    Set.of("science")
+            )).id();
+            tenQuestions.add(new TestQuestionRequest(extraId, new BigDecimal("1.00"), BigDecimal.ZERO, i));
+        }
+
         Instant now = Instant.now();
         TestDetailResponse test = testService.createTest(facultyUser.getId(), new CreateTestRequest(
                 "Autosave & Resume Exam", "Test autosave", "Mixed", null, 30,
                 now.minus(5, ChronoUnit.MINUTES), now.plus(2, ChronoUnit.HOURS),
-                new BigDecimal("8.00"), new BigDecimal("3.00"),
+                new BigDecimal("15.00"), new BigDecimal("5.00"),
                 false, false, false,
-                List.of(new TestSectionRequest("All Questions", null, 1, new BigDecimal("8.00"),
-                        List.of(
-                                new TestQuestionRequest(mcq.id(), new BigDecimal("2.00"), BigDecimal.ZERO, 1),
-                                new TestQuestionRequest(multi.id(), new BigDecimal("4.00"), BigDecimal.ZERO, 2),
-                                new TestQuestionRequest(tf.id(), new BigDecimal("2.00"), BigDecimal.ZERO, 3)
-                        )))
+                List.of(new TestSectionRequest("All Questions", null, 1, new BigDecimal("15.00"), tenQuestions))
         ));
         testId = test.id();
         var mapped = test.sections().get(0).questions();
@@ -216,7 +226,7 @@ class AutosaveAndResumeIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.savedCount").value(1))
                 .andExpect(jsonPath("$.data.answeredCount").value(1))
-                .andExpect(jsonPath("$.data.unansweredCount").value(2));
+                .andExpect(jsonPath("$.data.unansweredCount").value(9));
 
         // 2. Reject invalid option ID and >1 option on MCQ
         mockMvc.perform(put("/api/v1/attempts/" + attemptId + "/answers")
@@ -267,7 +277,7 @@ class AutosaveAndResumeIntegrationTest {
                         )))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.answeredCount").value(2))
-                .andExpect(jsonPath("$.data.unansweredCount").value(1));
+                .andExpect(jsonPath("$.data.unansweredCount").value(8));
 
         // 5. IDOR protection on /answers and /resume
         mockMvc.perform(put("/api/v1/attempts/" + attemptId + "/answers")

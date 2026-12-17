@@ -1,4 +1,4 @@
-# Testing Guide — JFS-03
+# Testing Guide — Online Examination & Assessment Platform
 
 ## Automated Unit & Integration Tests (H2 MySQL-Compatibility Profile)
 Run the full automated suite in PowerShell:
@@ -6,7 +6,7 @@ Run the full automated suite in PowerShell:
 mvn clean test
 ```
 
-### Current Test Coverage (44 Tests Passing)
+### Current Test Coverage (45 Tests Passing)
 1. **`SchemaMigrationTest` (1 test):**
    - Validates Flyway `V1`–`V4`, Hibernate entity mappings (`ddl-auto: validate`), seeded roles, and `JwtProperties` binding.
 2. **`JwtServiceTest` (3 unit tests):**

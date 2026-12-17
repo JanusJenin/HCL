@@ -1,4 +1,4 @@
-# JFS-03 – Online Examination & Assessment Platform
+# Online Examination & Assessment Platform
 
 A production-structured **Java 21 + Spring Boot 3.4.2 + MySQL + React 18 + Vite** platform for managing users, academic batches, question banks, scheduled examinations, batch/student test assignments, timed student attempts with autosave/resume and server-enforced automatic submission, automated evaluation (with negative marking), transactional result publishing, analytics reporting, and UTF-8 CSV exports.
 
@@ -12,9 +12,9 @@ Traditional paper-based and loosely secured online assessments suffer from manua
 - Automate objective scoring (`ScoringStrategy` with optional negative marking), bulk `CompletableFuture` evaluation, faculty-controlled result publishing, and downloadable analytics CSV reports.
 
 ## Main Features
-- **Authentication & RBAC:** Stateless HMAC-SHA256 JWT authentication, BCrypt password hashing, token-version logout and password-change invalidation, per-IP rate limiting on auth POST routes, and strict `ADMIN`, `FACULTY`, and `STUDENT` authorization.
+- **Authentication & RBAC:** Stateless HMAC-SHA256 JWT authentication, BCrypt password hashing, token-version logout and password-change invalidation, per-IP rate limiting on auth POST routes, public active-batch lookup (`GET /api/v1/auth/batches`) for dynamic Student registration, and strict `ADMIN`, `FACULTY`, and `STUDENT` authorization.
 - **Question Bank:** Java 21 sealed `Question` domain hierarchy (`Mcq`, `MultiSelect`, `TrueFalse`), `QuestionFactory`, CRUD, filtering, tag management, and 12-column CSV bulk import (`samples/sample_questions.csv`).
-- **Tests & Assignments:** Multi-section examinations, question-bank filter auto-selection, schedule & marks validation, `DRAFT -> PUBLISHED -> CLOSED` lifecycle, and batch/individual student assignments.
+- **Tests & Assignments:** Multi-section examinations, question-bank filter auto-selection, schedule & marks validation, **minimum 10-question enforcement before publishing (`DRAFT -> PUBLISHED -> CLOSED`)**, and batch/individual student assignments.
 - **Timed Attempts, Autosave & Auto-Submit:** Persisted question/option randomization order, server-authoritative timers, immediate & batched autosave (`PUT /api/v1/attempts/{attemptId}/answers`), seamless resume, lock-safe manual submit, and background `@Scheduled` auto-submission.
 - **Evaluation, Publishing & Analytics:** Strategy-based scoring (`StandardScoringStrategy`, `NegativeMarkingStrategy`), `CompletableFuture` bulk evaluation, transactional result publishing, post-publication student reviews, immutable `ResultReport` Builder analytics, question difficulty index, and RFC 4180 UTF-8 CSV exports.
 
@@ -39,7 +39,7 @@ Traditional paper-based and loosely secured online assessments suffer from manua
 ```text
 Project/
 ├── src/main/                # Java 21 Spring Boot backend (config, common, security, auth, user, question, test, attempt, result, Flyway V1–V4)
-├── src/test/                # JUnit 5, Mockito & MockMvc integration test suites (44 backend tests)
+├── src/test/                # JUnit 5, Mockito & MockMvc integration test suites (45 backend tests)
 ├── frontend/                # React 18 + Vite 5.4.21 frontend (src/, server.mjs SPA server, railway.toml, tests)
 ├── samples/                 # Sample 12-column question bulk-import CSV
 ├── start-local.ps1          # One-command Windows startup script (MySQL2610 + backend + frontend)
@@ -125,4 +125,8 @@ Production deployment uses three separate Railway services (**MySQL**, **Backend
    - **FACULTY** (`/faculty`): Question bank CRUD & CSV bulk import (`/faculty/questions`), test creation/draft editing/sections/publishing/assignments (`/faculty/tests`), evaluation & result publishing (`/faculty/results`), and analytics + CSV report downloads (`/faculty/analytics/:testId`).
    - **STUDENT** (`/student`): Self-registration (`/register`) or admin-created login, active assigned exams, distraction-free timed exam attempt (`/student/exam/:attemptId`) with 30s dirty-only autosave and server-enforced submission, attempt history (`/student/history`), and published result reviews (`/student/results`).
 
-See [frontend/README.md](frontend/README.md), [LOCAL_SETUP_GUIDE.md](LOCAL_SETUP_GUIDE.md), [RAILWAY_DEPLOYMENT_GUIDE.md](RAILWAY_DEPLOYMENT_GUIDE.md), [TESTING_GUIDE.md](TESTING_GUIDE.md), [API_DOCUMENTATION.md](API_DOCUMENTATION.md), and [PROJECT_DEMONSTRATION_GUIDE.md](PROJECT_DEMONSTRATION_GUIDE.md).
+See [frontend/README.md](frontend/README.md), [UI_DESIGN_NOTES.md](UI_DESIGN_NOTES.md), [DEPLOYMENT_REPORT.md](DEPLOYMENT_REPORT.md), [LOCAL_SETUP_GUIDE.md](LOCAL_SETUP_GUIDE.md), [RAILWAY_DEPLOYMENT_GUIDE.md](RAILWAY_DEPLOYMENT_GUIDE.md), [TESTING_GUIDE.md](TESTING_GUIDE.md), [API_DOCUMENTATION.md](API_DOCUMENTATION.md), and [PROJECT_DEMONSTRATION_GUIDE.md](PROJECT_DEMONSTRATION_GUIDE.md).
+
+## Known Limitations
+- **Question Types:** Designed for automated objective evaluation (`MCQ`, `MULTI_SELECT`, `TRUE_FALSE`); manual descriptive/essay grading and live camera/tab proctoring are not included.
+- **Cloud Hosting:** Production deployment configuration (`railway.toml`, `nixpacks.toml`, `frontend/railway.toml`, `frontend/server.mjs`) is ready, while live Railway provisioning requires your own Railway/GitHub login and billing confirmation.

@@ -1,6 +1,6 @@
-# JFS-03 Online Examination & Assessment Platform — React Frontend
+# Online Examination & Assessment Platform — React Frontend
 
-Single-page React + Vite frontend (`ES6+`, JavaScript) connecting to the JFS-03 Spring Boot REST backend (`http://localhost:8080`).
+Single-page React + Vite frontend (`ES6+`, JavaScript) connecting to the Online Examination & Assessment Platform Spring Boot REST backend (`http://localhost:8080`).
 
 ## Technology Stack
 - **React 18** + **React DOM** (`18.3.1`)

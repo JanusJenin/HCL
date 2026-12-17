@@ -1,4 +1,4 @@
-# AI Usage Disclosure — JFS-03
+# AI Usage Disclosure — Online Examination & Assessment Platform
 
 This project was developed step-by-step with AI assistance (Antigravity) acting as technical mentor and code reviewer across 18 structured phases:
 

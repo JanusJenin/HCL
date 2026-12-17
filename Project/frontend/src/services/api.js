@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const TOKEN_STORAGE_KEY = 'exam_platform_access_token';
-const PUBLIC_AUTH_PATHS = ['/api/v1/auth/login', '/api/v1/auth/register'];
+const PUBLIC_AUTH_PATHS = ['/api/v1/auth/login', '/api/v1/auth/register', '/api/v1/auth/batches'];
 export const RESOLVED_API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || (import.meta.env.PROD ? '' : 'http://localhost:8080');
 

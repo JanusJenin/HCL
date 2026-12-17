@@ -215,20 +215,42 @@ class EvaluationIntegrationTest {
                 Set.of("math")
         ));
 
+        List<TestQuestionRequest> negItems = new java.util.ArrayList<>();
+        negItems.add(new TestQuestionRequest(mcq.id(), new BigDecimal("2.50"), new BigDecimal("0.75"), 1));
+        negItems.add(new TestQuestionRequest(multi.id(), new BigDecimal("4.00"), new BigDecimal("1.00"), 2));
+        negItems.add(new TestQuestionRequest(tf.id(), new BigDecimal("2.00"), new BigDecimal("0.50"), 3));
+        negItems.add(new TestQuestionRequest(extra.id(), new BigDecimal("0.90"), new BigDecimal("0.25"), 4));
+        List<TestQuestionRequest> stdItems = new java.util.ArrayList<>();
+        stdItems.add(new TestQuestionRequest(mcq.id(), new BigDecimal("2.50"), BigDecimal.ZERO, 1));
+        stdItems.add(new TestQuestionRequest(multi.id(), new BigDecimal("4.00"), BigDecimal.ZERO, 2));
+        for (int i = 5; i <= 10; i++) {
+            Long padId = questionService.createQuestion(ownerFacultyUser.getId(), new QuestionRequest(
+                    "Eval Pad Q" + i, "Statement " + i, QuestionType.TRUE_FALSE,
+                    "Math", "Basics", DifficultyLevel.EASY, new BigDecimal("0.10"), BigDecimal.ZERO,
+                    null, List.of(new OptionRequest("True", true, 1), new OptionRequest("False", false, 2)),
+                    Set.of("math")
+            )).id();
+            negItems.add(new TestQuestionRequest(padId, new BigDecimal("0.10"), BigDecimal.ZERO, i));
+            stdItems.add(new TestQuestionRequest(padId, new BigDecimal("0.25"), BigDecimal.ZERO, i - 2));
+        }
+        for (int i = 11; i <= 12; i++) {
+            Long padId = questionService.createQuestion(ownerFacultyUser.getId(), new QuestionRequest(
+                    "Eval Std Pad Q" + i, "Statement " + i, QuestionType.TRUE_FALSE,
+                    "Math", "Basics", DifficultyLevel.EASY, new BigDecimal("0.25"), BigDecimal.ZERO,
+                    null, List.of(new OptionRequest("True", true, 1), new OptionRequest("False", false, 2)),
+                    Set.of("math")
+            )).id();
+            stdItems.add(new TestQuestionRequest(padId, new BigDecimal("0.25"), BigDecimal.ZERO, i - 2));
+        }
+
         Instant now = Instant.now();
-        // Test 1: Negative marking enabled, total = 10.00, passing = 4.00
+        // Test 1: Negative marking enabled, total = 10.00 (2.50+4.00+2.00+0.90+6*0.10), passing = 4.00
         TestDetailResponse negTest = testService.createTest(ownerFacultyUser.getId(), new CreateTestRequest(
                 "Negative Marking Exam", "Decimal & negative marking", "Java", null, 30,
                 now.minus(5, ChronoUnit.MINUTES), now.plus(2, ChronoUnit.HOURS),
                 new BigDecimal("10.00"), new BigDecimal("4.00"),
                 true, false, false,
-                List.of(new TestSectionRequest("Section 1", null, 1, new BigDecimal("10.00"),
-                        List.of(
-                                new TestQuestionRequest(mcq.id(), new BigDecimal("2.50"), new BigDecimal("0.75"), 1),
-                                new TestQuestionRequest(multi.id(), new BigDecimal("4.00"), new BigDecimal("1.00"), 2),
-                                new TestQuestionRequest(tf.id(), new BigDecimal("2.00"), new BigDecimal("0.50"), 3),
-                                new TestQuestionRequest(extra.id(), new BigDecimal("1.50"), new BigDecimal("0.25"), 4)
-                        )))
+                List.of(new TestSectionRequest("Section 1", null, 1, new BigDecimal("10.00"), negItems))
         ));
         negTestId = negTest.id();
         negMcqTqId = negTest.sections().get(0).questions().get(0).id();
@@ -240,17 +262,13 @@ class EvaluationIntegrationTest {
         assignmentService.assignTest(negTestId, ownerFacultyUser.getId(),
                 new AssignTestRequest(List.of(batch.getId()), null));
 
-        // Test 2: Standard scoring (negativeMarkingEnabled = false), total = 6.50, passing = 4.00
+        // Test 2: Standard scoring (negativeMarkingEnabled = false), total = 8.50 (2.50+4.00+8*0.25), passing = 4.00
         TestDetailResponse stdTest = testService.createTest(ownerFacultyUser.getId(), new CreateTestRequest(
                 "Standard Scoring Exam", "No negative marking", "Java", null, 30,
                 now.minus(5, ChronoUnit.MINUTES), now.plus(2, ChronoUnit.HOURS),
-                new BigDecimal("6.50"), new BigDecimal("4.00"),
+                new BigDecimal("8.50"), new BigDecimal("4.00"),
                 false, false, false,
-                List.of(new TestSectionRequest("Section 1", null, 1, new BigDecimal("6.50"),
-                        List.of(
-                                new TestQuestionRequest(mcq.id(), new BigDecimal("2.50"), BigDecimal.ZERO, 1),
-                                new TestQuestionRequest(multi.id(), new BigDecimal("4.00"), BigDecimal.ZERO, 2)
-                        )))
+                List.of(new TestSectionRequest("Section 1", null, 1, new BigDecimal("8.50"), stdItems))
         ));
         stdTestId = stdTest.id();
         stdMcqTqId = stdTest.sections().get(0).questions().get(0).id();
@@ -314,11 +332,11 @@ class EvaluationIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.attemptStatus").value("EVALUATED"))
                 .andExpect(jsonPath("$.data.evaluationStatus").value("COMPLETED"))
-                .andExpect(jsonPath("$.data.totalQuestions").value(4))
+                .andExpect(jsonPath("$.data.totalQuestions").value(10))
                 .andExpect(jsonPath("$.data.attemptedQuestions").value(3))
                 .andExpect(jsonPath("$.data.correctAnswers").value(1))
                 .andExpect(jsonPath("$.data.incorrectAnswers").value(2))
-                .andExpect(jsonPath("$.data.unansweredQuestions").value(1))
+                .andExpect(jsonPath("$.data.unansweredQuestions").value(7))
                 .andExpect(jsonPath("$.data.obtainedMarks").value(1.0))
                 .andExpect(jsonPath("$.data.percentage").value(10.0))
                 .andExpect(jsonPath("$.data.passed").value(false))
@@ -337,7 +355,7 @@ class EvaluationIntegrationTest {
 
     @Test
     void standardScoringBulkCompletableFutureAutoSubmittedAndConcurrentEvalWork() throws Exception {
-        // Attempt 1 (stu1): Standard scoring — wrong MCQ (0), exact MULTI_SELECT (+4.00) -> 4.00 / 6.50 = 61.54% (PASS)
+        // Attempt 1 (stu1): Standard scoring — wrong MCQ (0), exact MULTI_SELECT (+4.00) -> 4.00 / 8.50 = 47.06% (PASS)
         Long att1 = startAttempt(stdTestId, stu1Token);
         mockMvc.perform(put("/api/v1/attempts/" + att1 + "/answers")
                         .header("Authorization", "Bearer " + stu1Token)
@@ -382,7 +400,7 @@ class EvaluationIntegrationTest {
         Result r1 = resultRepository.findByAttemptId(att1).orElseThrow();
         Result r2 = resultRepository.findByAttemptId(att2).orElseThrow();
         assertThat(r1.getObtainedMarks()).isEqualByComparingTo("4.00");
-        assertThat(r1.getPercentage()).isEqualByComparingTo("61.54");
+        assertThat(r1.getPercentage()).isEqualByComparingTo("47.06");
         assertThat(r1.isPassed()).isTrue();
         assertThat(r2.getObtainedMarks()).isEqualByComparingTo("0.00");
         assertThat(r2.isPassed()).isFalse();

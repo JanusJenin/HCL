@@ -165,19 +165,29 @@ class FullExamLifecycleIntegrationTest {
                         .header("Authorization", "Bearer " + facultyToken))
                 .andExpect(status().isBadRequest());
 
-        // Step 3 (valid): Create multi-section test with negative marking enabled
+        List<TestQuestionRequest> partBQuestions = new java.util.ArrayList<>();
+        partBQuestions.add(new TestQuestionRequest(q2Id, new BigDecimal("4.00"), new BigDecimal("1.00"), 1));
+        partBQuestions.add(new TestQuestionRequest(q3Id, new BigDecimal("2.00"), new BigDecimal("0.50"), 2));
+        for (int i = 4; i <= 10; i++) {
+            Long extraId = postJson("/api/v1/questions", facultyToken, new QuestionRequest(
+                    "E2E Pad Q" + i, "Statement " + i, QuestionType.TRUE_FALSE,
+                    "CS", "General", DifficultyLevel.EASY, new BigDecimal("1.00"), BigDecimal.ZERO,
+                    null, List.of(new OptionRequest("True", true, 1), new OptionRequest("False", false, 2)),
+                    Set.of("cs")
+            ), 201).path("data").path("id").asLong();
+            partBQuestions.add(new TestQuestionRequest(extraId, new BigDecimal("1.00"), BigDecimal.ZERO, i - 1));
+        }
+
+        // Step 3 (valid): Create multi-section test with negative marking enabled (10 questions total = 17.00 marks)
         JsonNode createdTest = postJson("/api/v1/tests", facultyToken, new CreateTestRequest(
                 "Comprehensive CS Midterm", "E2E examination", "CS", "Read carefully", 60,
                 now.minus(5, ChronoUnit.MINUTES), now.plus(3, ChronoUnit.HOURS),
-                new BigDecimal("10.00"), new BigDecimal("5.00"), true, true, true,
+                new BigDecimal("17.00"), new BigDecimal("7.00"), true, true, true,
                 List.of(
                         new TestSectionRequest("Part A", null, 1, new BigDecimal("4.00"),
                                 List.of(new TestQuestionRequest(q1Id, new BigDecimal("4.00"), new BigDecimal("1.00"), 1))),
-                        new TestSectionRequest("Part B", null, 2, new BigDecimal("6.00"),
-                                List.of(
-                                        new TestQuestionRequest(q2Id, new BigDecimal("4.00"), new BigDecimal("1.00"), 1),
-                                        new TestQuestionRequest(q3Id, new BigDecimal("2.00"), new BigDecimal("0.50"), 2)
-                                ))
+                        new TestSectionRequest("Part B", null, 2, new BigDecimal("13.00"),
+                                partBQuestions)
                 )
         ), 201).path("data");
         Long testId = createdTest.path("id").asLong();
@@ -311,13 +321,24 @@ class FullExamLifecycleIntegrationTest {
         Long opt1 = q.path("options").get(0).path("id").asLong();
         Long opt2 = q.path("options").get(1).path("id").asLong();
 
+        List<TestQuestionRequest> concQuestions = new java.util.ArrayList<>();
+        concQuestions.add(new TestQuestionRequest(qId, new BigDecimal("5.00"), BigDecimal.ZERO, 1));
+        for (int i = 2; i <= 10; i++) {
+            Long extraId = postJson("/api/v1/questions", facToken, new QuestionRequest(
+                    "Concurrent Extra Q" + i, "Select Yes " + i, QuestionType.TRUE_FALSE, "CS", "Concurrency",
+                    DifficultyLevel.EASY, new BigDecimal("1.00"), BigDecimal.ZERO, null,
+                    List.of(new OptionRequest("True", true, 1), new OptionRequest("False", false, 2)),
+                    Set.of("conc")
+            ), 201).path("data").path("id").asLong();
+            concQuestions.add(new TestQuestionRequest(extraId, new BigDecimal("1.00"), BigDecimal.ZERO, i));
+        }
+
         Instant now = Instant.now();
         JsonNode created = postJson("/api/v1/tests", facToken, new CreateTestRequest(
                 "Concurrent Save Exam", "Test race", "CS", null, 30,
                 now.minus(5, ChronoUnit.MINUTES), now.plus(2, ChronoUnit.HOURS),
-                new BigDecimal("5.00"), new BigDecimal("2.00"), false, false, false,
-                List.of(new TestSectionRequest("S1", null, 1, new BigDecimal("5.00"),
-                        List.of(new TestQuestionRequest(qId, new BigDecimal("5.00"), BigDecimal.ZERO, 1))))
+                new BigDecimal("14.00"), new BigDecimal("5.00"), false, false, false,
+                List.of(new TestSectionRequest("S1", null, 1, new BigDecimal("14.00"), concQuestions))
         ), 201).path("data");
         Long testId = created.path("id").asLong();
         Long tqId = created.path("sections").get(0).path("questions").get(0).path("id").asLong();

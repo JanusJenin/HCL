@@ -68,5 +68,5 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`JFS-03 Frontend SPA server listening on http://0.0.0.0:${PORT}`);
+  console.log(`Online Examination & Assessment Platform SPA server listening on http://0.0.0.0:${PORT}`);
 });

@@ -1,4 +1,4 @@
-# Database Design — JFS-03
+# Database Design — Online Examination & Assessment Platform
 
 Managed via Flyway migrations (`V1__init_schema.sql`, `V2__seed_roles.sql`, `V3__add_test_instructions.sql`, `V4__support_student_test_assignments.sql`) and validated by Hibernate (`ddl-auto: validate`).
 

@@ -97,9 +97,13 @@ export function FacultyTestsPage() {
     }
   };
 
-  const handlePublish = async (id) => {
+  const handlePublish = async (test) => {
+    if ((test.questionCount ?? 0) < 10) {
+      notify(`Cannot publish yet: at least 10 questions are required (currently ${test.questionCount ?? 0} of 10).`, 'error');
+      return;
+    }
     try {
-      await testService.publishTest(id);
+      await testService.publishTest(test.id);
       notify('Examination published!', 'success');
       loadTests(page);
     } catch (err) {
@@ -205,14 +209,19 @@ export function FacultyTestsPage() {
                       <div>{formatDateTime(t.startTime)} — {formatDateTime(t.endTime)}</div>
                       <div style={{ color: 'var(--text-light)' }}>{t.durationMinutes} min</div>
                     </td>
-                    <td>{t.totalMarks} pts ({t.questionCount} Qs / {t.sectionCount} Sec)</td>
+                    <td>
+                      <div>{t.totalMarks} pts</div>
+                      <div style={{ fontSize: '0.78rem', color: t.questionCount < 10 ? 'var(--warning)' : 'var(--text-light)' }}>
+                        {t.questionCount} / 10 min Qs • {t.sectionCount} Sec
+                      </div>
+                    </td>
                     <td><StatusBadge status={t.status} /></td>
                     <td>
                       <div className="btn-row">
                         <Link to={`/faculty/tests/${t.id}`} className="btn btn-secondary btn-sm">Configure</Link>
                         {t.status === 'DRAFT' && (
                           <>
-                            <button type="button" className="btn btn-success btn-sm" onClick={() => handlePublish(t.id)}>
+                            <button type="button" className="btn btn-success btn-sm" onClick={() => handlePublish(t)}>
                               <Send size={14} /> Publish
                             </button>
                             <button type="button" className="btn btn-danger btn-sm" onClick={() => setDeleteTarget(t)}>

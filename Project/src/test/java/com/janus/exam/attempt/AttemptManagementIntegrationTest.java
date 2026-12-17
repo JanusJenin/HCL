@@ -148,17 +148,27 @@ class AttemptManagementIntegrationTest {
                 Set.of("java")
         )).id();
 
+        List<TestQuestionRequest> tenQuestions = new java.util.ArrayList<>();
+        tenQuestions.add(new TestQuestionRequest(q1, new BigDecimal("5.00"), BigDecimal.ZERO, 1));
+        tenQuestions.add(new TestQuestionRequest(q2, new BigDecimal("5.00"), BigDecimal.ZERO, 2));
+        for (int i = 3; i <= 10; i++) {
+            Long extraId = questionService.createQuestion(facultyUser.getId(), new QuestionRequest(
+                    "Attempt Q" + i, "Practice statement " + i, QuestionType.TRUE_FALSE,
+                    "Java", "Core", DifficultyLevel.EASY, new BigDecimal("1.00"), BigDecimal.ZERO,
+                    "Practice explanation",
+                    List.of(new OptionRequest("True", true, 1), new OptionRequest("False", false, 2)),
+                    Set.of("java")
+            )).id();
+            tenQuestions.add(new TestQuestionRequest(extraId, new BigDecimal("1.00"), BigDecimal.ZERO, i));
+        }
+
         Instant now = Instant.now();
         activeTestId = testService.createTest(facultyUser.getId(), new CreateTestRequest(
                 "Timed Attempt Exam", "Active exam", "Mixed", "Do not refresh blindly", 45,
                 now.minus(5, ChronoUnit.MINUTES), now.plus(2, ChronoUnit.HOURS),
-                new BigDecimal("10.00"), new BigDecimal("4.00"),
+                new BigDecimal("18.00"), new BigDecimal("6.00"),
                 false, true, true,
-                List.of(new TestSectionRequest("Section A", "General", 1, new BigDecimal("10.00"),
-                        List.of(
-                                new TestQuestionRequest(q1, new BigDecimal("5.00"), BigDecimal.ZERO, 1),
-                                new TestQuestionRequest(q2, new BigDecimal("5.00"), BigDecimal.ZERO, 2)
-                        )))
+                List.of(new TestSectionRequest("Section A", "General", 1, new BigDecimal("18.00"), tenQuestions))
         )).id();
         testService.publishTest(activeTestId);
         assignmentService.assignTest(activeTestId, facultyUser.getId(),
@@ -167,10 +177,9 @@ class AttemptManagementIntegrationTest {
         futureTestId = testService.createTest(facultyUser.getId(), new CreateTestRequest(
                 "Future Attempt Exam", "Upcoming", "Mixed", null, 30,
                 now.plus(2, ChronoUnit.HOURS), now.plus(4, ChronoUnit.HOURS),
-                new BigDecimal("5.00"), new BigDecimal("2.00"),
+                new BigDecimal("18.00"), new BigDecimal("6.00"),
                 false, false, false,
-                List.of(new TestSectionRequest("Section A", null, 1, new BigDecimal("5.00"),
-                        List.of(new TestQuestionRequest(q1, new BigDecimal("5.00"), BigDecimal.ZERO, 1))))
+                List.of(new TestSectionRequest("Section A", null, 1, new BigDecimal("18.00"), tenQuestions))
         )).id();
         testService.publishTest(futureTestId);
         assignmentService.assignTest(futureTestId, facultyUser.getId(),
@@ -179,19 +188,17 @@ class AttemptManagementIntegrationTest {
         draftTestId = testService.createTest(facultyUser.getId(), new CreateTestRequest(
                 "Draft Attempt Exam", "Unpublished", "Mixed", null, 30,
                 now.minus(5, ChronoUnit.MINUTES), now.plus(2, ChronoUnit.HOURS),
-                new BigDecimal("5.00"), new BigDecimal("2.00"),
+                new BigDecimal("18.00"), new BigDecimal("6.00"),
                 false, false, false,
-                List.of(new TestSectionRequest("Section A", null, 1, new BigDecimal("5.00"),
-                        List.of(new TestQuestionRequest(q1, new BigDecimal("5.00"), BigDecimal.ZERO, 1))))
+                List.of(new TestSectionRequest("Section A", null, 1, new BigDecimal("18.00"), tenQuestions))
         )).id();
 
         expiredWindowTestId = testService.createTest(facultyUser.getId(), new CreateTestRequest(
                 "Window Expired Exam", "Will expire", "Mixed", null, 30,
                 now.minus(5, ChronoUnit.MINUTES), now.plus(2, ChronoUnit.HOURS),
-                new BigDecimal("5.00"), new BigDecimal("2.00"),
+                new BigDecimal("18.00"), new BigDecimal("6.00"),
                 false, false, false,
-                List.of(new TestSectionRequest("Section A", null, 1, new BigDecimal("5.00"),
-                        List.of(new TestQuestionRequest(q1, new BigDecimal("5.00"), BigDecimal.ZERO, 1))))
+                List.of(new TestSectionRequest("Section A", null, 1, new BigDecimal("18.00"), tenQuestions))
         )).id();
         testService.publishTest(expiredWindowTestId);
         assignmentService.assignTest(expiredWindowTestId, facultyUser.getId(),
@@ -243,8 +250,8 @@ class AttemptManagementIntegrationTest {
                         .header("Authorization", "Bearer " + assignedStudentToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.status").value("IN_PROGRESS"))
-                .andExpect(jsonPath("$.data.totalQuestions").value(2))
-                .andExpect(jsonPath("$.data.unansweredCount").value(2))
+                .andExpect(jsonPath("$.data.totalQuestions").value(10))
+                .andExpect(jsonPath("$.data.unansweredCount").value(10))
                 .andExpect(jsonPath("$.data.remainingSeconds").isNumber())
                 .andReturn();
 
@@ -288,7 +295,7 @@ class AttemptManagementIntegrationTest {
                         .header("Authorization", "Bearer " + assignedStudentToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.length()").value(1))
-                .andExpect(jsonPath("$.data[0].questions.length()").value(2));
+                .andExpect(jsonPath("$.data[0].questions.length()").value(10));
 
         // Mark for review & unmark for review
         mockMvc.perform(put("/api/v1/attempts/" + attemptId + "/questions/" + firstTqId + "/review")

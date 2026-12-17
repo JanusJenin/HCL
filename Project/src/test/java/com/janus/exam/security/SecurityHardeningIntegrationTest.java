@@ -160,23 +160,34 @@ class SecurityHardeningIntegrationTest {
         questionId = q.id();
         qRightOptId = q.options().get(1).id();
 
+        List<TestQuestionRequest> tenQuestions = new java.util.ArrayList<>();
+        tenQuestions.add(new TestQuestionRequest(questionId, new BigDecimal("5.00"), BigDecimal.ZERO, 1));
+        for (int i = 2; i <= 10; i++) {
+            Long extraId = questionService.createQuestion(ownerFacultyUser.getId(), new QuestionRequest(
+                    "Security Q" + i, "JWT check " + i, QuestionType.TRUE_FALSE,
+                    "Security", "JWT", DifficultyLevel.EASY, new BigDecimal("1.00"), BigDecimal.ZERO,
+                    "Confidential explanation text",
+                    List.of(new OptionRequest("True", true, 1), new OptionRequest("False", false, 2)),
+                    Set.of("security")
+            )).id();
+            tenQuestions.add(new TestQuestionRequest(extraId, new BigDecimal("1.00"), BigDecimal.ZERO, i));
+        }
+
         Instant now = Instant.now();
         draftTestId = testService.createTest(ownerFacultyUser.getId(), new CreateTestRequest(
                 "Owner Draft Test", "Draft only", "Security", null, 30,
                 now.plus(1, ChronoUnit.HOURS), now.plus(3, ChronoUnit.HOURS),
-                new BigDecimal("5.00"), new BigDecimal("2.00"),
+                new BigDecimal("14.00"), new BigDecimal("5.00"),
                 false, false, false,
-                List.of(new TestSectionRequest("Sec 1", null, 1, new BigDecimal("5.00"),
-                        List.of(new TestQuestionRequest(questionId, new BigDecimal("5.00"), BigDecimal.ZERO, 1))))
+                List.of(new TestSectionRequest("Sec 1", null, 1, new BigDecimal("14.00"), tenQuestions))
         )).id();
 
         TestDetailResponse pub = testService.createTest(ownerFacultyUser.getId(), new CreateTestRequest(
                 "Owner Published Test", "Published test", "Security", null, 30,
                 now.minus(5, ChronoUnit.MINUTES), now.plus(2, ChronoUnit.HOURS),
-                new BigDecimal("5.00"), new BigDecimal("2.00"),
+                new BigDecimal("14.00"), new BigDecimal("5.00"),
                 false, false, false,
-                List.of(new TestSectionRequest("Sec 1", null, 1, new BigDecimal("5.00"),
-                        List.of(new TestQuestionRequest(questionId, new BigDecimal("5.00"), BigDecimal.ZERO, 1))))
+                List.of(new TestSectionRequest("Sec 1", null, 1, new BigDecimal("14.00"), tenQuestions))
         ));
         publishedTestId = pub.id();
         tqId = pub.sections().get(0).questions().get(0).id();

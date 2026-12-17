@@ -1,4 +1,4 @@
-# Architecture — JFS-03
+# Architecture — Online Examination & Assessment Platform
 
 ## Architectural Style
 - **Modular Monolith** inside `com.janus.exam` with clear domain packages (`user`, `auth`, `question`, `test`, `attempt`, `result`, `security`, `config`, `common`).

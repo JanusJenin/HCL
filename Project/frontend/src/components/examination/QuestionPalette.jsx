@@ -9,10 +9,28 @@ export function QuestionPalette({
   onSelectIndex
 }) {
   let globalIndex = 0;
+  const answeredCount = flatQuestions.filter(
+    (q) => (answersMap[q.testQuestionId] || []).length > 0
+  ).length;
+  const completionPct = flatQuestions.length > 0
+    ? Math.round((answeredCount / flatQuestions.length) * 100)
+    : 0;
 
   return (
     <aside className="card" aria-label="Question palette">
-      <h2 className="card-title" style={{ marginBottom: 8 }}>Question Palette</h2>
+      <h2 className="card-title" style={{ marginBottom: 10 }}>Question Palette</h2>
+      <div style={{ marginBottom: 12 }}>
+        <div className="progress-meta">
+          <span>Completion</span>
+          <span>{answeredCount} / {flatQuestions.length} ({completionPct}%)</span>
+        </div>
+        <div className="progress-track progress-track-sm">
+          <div
+            className="progress-fill progress-green"
+            style={{ width: `${completionPct}%` }}
+          />
+        </div>
+      </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, fontSize: '0.76rem', marginBottom: 12 }}>
         <span className="badge badge-green">Answered</span>
         <span className="badge badge-purple">Review</span>

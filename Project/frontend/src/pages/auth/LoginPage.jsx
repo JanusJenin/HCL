@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { FileCheck2, LogIn } from 'lucide-react';
+import { FileCheck2, LogIn, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useNotifications } from '../../components/common/NotificationContext';
 import { ErrorAlert } from '../../components/common/CommonUi';
@@ -39,14 +39,18 @@ export function LoginPage() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 18 }}>
+        <div className="auth-brand-pill">
+          <ShieldCheck size={13} />
+          <span>Online Examination & Assessment Platform</span>
+        </div>
+        <div className="auth-header-row">
           <div className="brand-icon">
             <FileCheck2 size={20} />
           </div>
           <div>
-            <h1 style={{ margin: 0, fontSize: '1.35rem' }}>Sign In</h1>
-            <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-light)' }}>
-              JFS-03 Online Examination Platform
+            <h1 className="auth-title">Sign In</h1>
+            <p className="auth-subtitle">
+              Access your examination, faculty authoring, or admin workspace
             </p>
           </div>
         </div>

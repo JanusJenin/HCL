@@ -3,6 +3,8 @@ package com.janus.exam.user.service;
 import com.janus.exam.user.dto.BatchRequest;
 import com.janus.exam.user.dto.BatchResponse;
 import com.janus.exam.user.dto.PagedResponse;
+import com.janus.exam.user.dto.PublicBatchOptionDto;
+import java.util.List;
 import org.springframework.data.domain.Pageable;
 
 /**
@@ -17,4 +19,6 @@ public interface BatchService {
     BatchResponse getBatchById(Long batchId);
 
     PagedResponse<BatchResponse> listBatches(Boolean activeOnly, Pageable pageable);
+
+    List<PublicBatchOptionDto> listActiveBatchOptions();
 }

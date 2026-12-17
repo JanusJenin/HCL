@@ -1,6 +1,11 @@
 import api from './api';
 
 export const authService = {
+  async listActiveBatches() {
+    const { data } = await api.get('/api/v1/auth/batches');
+    return data.data || [];
+  },
+
   async login(credentials) {
     const { data } = await api.post('/api/v1/auth/login', credentials);
     return data.data;

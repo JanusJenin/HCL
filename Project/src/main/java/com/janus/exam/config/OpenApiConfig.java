@@ -23,9 +23,9 @@ public class OpenApiConfig {
         return new OpenAPI()
                 .servers(List.of(new Server().url("/").description("Current Server")))
                 .info(new Info()
-                        .title("JFS-03 Online Examination & Assessment Platform API")
+                        .title("Online Examination & Assessment Platform API")
                         .version("1.0.0")
-                        .description("REST API for JFS-03 covering authentication, role-based user & batch management, "
+                        .description("REST API for the Online Examination & Assessment Platform covering authentication, role-based user & batch management, "
                                 + "question bank management & CSV import, scheduled tests, batch/student assignments, "
                                 + "timed student attempts with autosave/resume & automatic submission, evaluation with negative marking, "
                                 + "result publishing, analytics reports, and UTF-8 CSV exports. "

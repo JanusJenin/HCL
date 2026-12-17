@@ -1,4 +1,4 @@
-# Railway Production Deployment Guide — JFS-03 Online Examination & Assessment Platform
+# Railway Production Deployment Guide — Online Examination & Assessment Platform
 
 This guide configures the three-service production architecture on **Railway** using GitHub repository `https://github.com/JanusJenin/HCL`:
 

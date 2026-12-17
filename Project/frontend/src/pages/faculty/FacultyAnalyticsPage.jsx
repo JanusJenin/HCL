@@ -155,14 +155,25 @@ export function FacultyAnalyticsPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {sections.map((s) => (
-                    <tr key={s.sectionId}>
-                      <td><strong>{s.sectionTitle}</strong> ({s.questionCount} Qs)</td>
-                      <td>{formatMarks(s.averageObtainedMarks)} / {formatMarks(s.maxMarks)}</td>
-                      <td>{formatMarks(s.highestObtainedMarks)} / {formatMarks(s.lowestObtainedMarks)}</td>
-                      <td>{formatMarks(s.performancePercentage)}%</td>
-                    </tr>
-                  ))}
+                  {sections.map((s) => {
+                    const pct = Math.max(0, Math.min(100, Number(s.performancePercentage) || 0));
+                    return (
+                      <tr key={s.sectionId}>
+                        <td><strong>{s.sectionTitle}</strong> ({s.questionCount} Qs)</td>
+                        <td>{formatMarks(s.averageObtainedMarks)} / {formatMarks(s.maxMarks)}</td>
+                        <td>{formatMarks(s.highestObtainedMarks)} / {formatMarks(s.lowestObtainedMarks)}</td>
+                        <td style={{ minWidth: 130 }}>
+                          <div style={{ fontWeight: 600, marginBottom: 4 }}>{formatMarks(s.performancePercentage)}%</div>
+                          <div className="progress-track progress-track-sm">
+                            <div
+                              className={`progress-fill ${pct >= 60 ? 'progress-green' : pct >= 35 ? 'progress-indigo' : 'progress-amber'}`}
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -185,14 +196,23 @@ export function FacultyAnalyticsPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {questions.map((q) => (
-                    <tr key={q.testQuestionId}>
-                      <td>{q.questionTitle}</td>
-                      <td>{q.correctCount} / {q.validResponses}</td>
-                      <td>{formatMarks(q.difficultyIndex)}%</td>
-                      <td><StatusBadge status={q.interpretation} /></td>
-                    </tr>
-                  ))}
+                  {questions.map((q) => {
+                    const diffPct = Math.max(0, Math.min(100, Number(q.difficultyIndex) || 0));
+                    const barClass = diffPct >= 70 ? 'progress-green' : diffPct >= 40 ? 'progress-amber' : 'progress-red';
+                    return (
+                      <tr key={q.testQuestionId}>
+                        <td>{q.questionTitle}</td>
+                        <td>{q.correctCount} / {q.validResponses}</td>
+                        <td style={{ minWidth: 130 }}>
+                          <div style={{ fontWeight: 600, marginBottom: 4 }}>{formatMarks(q.difficultyIndex)}%</div>
+                          <div className="progress-track progress-track-sm">
+                            <div className={`progress-fill ${barClass}`} style={{ width: `${diffPct}%` }} />
+                          </div>
+                        </td>
+                        <td><StatusBadge status={q.interpretation} /></td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

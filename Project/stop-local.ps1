@@ -1,4 +1,4 @@
-# Stop ONLY the JFS-03 local backend and frontend processes started by start-local.ps1
+# Stop ONLY the Online Examination & Assessment Platform local processes started by start-local.ps1
 $ErrorActionPreference = "Stop"
 
 $projectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -24,7 +24,7 @@ if (-not (Test-Path $pidFile)) {
 
 $pids = Get-Content -Path $pidFile -Raw | ConvertFrom-Json
 
-Write-Host "=== Stopping JFS-03 Local Processes ===" -ForegroundColor Cyan
+Write-Host "=== Stopping Local Platform Processes ===" -ForegroundColor Cyan
 if ($pids.frontendPid) {
     Stop-ProcessTree -rootPid ([int]$pids.frontendPid)
 }

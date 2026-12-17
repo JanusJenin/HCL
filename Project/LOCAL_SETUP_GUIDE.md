@@ -1,4 +1,4 @@
-# Local Setup & Startup Guide — JFS-03 Online Examination & Assessment Platform (Windows)
+# Local Setup & Startup Guide — Online Examination & Assessment Platform (Windows)
 
 Follow this step-by-step guide to run the Spring Boot backend, React Vite frontend, and MySQL database on your Windows PC.
 

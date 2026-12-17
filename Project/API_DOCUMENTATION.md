@@ -1,4 +1,4 @@
-# API Documentation — JFS-03
+# API Documentation — Online Examination & Assessment Platform
 
 Base URL (local): `http://localhost:8080`  
 Swagger UI: `http://localhost:8080/swagger-ui.html`  

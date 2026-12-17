@@ -35,6 +35,7 @@ export function FacultyTestDetailPage() {
   const [editDraftOpen, setEditDraftOpen] = useState(false);
   const [editDraftForm, setEditDraftForm] = useState(null);
   const [savingDraft, setSavingDraft] = useState(false);
+  const [publishValidationError, setPublishValidationError] = useState('');
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -188,12 +189,21 @@ export function FacultyTestDetailPage() {
   };
 
   const handlePublish = async () => {
+    setPublishValidationError('');
+    if ((test?.totalQuestionCount ?? 0) < 10) {
+      const msg = `Cannot publish examination: at least 10 questions are required (currently ${test?.totalQuestionCount ?? 0} of 10).`;
+      setPublishValidationError(msg);
+      notify(msg, 'error');
+      return;
+    }
     try {
       await testService.publishTest(testId);
       notify('Examination published!', 'success');
       loadAll();
     } catch (err) {
-      notify(extractApiError(err, 'Unable to publish examination.'), 'error');
+      const msg = extractApiError(err, 'Unable to publish examination.');
+      setPublishValidationError(msg);
+      notify(msg, 'error');
     }
   };
 
@@ -277,13 +287,36 @@ export function FacultyTestDetailPage() {
       <div className="card" style={{ marginBottom: 18 }}>
         <div className="btn-row" style={{ marginBottom: 8 }}>
           <StatusBadge status={test.status} />
+          <span className={`badge ${test.totalQuestionCount >= 10 ? 'badge-green' : 'badge-amber'}`}>
+            Questions: {test.totalQuestionCount} / 10 min
+          </span>
           <span className="badge">Configured: {test.configuredMarks} / {test.totalMarks}</span>
           <span className="badge">Negative Marking: {test.negativeMarkingEnabled ? 'ON' : 'OFF'}</span>
           <span className="badge">Results Published: {test.resultsPublished ? 'YES' : 'NO'}</span>
         </div>
-        <div style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>
+        <div style={{ fontSize: '0.88rem', color: 'var(--text-muted)', marginBottom: 10 }}>
           Window: {formatDateTime(test.startTime)} — {formatDateTime(test.endTime)}
         </div>
+        <div style={{ maxWidth: 420 }}>
+          <div className="progress-meta">
+            <span>Publish Readiness (Minimum 10 Questions)</span>
+            <span>{Math.min(test.totalQuestionCount ?? 0, 10)} / 10</span>
+          </div>
+          <div className="progress-track progress-track-sm">
+            <div
+              className={`progress-fill ${(test.totalQuestionCount ?? 0) >= 10 ? 'progress-green' : 'progress-amber'}`}
+              style={{ width: `${Math.min(100, Math.round(((test.totalQuestionCount ?? 0) / 10) * 100))}%` }}
+            />
+          </div>
+        </div>
+        {isDraft && test.totalQuestionCount < 10 && (
+          <div className="alert alert-info" style={{ marginTop: 12, marginBottom: 0 }}>
+            <span>
+              Add at least <strong>{10 - test.totalQuestionCount}</strong> more question(s) to meet the 10-question minimum before publishing ({test.totalQuestionCount} of 10 added).
+            </span>
+          </div>
+        )}
+        <ErrorAlert message={publishValidationError} />
       </div>
 
       {isDraft && (

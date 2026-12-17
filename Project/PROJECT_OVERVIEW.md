@@ -1,4 +1,4 @@
-# Project Overview — JFS-03 Online Examination & Assessment Platform
+# Project Overview — Online Examination & Assessment Platform
 
 ## Objectives
 1. Provide a secure, role-based REST API platform for **Admin**, **Faculty**, and **Student** users.

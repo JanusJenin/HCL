@@ -7,13 +7,17 @@ import com.janus.exam.auth.dto.RegisterStudentRequest;
 import com.janus.exam.auth.service.AuthService;
 import com.janus.exam.common.response.ApiResponse;
 import com.janus.exam.security.SecurityUtils;
+import com.janus.exam.user.dto.PublicBatchOptionDto;
+import com.janus.exam.user.service.BatchService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -28,9 +32,18 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private final AuthService authService;
+    private final BatchService batchService;
 
-    public AuthController(AuthService authService) {
+    public AuthController(AuthService authService, BatchService batchService) {
         this.authService = authService;
+        this.batchService = batchService;
+    }
+
+    @GetMapping("/batches")
+    @SecurityRequirements
+    @Operation(summary = "List active batches for student registration", description = "Public read-only endpoint returning active academic cohorts for the student registration dropdown.")
+    public ResponseEntity<ApiResponse<List<PublicBatchOptionDto>>> listActiveBatches() {
+        return ResponseEntity.ok(ApiResponse.ok(batchService.listActiveBatchOptions()));
     }
 
     @PostMapping("/register")

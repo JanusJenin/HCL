@@ -203,13 +203,24 @@ class DatabaseTransactionAndPerformanceTest {
         ));
         Long rightOptId = q.options().get(0).id();
 
+        List<TestQuestionRequest> perfQuestions = new java.util.ArrayList<>();
+        perfQuestions.add(new TestQuestionRequest(q.id(), new BigDecimal("10.00"), BigDecimal.ZERO, 1));
+        for (int i = 2; i <= 10; i++) {
+            Long extraId = questionService.createQuestion(facUser.getId(), new QuestionRequest(
+                    "Perf Extra Q" + i, "Complexity check " + i, QuestionType.TRUE_FALSE,
+                    "DSA", "Complexity", DifficultyLevel.EASY, new BigDecimal("1.00"), BigDecimal.ZERO,
+                    null, List.of(new OptionRequest("True", true, 1), new OptionRequest("False", false, 2)),
+                    Set.of("dsa")
+            )).id();
+            perfQuestions.add(new TestQuestionRequest(extraId, new BigDecimal("1.00"), BigDecimal.ZERO, i));
+        }
+
         Instant now = Instant.now();
         TestDetailResponse testDto = testService.createTest(facUser.getId(), new CreateTestRequest(
                 "Query Efficiency Exam", "10 student batch query test", "DSA", null, 30,
                 now.minus(5, ChronoUnit.MINUTES), now.plus(2, ChronoUnit.HOURS),
-                new BigDecimal("10.00"), new BigDecimal("5.00"), false, false, false,
-                List.of(new TestSectionRequest("S1", null, 1, new BigDecimal("10.00"),
-                        List.of(new TestQuestionRequest(q.id(), new BigDecimal("10.00"), BigDecimal.ZERO, 1))))
+                new BigDecimal("19.00"), new BigDecimal("8.00"), false, false, false,
+                List.of(new TestSectionRequest("S1", null, 1, new BigDecimal("19.00"), perfQuestions))
         ));
         Long testId = testDto.id();
         testService.publishTest(testId);
@@ -279,7 +290,7 @@ class DatabaseTransactionAndPerformanceTest {
 
         stats.clear();
         var diffList = analyticsService.getQuestionDifficultyAnalytics(testId, facultyPrincipal);
-        assertThat(diffList).hasSize(1);
+        assertThat(diffList).hasSize(10);
         assertThat(stats.getPrepareStatementCount()).isLessThanOrEqualTo(4L);
     }
 

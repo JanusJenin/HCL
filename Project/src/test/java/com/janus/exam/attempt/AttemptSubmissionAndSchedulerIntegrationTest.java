@@ -164,17 +164,27 @@ class AttemptSubmissionAndSchedulerIntegrationTest {
         ));
         q1Opt1Id = q1.options().get(0).id();
 
+        List<TestQuestionRequest> tenQuestions = new java.util.ArrayList<>();
+        tenQuestions.add(new TestQuestionRequest(q1.id(), new BigDecimal("5.00"), BigDecimal.ZERO, 1));
+        tenQuestions.add(new TestQuestionRequest(q2.id(), new BigDecimal("5.00"), BigDecimal.ZERO, 2));
+        for (int i = 3; i <= 10; i++) {
+            Long extraId = questionService.createQuestion(facultyUser.getId(), new QuestionRequest(
+                    "Submit Q" + i, "Statement " + i, QuestionType.TRUE_FALSE,
+                    "Web", "Basics", DifficultyLevel.EASY, new BigDecimal("1.00"), BigDecimal.ZERO,
+                    null,
+                    List.of(new OptionRequest("True", true, 1), new OptionRequest("False", false, 2)),
+                    Set.of("web")
+            )).id();
+            tenQuestions.add(new TestQuestionRequest(extraId, new BigDecimal("1.00"), BigDecimal.ZERO, i));
+        }
+
         Instant now = Instant.now();
         TestDetailResponse test = testService.createTest(facultyUser.getId(), new CreateTestRequest(
                 "Submission & Timer Exam", "Phase 9 test", "Web", null, 30,
                 now.minus(5, ChronoUnit.MINUTES), now.plus(2, ChronoUnit.HOURS),
-                new BigDecimal("10.00"), new BigDecimal("4.00"),
+                new BigDecimal("18.00"), new BigDecimal("6.00"),
                 false, false, false,
-                List.of(new TestSectionRequest("Section 1", null, 1, new BigDecimal("10.00"),
-                        List.of(
-                                new TestQuestionRequest(q1.id(), new BigDecimal("5.00"), BigDecimal.ZERO, 1),
-                                new TestQuestionRequest(q2.id(), new BigDecimal("5.00"), BigDecimal.ZERO, 2)
-                        )))
+                List.of(new TestSectionRequest("Section 1", null, 1, new BigDecimal("18.00"), tenQuestions))
         ));
         testId = test.id();
         tq1Id = test.sections().get(0).questions().get(0).id();
@@ -213,9 +223,9 @@ class AttemptSubmissionAndSchedulerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.status").value("SUBMITTED"))
                 .andExpect(jsonPath("$.data.submittedAt").isNotEmpty())
-                .andExpect(jsonPath("$.data.totalQuestions").value(2))
+                .andExpect(jsonPath("$.data.totalQuestions").value(10))
                 .andExpect(jsonPath("$.data.answeredCount").value(1))
-                .andExpect(jsonPath("$.data.unansweredCount").value(1))
+                .andExpect(jsonPath("$.data.unansweredCount").value(9))
                 .andReturn();
 
         String submitBody = submitRes.getResponse().getContentAsString();

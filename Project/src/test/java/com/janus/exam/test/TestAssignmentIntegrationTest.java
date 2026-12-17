@@ -155,33 +155,43 @@ class TestAssignmentIntegrationTest {
                 Set.of("java")
         )).id();
 
+        List<TestQuestionRequest> tenQuestions = new java.util.ArrayList<>();
+        tenQuestions.add(new TestQuestionRequest(qId, new BigDecimal("5.00"), BigDecimal.ZERO, 1));
+        for (int i = 2; i <= 10; i++) {
+            Long extraId = questionService.createQuestion(facultyUser.getId(), new QuestionRequest(
+                    "Assignment Q" + i, "Statement " + i, QuestionType.TRUE_FALSE,
+                    "Java", "Basics", DifficultyLevel.EASY, new BigDecimal("1.00"), BigDecimal.ZERO,
+                    null,
+                    List.of(new OptionRequest("True", true, 1), new OptionRequest("False", false, 2)),
+                    Set.of("java")
+            )).id();
+            tenQuestions.add(new TestQuestionRequest(extraId, new BigDecimal("1.00"), BigDecimal.ZERO, i));
+        }
+
         Instant now = Instant.now();
         draftTestId = testService.createTest(facultyUser.getId(), new CreateTestRequest(
                 "Draft Exam", "Draft", "Java", null, 30,
                 now.minus(5, ChronoUnit.MINUTES), now.plus(2, ChronoUnit.HOURS),
-                new BigDecimal("5.00"), new BigDecimal("2.00"),
+                new BigDecimal("14.00"), new BigDecimal("5.00"),
                 false, false, false,
-                List.of(new TestSectionRequest("Sec 1", null, 1, new BigDecimal("5.00"),
-                        List.of(new TestQuestionRequest(qId, new BigDecimal("5.00"), BigDecimal.ZERO, 1))))
+                List.of(new TestSectionRequest("Sec 1", null, 1, new BigDecimal("14.00"), tenQuestions))
         )).id();
 
         activePublishedTestId = testService.createTest(facultyUser.getId(), new CreateTestRequest(
                 "Active Published Exam", "Live window", "Java", "Read carefully", 30,
                 now.minus(5, ChronoUnit.MINUTES), now.plus(2, ChronoUnit.HOURS),
-                new BigDecimal("5.00"), new BigDecimal("2.00"),
+                new BigDecimal("14.00"), new BigDecimal("5.00"),
                 false, false, false,
-                List.of(new TestSectionRequest("Sec 1", null, 1, new BigDecimal("5.00"),
-                        List.of(new TestQuestionRequest(qId, new BigDecimal("5.00"), BigDecimal.ZERO, 1))))
+                List.of(new TestSectionRequest("Sec 1", null, 1, new BigDecimal("14.00"), tenQuestions))
         )).id();
         testService.publishTest(activePublishedTestId);
 
         futurePublishedTestId = testService.createTest(facultyUser.getId(), new CreateTestRequest(
                 "Future Published Exam", "Starts tomorrow", "Java", null, 30,
                 now.plus(24, ChronoUnit.HOURS), now.plus(26, ChronoUnit.HOURS),
-                new BigDecimal("5.00"), new BigDecimal("2.00"),
+                new BigDecimal("14.00"), new BigDecimal("5.00"),
                 false, false, false,
-                List.of(new TestSectionRequest("Sec 1", null, 1, new BigDecimal("5.00"),
-                        List.of(new TestQuestionRequest(qId, new BigDecimal("5.00"), BigDecimal.ZERO, 1))))
+                List.of(new TestSectionRequest("Sec 1", null, 1, new BigDecimal("14.00"), tenQuestions))
         )).id();
         testService.publishTest(futurePublishedTestId);
 
