@@ -24,6 +24,7 @@ public class LoggingApplication {
     @EventListener(ApplicationReadyEvent.class) public void ready() { log.info("Application started successfully"); }
 }
 
+@org.springframework.stereotype.Component
 class CorrelationIdFilter extends OncePerRequestFilter {
     private static final Logger log = LoggerFactory.getLogger(CorrelationIdFilter.class);
     @Override protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
