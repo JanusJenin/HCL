@@ -1,21 +1,31 @@
 # Day 34 – AI Integration Review Log
 
-Use this log while generating a CRUD module with Copilot. Record the actual prompt, output and test evidence after running the exercise.
+Use Copilot to generate a CRUD module, then compare its output with this checklist. The current `BooksCrudApplication.java` is a reference implementation; record the actual Copilot-generated issues and evidence after completing the prompt exercise.
 
-| No. | Issue to check in generated code | Expected correction | Verified |
-|---|---|---|---|
-| 1 | Controller returns JPA entity directly | Return response DTO | To be tested |
-| 2 | Request body has no validation | Add DTO constraints and @Valid | To be tested |
-| 3 | Field injection is used | Use constructor injection | To be tested |
-| 4 | Collection endpoint returns all rows | Add Pageable and sorting | To be tested |
-| 5 | Multi-step business operation has no transaction | Add @Transactional and rollback test | To be tested |
+## Prompt to use
+"Generate a Spring Boot Books CRUD module with request/response DTOs, repository, service and REST controller. Include validation, pagination and correct HTTP status codes."
+
+## Five issues to check and the correction expected
+
+| No. | Common generated-code issue | Correction in the reference module |
+|---|---|---|
+| 1 | Returning persistence entities directly | Uses BookResponse DTO |
+| 2 | Missing request validation | Uses @NotBlank, @Positive and @Valid |
+| 3 | Field injection | Uses constructor injection |
+| 4 | Missing not-found handling | Returns a 404 ProblemDetail |
+| 5 | Returning every record in one response | Adds bounded page and size parameters |
 
 ## Review checklist
-- [ ] Read and understand every generated class.
-- [ ] Check REST verbs and status codes.
-- [ ] Check validation and global error handling.
-- [ ] Check authorization and data exposure.
-- [ ] Run tests and record results.
+- [ ] Run the Copilot prompt and save the generated output.
+- [ ] Identify at least five real issues in that output.
+- [ ] Apply and test each correction.
+- [ ] Record the actual issue, changed file and test evidence below.
 - [ ] Keep only code that is understood and verified.
 
-Do not mark an issue as fixed until the change has been implemented and tested.
+## Actual Copilot review evidence
+- Prompt/output reference: [Add link or screenshot]
+- Issues found: [Record actual issues]
+- Fix commits: [Add commit references]
+- Tests run: [Add actual results]
+
+Do not claim that the five reference issues were found in Copilot output unless the generated output was actually reviewed.
