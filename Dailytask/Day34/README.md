@@ -17,3 +17,13 @@ Use Copilot to generate a CRUD module, then review the result before accepting i
 Use DTOs, constructor injection, validation, ResponseEntity, Pageable and transactions where required.
 
 AI output is only a draft. Test every accepted change. Never include credentials or personal data in prompts.
+
+## Reference CRUD module
+Run with `mvn spring-boot:run`.
+- GET `/api/v1/books?page=0&size=10`
+- GET `/api/v1/books/{id}`
+- POST `/api/v1/books`
+- PUT `/api/v1/books/{id}`
+- DELETE `/api/v1/books/{id}`
+
+The sample uses DTOs, constructor injection, validation, 201/204 responses and 404 ProblemDetail. The AI-REVIEW.md file is a checklist; add actual Copilot review evidence after running the prompt.
