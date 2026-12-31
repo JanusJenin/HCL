@@ -1,0 +1,62 @@
+package com.janus.day33;
+
+import java.util.List;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.data.domain.*;
+import org.springframework.data.jpa.repository.*;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+import jakarta.persistence.*;
+
+@SpringBootApplication
+public class BooksApiApplication {
+    public static void main(String[] args){SpringApplication.run(BooksApiApplication.class,args);}
+}
+@Entity @Table(name="authors")
+class Author {
+    @Id @GeneratedValue(strategy=GenerationType.IDENTITY) private Long id;
+    @Column(nullable=false) private String name;
+    protected Author(){}
+    Author(String name){this.name=name;}
+    public Long getId(){return id;} public String getName(){return name;}
+}
+@Entity @Table(name="books")
+class Book {
+    @Id @GeneratedValue(strategy=GenerationType.IDENTITY) private Long id;
+    @Column(nullable=false) private String title;
+    private double price;
+    private boolean borrowed;
+    @Version private long version;
+    @ManyToOne(fetch=FetchType.LAZY) @JoinColumn(name="author_id",nullable=false) private Author author;
+    protected Book(){}
+    Book(String title,double price,Author author){this.title=title;this.price=price;this.author=author;}
+    public Long getId(){return id;} public String getTitle(){return title;}
+    public double getPrice(){return price;} public Author getAuthor(){return author;}
+}
+interface AuthorRepository extends JpaRepository<Author,Long>{}
+interface BookRepository extends JpaRepository<Book,Long>{
+    @EntityGraph(attributePaths="author")
+    Page<Book> findAll(Pageable pageable);
+    @Query("select b from Book b join fetch b.author where b.id=:id")
+    Book findWithAuthor(@Param("id") Long id);
+}
+@Service
+class BorrowService {
+    private final BookRepository books;
+    BorrowService(BookRepository books){this.books=books;}
+    @Transactional
+    public void borrow(Long id){
+        Book book=books.findById(id).orElseThrow();
+        if(book.getPrice()<0) throw new IllegalStateException("Invalid book state");
+        // Borrowing rules can be expanded; transaction keeps the operation atomic.
+    }
+}
+@RestController @RequestMapping("/api/v1/books")
+class BookController {
+    private final BookRepository books;
+    BookController(BookRepository books){this.books=books;}
+    @GetMapping Page<Book> all(Pageable pageable){return books.findAll(pageable);}
+}
