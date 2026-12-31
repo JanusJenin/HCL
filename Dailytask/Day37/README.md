@@ -12,13 +12,15 @@ Secure the Books API using Spring Security, BCrypt and role-based access.
 - Unauthenticated request: 401.
 - Authenticated user without permission: 403.
 
-The code sample uses HTTP Basic for a simple local exercise. Passwords are encoded with BCrypt, never stored as plain text.
+The application stores users in an H2 database through JdbcUserDetailsManager. Passwords are encoded with BCrypt. Demo users are created at startup:
+- reader / reader123 (USER)
+- admin / admin123 (USER, ADMIN)
 
 ## Verify
-- USER can GET books.
-- USER receives 403 for write operations.
-- ADMIN can perform CRUD operations.
-- BCrypt is used for passwords.
-- CORS is restricted to the required frontend origin.
+- Sign in as reader and GET /api/v1/books.
+- reader receives 403 for write operations.
+- admin can perform write operations.
+- Database stores password hashes, not plain-text passwords.
+- Unauthenticated and forbidden responses return JSON.
 
-CSRF is disabled only for this stateless API exercise. Review the full security model before production use.
+CSRF is disabled for this local stateless API exercise. Change demo passwords and review the full security model before production use.
