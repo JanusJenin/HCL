@@ -8,7 +8,7 @@ Secure the Books API using Spring Security, BCrypt and role-based access.
 
 ## Roles
 - USER: can view books.
-- ADMIN: can create, update and delete books.
+- ADMIN: can create and delete books.
 - Unauthenticated request: 401.
 - Authenticated user without permission: 403.
 
@@ -16,10 +16,11 @@ The application stores users in an H2 database through JdbcUserDetailsManager. P
 - reader / reader123 (USER)
 - admin / admin123 (USER, ADMIN)
 
-## Verify
-- Sign in as reader and GET /api/v1/books.
-- reader receives 403 for write operations.
-- admin can perform write operations.
+## Test
+Import `postman/Role-Security-Day37.postman_collection.json`.
+- reader can GET /api/v1/books.
+- reader receives 403 for POST /api/v1/books.
+- admin can POST and DELETE books.
 - Database stores password hashes, not plain-text passwords.
 - Unauthenticated and forbidden responses return JSON.
 
