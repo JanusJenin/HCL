@@ -1,7 +1,0 @@
-CREATE TABLE books (
-    id BIGINT NOT NULL AUTO_INCREMENT,
-    title VARCHAR(120) NOT NULL,
-    author VARCHAR(100) NOT NULL,
-    price DECIMAL(10, 2) NOT NULL,
-    PRIMARY KEY (id)
-);

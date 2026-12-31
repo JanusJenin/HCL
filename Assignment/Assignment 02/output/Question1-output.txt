@@ -1,5 +1,0 @@
-===== STUDENT MARK STATISTICS =====
-Total students  : 10
-Passed students : 7
-Highest mark    : 91
-Average mark    : 62.10

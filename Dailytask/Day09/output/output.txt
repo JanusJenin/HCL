@@ -1,7 +1,0 @@
-Pair[key=Janus, value=101]
-Box: 95.0
-Max: 75
-Sum: 36.0
-[10, 20]
-Janus
-Not found

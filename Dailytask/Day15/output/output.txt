@@ -1,8 +1,0 @@
-Customer: Janus
-Start: 01 Dec 2026
-Expiry: 01 Dec 2027
-Days remaining: <calculated when run>
-IST: <current India date and time>
-UTC: <same instant in UTC>
-
-Remaining days and clock values depend on the date and time of execution.

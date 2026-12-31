@@ -1,8 +1,0 @@
-===== STUDENTS WITH 50 MARKS OR ABOVE =====
-ID: 101 | Name: Anu      | Marks: 85
-ID: 103 | Name: Charan   | Marks: 76
-ID: 104 | Name: Divya    | Marks: 55
-ID: 105 | Name: Ezhil    | Marks: 91
-ID: 107 | Name: Gokul    | Marks: 64
-ID: 108 | Name: Harini   | Marks: 50
-ID: 110 | Name: Jaya     | Marks: 73
