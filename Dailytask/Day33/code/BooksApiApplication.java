@@ -1,6 +1,7 @@
 package com.janus.day33;
 
 import java.util.List;
+import java.util.Map;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.data.domain.*;
@@ -57,11 +58,25 @@ class BorrowService {
     }
 }
 @RestController @RequestMapping("/api/v1/books")
+record NewBookRequest(String title,double price,Long authorId) {}
+@RestController @RequestMapping("/api/v1/authors")
+class AuthorController {
+    private final AuthorRepository authors;
+    AuthorController(AuthorRepository authors){this.authors=authors;}
+    @PostMapping Author create(@RequestBody Map<String,String> body){return authors.save(new Author(body.get("name")));}
+}
+@RestController @RequestMapping("/api/v1/books")
 class BookController {
     private final BookRepository books;
+    private final AuthorRepository authors;
     private final BorrowService borrowService;
-    BookController(BookRepository books, BorrowService borrowService){this.books=books;this.borrowService=borrowService;}
+    BookController(BookRepository books, AuthorRepository authors, BorrowService borrowService){this.books=books;this.authors=authors;this.borrowService=borrowService;}
     @GetMapping Page<Book> all(Pageable pageable){return books.findAll(pageable);}
+    @PostMapping Book create(@RequestBody NewBookRequest request){
+        Author author=authors.findById(request.authorId()).orElseThrow();
+        return books.save(new Book(request.title(),request.price(),author));
+    }
+    @GetMapping("/{id}") Book one(@PathVariable Long id){return books.findWithAuthor(id);}
     @PostMapping("/{id}/borrow") ResponseEntity<String> borrow(@PathVariable Long id){
         borrowService.borrow(id);
         return ResponseEntity.ok("Book borrowed successfully");
