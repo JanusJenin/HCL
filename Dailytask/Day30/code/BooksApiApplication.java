@@ -44,7 +44,18 @@ class BookController {
         books.put(id,book);
         return ResponseEntity.created(java.net.URI.create("/api/v1/books/"+id)).body(book);
     }
-    @GetMapping java.util.List<Book> all(){ return books.values().stream().toList(); }
+    @GetMapping java.util.List<Book> all(){ return books.values().stream().sorted(java.util.Comparator.comparing(Book::id)).toList(); }
+    @GetMapping("/{id}") ResponseEntity<Book> one(@PathVariable Long id){
+        Book book=books.get(id);return book==null?ResponseEntity.notFound().build():ResponseEntity.ok(book);
+    }
+    @PutMapping("/{id}") ResponseEntity<Book> update(@PathVariable Long id,@Valid @RequestBody BookRequest request){
+        if(!books.containsKey(id))return ResponseEntity.notFound().build();
+        Book book=new Book(id,request.title(),request.author(),request.price(),request.isbn());
+        books.put(id,book);return ResponseEntity.ok(book);
+    }
+    @DeleteMapping("/{id}") ResponseEntity<Void> delete(@PathVariable Long id){
+        return books.remove(id)==null?ResponseEntity.notFound().build():ResponseEntity.noContent().build();
+    }
 }
 @RestControllerAdvice
 class GlobalErrorHandler {
