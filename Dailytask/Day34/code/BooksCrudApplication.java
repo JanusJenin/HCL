@@ -24,7 +24,12 @@ record BookResponse(Long id,String title,String author,double price){}
 class BookRepository {
     private final Map<Long,BookResponse> data=new ConcurrentHashMap<>();
     private final AtomicLong ids=new AtomicLong(1);
-    List<BookResponse> findAll(){return data.values().stream().sorted(Comparator.comparing(BookResponse::id)).toList();}
+    List<BookResponse> findAll(int page,int size){
+        List<BookResponse> all=data.values().stream().sorted(Comparator.comparing(BookResponse::id)).toList();
+        int safePage=Math.max(0,page), safeSize=Math.max(1,Math.min(size,100));
+        int start=Math.min(safePage*safeSize,all.size());
+        return all.subList(start,Math.min(start+safeSize,all.size()));
+    }
     Optional<BookResponse> findById(Long id){return Optional.ofNullable(data.get(id));}
     BookResponse save(BookRequest request){
         long id=ids.getAndIncrement();
@@ -42,7 +47,7 @@ class BookRepository {
 class BookService {
     private final BookRepository repository;
     BookService(BookRepository repository){this.repository=repository;}
-    List<BookResponse> all(){return repository.findAll();}
+    List<BookResponse> all(int page,int size){return repository.findAll(page,size);}
     BookResponse one(Long id){return repository.findById(id).orElseThrow(()->new NoSuchElementException("Book not found"));}
     BookResponse create(BookRequest request){return repository.save(request);}
     BookResponse update(Long id,BookRequest request){return repository.update(id,request).orElseThrow(()->new NoSuchElementException("Book not found"));}
@@ -53,7 +58,8 @@ class BookService {
 class BookController {
     private final BookService service;
     BookController(BookService service){this.service=service;}
-    @GetMapping List<BookResponse> all(){return service.all();}
+    @GetMapping List<BookResponse> all(@RequestParam(defaultValue="0") int page,
+            @RequestParam(defaultValue="10") int size){return service.all(page,size);}
     @GetMapping("/{id}") BookResponse one(@PathVariable Long id){return service.one(id);}
     @PostMapping ResponseEntity<BookResponse> create(@Valid @RequestBody BookRequest request){
         BookResponse book=service.create(request);
