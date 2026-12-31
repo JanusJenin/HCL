@@ -43,6 +43,7 @@ interface AuthorRepository extends JpaRepository<Author,Long>{}
 interface BookRepository extends JpaRepository<Book,Long>{
     @EntityGraph(attributePaths="author")
     Page<Book> findAll(Pageable pageable);
+    Page<Book> findByAuthor_Id(Long authorId, Pageable pageable);
     @Query("select b from Book b join fetch b.author where b.id=:id")
     Book findWithAuthor(@Param("id") Long id);
 }
@@ -64,6 +65,12 @@ class AuthorController {
     private final AuthorRepository authors;
     AuthorController(AuthorRepository authors){this.authors=authors;}
     @PostMapping Author create(@RequestBody Map<String,String> body){return authors.save(new Author(body.get("name")));}
+}
+@RestController @RequestMapping("/api/v1/authors/{authorId}/books")
+class AuthorBooksController {
+    private final BookRepository books;
+    AuthorBooksController(BookRepository books){this.books=books;}
+    @GetMapping Page<Book> byAuthor(@PathVariable Long authorId, Pageable pageable){return books.findByAuthor_Id(authorId,pageable);}
 }
 @RestController @RequestMapping("/api/v1/books")
 class BookController {
