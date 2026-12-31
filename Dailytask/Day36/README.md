@@ -2,19 +2,20 @@
 
 Demonstrate the first domain service through Swagger and review sprint progress.
 
-## Demo sequence
+## Five-minute demo sequence
 1. Open Swagger UI.
-2. Show GET and POST Books endpoints.
-3. Create a book.
+2. Show the Books API endpoints and DTO schemas.
+3. Create a book and show the 201 response.
 4. Update one field using PATCH.
-5. Show pagination and sorting.
+5. Show search, pagination or sorting.
 6. Send invalid input and show the 400 ProblemDetail response.
 7. Open the OpenAPI JSON document.
 
 ## Viva questions
-- OpenAPI: a standard description format for HTTP APIs.
-- Swagger UI: a browser interface that reads the OpenAPI document and lets users try endpoints.
-- Content negotiation: choosing a response format based on the Accept header.
-- DTO: controls the API contract and avoids exposing internal entity fields.
+- **What is OpenAPI?** A standard format for describing an HTTP API.
+- **What is Swagger UI?** A web page that displays API documentation and lets users try endpoints.
+- **What is content negotiation?** Selecting a response format using the Accept header.
+- **Why use DTOs?** To control API input/output and avoid exposing internal entity fields.
+- **What is pagination?** Returning records in smaller pages instead of all records at once.
 
-Record what went well, one issue and one improvement for the next sprint.
+Complete `SPRINT-3-REVIEW.md` after the actual demo. Add the demo date, evidence, what went well, difficulty and one improvement.
