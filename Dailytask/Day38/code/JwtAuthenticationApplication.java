@@ -94,11 +94,16 @@ class AuthController {
     @PostMapping("/auth/refresh") TokenResponse refresh(@RequestBody Map<String,String> body){
         String token=body.get("refreshToken");
         if(token==null||!jwt.active(token))throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
-        String username=jwt.validate(token,"refresh");jwt.revoke(token);
+        String username;
+        try { username=jwt.validate(token,"refresh"); }
+        catch(JwtException ex) { throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Invalid or expired refresh token"); }
+        jwt.revoke(token);
         return new TokenResponse(jwt.access(username),jwt.refresh(username));
     }
     @PostMapping("/auth/logout") ResponseEntity<Void> logout(@RequestBody Map<String,String> body){
-        jwt.revoke(body.get("refreshToken"));return ResponseEntity.noContent().build();
+        String token=body.get("refreshToken");
+        if(token!=null)jwt.revoke(token);
+        return ResponseEntity.noContent().build();
     }
 }
 @RestController
