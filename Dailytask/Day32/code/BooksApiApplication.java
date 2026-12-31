@@ -33,11 +33,26 @@ class BookController {
     private final BookRepository repository;
     BookController(BookRepository repository){this.repository=repository;}
     @GetMapping List<Book> all(){return repository.findAll();}
+    @GetMapping("/{id}") org.springframework.http.ResponseEntity<Book> one(@PathVariable Long id){
+        return repository.findById(id).map(org.springframework.http.ResponseEntity::ok)
+                .orElseGet(()->org.springframework.http.ResponseEntity.notFound().build());
+    }
     @GetMapping("/search") List<Book> byAuthor(@RequestParam String author){
         return repository.findByAuthorContainingIgnoreCase(author);
     }
-    @PostMapping Book create(@RequestBody BookRequest request){
-        return repository.save(new Book(request.title(),request.author(),request.price()));
+    @PostMapping org.springframework.http.ResponseEntity<Book> create(@RequestBody BookRequest request){
+        Book saved=repository.save(new Book(request.title(),request.author(),request.price()));
+        return org.springframework.http.ResponseEntity.created(java.net.URI.create("/api/v1/books/"+saved.getId())).body(saved);
+    }
+    @PutMapping("/{id}") org.springframework.http.ResponseEntity<Book> update(@PathVariable Long id,@RequestBody BookRequest request){
+        return repository.findById(id).map(old->{
+            Book updated=repository.save(new Book(request.title(),request.author(),request.price()));
+            return org.springframework.http.ResponseEntity.ok(updated);
+        }).orElseGet(()->org.springframework.http.ResponseEntity.notFound().build());
+    }
+    @DeleteMapping("/{id}") org.springframework.http.ResponseEntity<Void> delete(@PathVariable Long id){
+        if(!repository.existsById(id))return org.springframework.http.ResponseEntity.notFound().build();
+        repository.deleteById(id);return org.springframework.http.ResponseEntity.noContent().build();
     }
 }
 record BookRequest(String title,String author,double price) {}
