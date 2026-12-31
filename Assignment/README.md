@@ -1,13 +1,9 @@
-# Assignments
+# HCL Assignments
 
-This folder contains the Java and SQL assignments in numerical order.
+- Assignment 1–6: existing submissions (unchanged).
+- [Assignment 7 — Spring Security and JWT](Assignment%207/)
+- [Assignment 8 — Backend Testing and Code Quality](Assignment%208/)
+- [Assignment 9 — Logging and Monitoring](Assignment%209/)
+- [Assignment 10 — SOLID and Design Patterns](Assignment%2010/)
 
-## Folder structure
-
-- [Assignment 1](Assignment%201/README.md) – Student collection and functional interfaces
-- [Assignment 2](Assignment%202/README.md) – Modern Java (Streams, Optional, text blocks and switch expressions)
-- [Assignment 3](Assignment%203/README.md) – Git fundamentals and collaboration
-- [Assignment 4](Assignment%204/README.md) – Maven, IDE and debugging
-- [Assignment 5](Assignment%205/README.md) – SQL and database fundamentals
-
-Each assignment has its own folder with the code, supporting files and output or evidence where required.
+Each assignment is a separate Maven project. Use Java 21 and run `mvn clean verify` (or `mvn test` where documented) inside the assignment folder. Runtime screenshots, test output, coverage exports, and live scan results must be captured from an actual local run and placed in that assignment's `evidence/` folder; illustrative examples are clearly labelled.
