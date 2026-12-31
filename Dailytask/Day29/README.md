@@ -14,7 +14,12 @@ Content-Type: application/json
 
 {"price": 525.00}
 ```
-Omitted fields must remain unchanged. Unknown IDs return 404 and unsupported media types return 406.
+Omitted fields remain unchanged. Unknown IDs return 404.
 
-## Test
-Try GET with Accept: application/json and application/xml. Test PATCH with one field and verify other fields are unchanged. Save the requests in a Postman collection.
+## Run and test
+```bash
+mvn spring-boot:run
+```
+Import `postman/Books-API-Day29.postman_collection.json` into Postman. Try both Accept headers and verify that PATCH changes only the supplied field.
+
+The API uses in-memory storage, so records reset when the application restarts.
