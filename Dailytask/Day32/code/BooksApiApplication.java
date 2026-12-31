@@ -22,6 +22,7 @@ class Book {
     Book(String title,String author,double price){this.title=title;this.author=author;this.price=price;}
     public Long getId(){return id;} public String getTitle(){return title;}
     public String getAuthor(){return author;} public double getPrice(){return price;}
+    public void setTitle(String title){this.title=title;} public void setAuthor(String author){this.author=author;} public void setPrice(double price){this.price=price;}
 }
 interface BookRepository extends JpaRepository<Book,Long> {
     List<Book> findByAuthorContainingIgnoreCase(String author);
@@ -46,7 +47,8 @@ class BookController {
     }
     @PutMapping("/{id}") org.springframework.http.ResponseEntity<Book> update(@PathVariable Long id,@RequestBody BookRequest request){
         return repository.findById(id).map(old->{
-            Book updated=repository.save(new Book(request.title(),request.author(),request.price()));
+            old.setTitle(request.title());old.setAuthor(request.author());old.setPrice(request.price());
+            Book updated=repository.save(old);
             return org.springframework.http.ResponseEntity.ok(updated);
         }).orElseGet(()->org.springframework.http.ResponseEntity.notFound().build());
     }
