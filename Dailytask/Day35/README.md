@@ -1,6 +1,6 @@
 # Day 35 - Project Build Day: Service 1
 
-Consolidate the first domain service and review its layers.
+Consolidate the first domain service and review its layers against the project Concept Mandate.
 
 ## Completion checklist
 - Controller handles HTTP requests and response codes.
@@ -14,10 +14,11 @@ Consolidate the first domain service and review its layers.
 - Multi-step operations use transactions.
 
 ## Review process
-1. Run the application and Postman collection.
-2. Review controller, service, repository and entity responsibilities.
-3. Check validation and error responses.
-4. Check persistence, pagination and sorting.
-5. Record review comments and resolve them.
+1. Run the service and its Postman collection.
+2. Exchange repositories with a partner.
+3. Review controller, service, repository and entity responsibilities.
+4. Check validation, errors, persistence and transactions.
+5. Add review comments to the PR.
+6. Resolve comments and record the final commit.
 
-Add real PR/review and test evidence when available. Do not claim a peer review was performed unless it happened.
+Use `PEER-REVIEW.md` to record the real PR, partner review and resolution evidence. The template is not evidence that a peer review has already happened.
