@@ -1,0 +1,10 @@
+Expected report checks
+- Order details join customers and orders.
+- Customers without orders: no rows for this sample.
+- Revenue grouped by category, excluding cancelled orders.
+- Average product selling price grouped by category.
+- Customer order counts and high-value orders.
+- Units sold, city summary and order item details.
+- Customer spending for shipped and delivered orders.
+
+Illustrative checklist only. Run the SQL file for actual values.

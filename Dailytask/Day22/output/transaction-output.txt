@@ -1,0 +1,15 @@
+Expected transaction checks
+Initial balances:
+Account 1001 Arun: 10000.00
+Account 1002 Meena: 7500.00
+Account 1003 Kavin: 5000.00
+
+After committed transfer of 1500.00 from 1001 to 1002:
+Account 1001 Arun: 8500.00
+Account 1002 Meena: 9000.00
+Account 1003 Kavin: 5000.00
+
+After rolled-back transfer of 500.00 from 1002 to 1003:
+Balances remain unchanged from the committed state.
+
+Illustrative expected values. Verify by running the SQL script.

@@ -1,0 +1,10 @@
+Heap sizes and timings vary by JVM:
+Max heap: <bytes> bytes
+Used heap: <bytes> bytes
+List size: 100000
+127 cached identity: true
+128 cached identity: false
+String + time: <nanoseconds> ns
+StringBuilder time: <nanoseconds> ns
+Used heap after releasing reference: <bytes>
+GC runs when the JVM decides it is needed.

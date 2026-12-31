@@ -1,0 +1,9 @@
+Revenue by category: {Books=1200.0, Electronics=1850.0}
+Bala=1350.0
+Charan=1200.0
+Anu=500.0
+Paid: 4, other: 2
+Average paid basket: Rs. 762.50
+Products: Clean Code, Java Basics, Keyboard, Lamp, Mouse, SQL Guide
+
+Note: HashMap category display order can vary.

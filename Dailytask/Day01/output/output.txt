@@ -1,0 +1,8 @@
+JVM information is printed at runtime:
+Java Version: <JVM version>
+Operating System: <operating system>
+Number of Processors: <processor count>
+Maximum Heap Memory: <bytes>
+Free Heap Memory: <bytes>
+
+Values vary by computer and Java installation.

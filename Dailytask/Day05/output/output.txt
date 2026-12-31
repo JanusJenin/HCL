@@ -1,0 +1,10 @@
+Processing card payment: Rs. 500.0
+Processing UPI payment: Rs. 750.0
+Processing cash payment: Rs. 300.0
+Refunding Rs. 100.0 to card.
+Payment amount: Rs. 600.0
+Payment amount: Rs. 700.0, Reference: TXN101
+Strategy: Paying Rs. 1000.0 using Card.
+Strategy: Paying Rs. 1500.0 using UPI.
+User ID: 101, Name: Arun, Role: Customer
+User ID: 102, Name: Priya, Role: Admin

@@ -1,0 +1,13 @@
+REST endpoint design summary
+
+GET    /api/v1/books             -> 200 OK
+GET    /api/v1/books/{id}        -> 200 OK or 404 Not Found
+POST   /api/v1/books             -> 201 Created
+PUT    /api/v1/books/{id}        -> 200 OK or 404 Not Found
+PATCH  /api/v1/books/{id}        -> 200 OK or 404 Not Found
+DELETE /api/v1/books/{id}        -> 204 No Content or 404 Not Found
+
+GET    /api/v1/authors/{id}      -> 200 OK or 404 Not Found
+GET    /api/v1/authors/{id}/books -> 200 OK
+
+This is the expected design reference for the exercise; it is not output from a running application.
