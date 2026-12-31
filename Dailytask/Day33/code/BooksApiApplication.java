@@ -59,10 +59,11 @@ class BorrowService {
 @RestController @RequestMapping("/api/v1/books")
 class BookController {
     private final BookRepository books;
-    BookController(BookRepository books){this.books=books;}
+    private final BorrowService borrowService;
+    BookController(BookRepository books, BorrowService borrowService){this.books=books;this.borrowService=borrowService;}
     @GetMapping Page<Book> all(Pageable pageable){return books.findAll(pageable);}
-    @PostMapping("/{id}/borrow") ResponseEntity<String> borrow(@PathVariable Long id, BorrowService service){
-        service.borrow(id);
+    @PostMapping("/{id}/borrow") ResponseEntity<String> borrow(@PathVariable Long id){
+        borrowService.borrow(id);
         return ResponseEntity.ok("Book borrowed successfully");
     }
 }
