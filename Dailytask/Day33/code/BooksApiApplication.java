@@ -35,6 +35,7 @@ class Book {
     Book(String title,double price,Author author){this.title=title;this.price=price;this.author=author;}
     public Long getId(){return id;} public String getTitle(){return title;}
     public double getPrice(){return price;} public Author getAuthor(){return author;}
+    public boolean isBorrowed(){return borrowed;} public void setBorrowed(boolean borrowed){this.borrowed=borrowed;}
 }
 interface AuthorRepository extends JpaRepository<Author,Long>{}
 interface BookRepository extends JpaRepository<Book,Long>{
@@ -50,8 +51,9 @@ class BorrowService {
     @Transactional
     public void borrow(Long id){
         Book book=books.findById(id).orElseThrow();
-        if(book.getPrice()<0) throw new IllegalStateException("Invalid book state");
-        // Borrowing rules can be expanded; transaction keeps the operation atomic.
+        if(book.isBorrowed()) throw new IllegalStateException("Book is already borrowed");
+        book.setBorrowed(true);
+        books.save(book);
     }
 }
 @RestController @RequestMapping("/api/v1/books")
@@ -59,4 +61,8 @@ class BookController {
     private final BookRepository books;
     BookController(BookRepository books){this.books=books;}
     @GetMapping Page<Book> all(Pageable pageable){return books.findAll(pageable);}
+    @PostMapping("/{id}/borrow") ResponseEntity<String> borrow(@PathVariable Long id, BorrowService service){
+        service.borrow(id);
+        return ResponseEntity.ok("Book borrowed successfully");
+    }
 }
