@@ -1,0 +1,11 @@
+{
+  "info": {"name":"Assignment 7 - Security and JWT","schema":"https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+  "variable":[{"key":"baseUrl","value":"http://localhost:8080"},{"key":"token","value":""}],
+  "item":[
+    {"name":"Public endpoint","request":{"method":"GET","url":"{{baseUrl}}/api/public/info"}},
+    {"name":"Student login","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"username\":\"student\",\"password\":\"student123\"}"},"url":"{{baseUrl}}/api/auth/login"}},
+    {"name":"Student profile (paste token)","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{baseUrl}}/api/student/profile"}},
+    {"name":"Admin dashboard (student should get 403)","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{baseUrl}}/api/admin/dashboard"}},
+    {"name":"Admin login","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"username\":\"admin\",\"password\":\"admin123\"}"},"url":"{{baseUrl}}/api/auth/login"}}
+  ]
+}
