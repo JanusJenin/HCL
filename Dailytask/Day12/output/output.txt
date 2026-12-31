@@ -1,5 +1,0 @@
-Top candidate: Candidate[id=103, name=Priya, score=94]
-Average score: 86.00
-Candidate[id=102, name=Arun, score=76]
-Candidate[id=101, name=Janus, score=88]
-Candidate[id=103, name=Priya, score=94]

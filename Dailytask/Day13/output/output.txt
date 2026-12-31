@@ -1,3 +1,0 @@
-Default: Product[name=Sample, category=General, price=0.0, inStock=true]
-
-No product matches all three filters (price <= 1000, in stock and Electronics) in the sample data.
