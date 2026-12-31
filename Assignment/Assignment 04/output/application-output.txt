@@ -1,0 +1,9 @@
+Expected application output
+
+Student Result Summary
+----------------------
+Number of students: 3
+Average mark: 80.00
+Overall result: Pass
+
+Note: This is the expected output. Run the application to capture actual execution evidence.

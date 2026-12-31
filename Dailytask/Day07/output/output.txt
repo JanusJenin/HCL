@@ -1,0 +1,10 @@
+Sorted array: [101, 102, 103]
+Sorted collection: [101, 102, 103, 104]
+Comparable - room number:
+Room 101 - Rs.3000
+Room 102 - Rs.1500
+Room 103 - Rs.2000
+Comparator - price:
+Room 102 - Rs.1500
+Room 103 - Rs.2000
+Room 101 - Rs.3000

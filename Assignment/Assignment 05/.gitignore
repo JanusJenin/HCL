@@ -1,0 +1,9 @@
+# MySQL exports and local backups
+*.sql.bak
+*.dump
+
+# IDE and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

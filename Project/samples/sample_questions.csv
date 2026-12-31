@@ -1,0 +1,4 @@
+title,description,questionType,subject,topic,difficulty,marks,negativeMarks,explanation,options,correctOptions,tags
+"JVM Memory Area","Which JVM memory area stores class metadata in Java 21?",MCQ,Java,JVM,EASY,2.00,0.50,"Metaspace stores class metadata natively in Java 8+.",Heap|Stack|Metaspace|Program Counter,3,java|jvm
+"Immutable Java Types","Select all Java features that encourage immutability.",MULTI_SELECT,Java,Core Java,MEDIUM,4.00,1.00,"Records and final fields help build immutable objects.",Java records|Final fields|Static mutable lists|Unmodifiable collections,1|2|4,java|oop
+"Java Interface Inheritance","In Java, a sealed interface can restrict which classes implement it.",TRUE_FALSE,Java,Java 21,EASY,1.00,0.00,"The permits clause restricts implementing classes/records.",True|False,1,java|java21

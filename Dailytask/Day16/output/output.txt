@@ -1,0 +1,12 @@
+Sample output (thread scheduling and timings vary):
+Price[supplier=Supplier-A, amount=1700.0]
+Price[supplier=Supplier-B, amount=1700.0]
+Price[supplier=Supplier-C, amount=1700.0]
+Future: Price[supplier=Supplier-A, amount=1700.0]
+Future: Price[supplier=Supplier-B, amount=1700.0]
+Future: Price[supplier=Supplier-C, amount=1700.0]
+Handled: java.lang.IllegalStateException: Supplier-C is unavailable
+CompletableFuture: [Price[supplier=Supplier-A, amount=1700.0], Price[supplier=Supplier-B, amount=1900.0], Price[supplier=Supplier-C fallback, amount=0.0]]
+Sequential: <milliseconds> ms
+ExecutorService: <milliseconds> ms
+CompletableFuture: <milliseconds> ms

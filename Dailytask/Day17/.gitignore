@@ -1,0 +1,17 @@
+# Compiled Java files and build output
+*.class
+out/
+target/
+
+# IDE settings
+.idea/
+.vscode/
+*.iml
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# Operating system files
+.DS_Store
+Thumbs.db
