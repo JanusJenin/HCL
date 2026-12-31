@@ -46,6 +46,7 @@ interface AuthorRepository extends JpaRepository<Author,Long>{}
 interface BookRepository extends JpaRepository<Book,Long>{
     @EntityGraph(attributePaths="author")
     Page<Book> findAll(Pageable pageable);
+    @EntityGraph(attributePaths="author")
     Page<Book> findByAuthor_Id(Long authorId, Pageable pageable);
     @Query("select b from Book b join fetch b.author where b.id=:id")
     Book findWithAuthor(@Param("id") Long id);
