@@ -27,12 +27,25 @@ class BookController {
     @GetMapping(value="/books", produces={MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE})
     List<Book> all() { return books.values().stream().toList(); }
 
+    @GetMapping(value="/books/{id}", produces={MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE})
+    ResponseEntity<Book> one(@PathVariable Long id){
+        Book book=books.get(id);
+        return book==null?ResponseEntity.notFound().build():ResponseEntity.ok(book);
+    }
+
     @PostMapping(value="/books", produces={MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE})
     ResponseEntity<Book> create(@RequestBody BookRequest request) {
         long id = ids.getAndIncrement();
         Book book = new Book(id, request.title(), request.author(), request.price());
         books.put(id, book);
         return ResponseEntity.created(URI.create("/api/v1/books/" + id)).body(book);
+    }
+
+    @PutMapping(value="/books/{id}", produces={MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE})
+    ResponseEntity<Book> replace(@PathVariable Long id,@RequestBody BookRequest request){
+        if(!books.containsKey(id))return ResponseEntity.notFound().build();
+        Book updated=new Book(id,request.title(),request.author(),request.price());
+        books.put(id,updated);return ResponseEntity.ok(updated);
     }
 
     @PatchMapping(value="/books/{id}", produces={MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE})
@@ -45,6 +58,11 @@ class BookController {
                 patch.price() == null ? old.price() : patch.price());
         books.put(id, updated);
         return ResponseEntity.ok(updated);
+    }
+
+    @DeleteMapping("/books/{id}")
+    ResponseEntity<Void> delete(@PathVariable Long id){
+        return books.remove(id)==null?ResponseEntity.notFound().build():ResponseEntity.noContent().build();
     }
 
     @GetMapping(value="/authors/{authorId}/books", produces={MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE})
