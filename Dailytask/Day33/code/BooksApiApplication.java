@@ -2,6 +2,8 @@ package com.janus.day33;
 
 import java.util.List;
 import java.util.Map;
+import java.util.ArrayList;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.http.ResponseEntity;
@@ -21,6 +23,7 @@ public class BooksApiApplication {
 class Author {
     @Id @GeneratedValue(strategy=GenerationType.IDENTITY) private Long id;
     @Column(nullable=false) private String name;
+    @OneToMany(mappedBy="author") @JsonIgnore private List<Book> books = new ArrayList<>();
     protected Author(){}
     Author(String name){this.name=name;}
     public Long getId(){return id;} public String getName(){return name;}
@@ -52,11 +55,12 @@ class BorrowService {
     private final BookRepository books;
     BorrowService(BookRepository books){this.books=books;}
     @Transactional
-    public void borrow(Long id){
+    public void borrow(Long id, boolean forceFailure){
         Book book=books.findById(id).orElseThrow();
         if(book.isBorrowed()) throw new IllegalStateException("Book is already borrowed");
         book.setBorrowed(true);
         books.save(book);
+        if(forceFailure) throw new IllegalStateException("Forced failure to demonstrate rollback");
     }
 }
 record NewBookRequest(String title,double price,Long authorId) {}
@@ -84,8 +88,9 @@ class BookController {
         return books.save(new Book(request.title(),request.price(),author));
     }
     @GetMapping("/{id}") Book one(@PathVariable Long id){return books.findWithAuthor(id);}
-    @PostMapping("/{id}/borrow") ResponseEntity<String> borrow(@PathVariable Long id){
-        borrowService.borrow(id);
+    @PostMapping("/{id}/borrow") ResponseEntity<String> borrow(@PathVariable Long id,
+            @RequestParam(defaultValue="false") boolean failAfterUpdate){
+        borrowService.borrow(id,failAfterUpdate);
         return ResponseEntity.ok("Book borrowed successfully");
     }
 }
