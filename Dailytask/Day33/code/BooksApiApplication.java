@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.http.ResponseEntity;
 import org.springframework.data.domain.*;
 import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
@@ -57,7 +58,6 @@ class BorrowService {
         books.save(book);
     }
 }
-@RestController @RequestMapping("/api/v1/books")
 record NewBookRequest(String title,double price,Long authorId) {}
 @RestController @RequestMapping("/api/v1/authors")
 class AuthorController {
