@@ -15,14 +15,14 @@ Demo login: `user` / `user123`.
 - POST /auth/refresh – rotates the refresh token and issues a new access token.
 - POST /auth/logout – revokes the refresh token.
 
-## JWT structure
-Header, payload and signature. The access token expires in 5 minutes. The refresh token expires in 24 hours. The server checks signature, expiry and token type. Tampered or expired tokens are rejected.
+## JWT security
+- Access token lifetime: 5 minutes.
+- Refresh token lifetime: 24 hours.
+- Server checks signature, expiry and token type.
+- Tampered and expired tokens are rejected.
+- Set a strong signing key using `APP_JWT_SECRET`.
 
-## Security notes
-- Set a strong secret with the `APP_JWT_SECRET` environment variable.
-- Never store passwords or signing secrets in the JWT payload.
-- Use HTTPS in production.
-- Refresh tokens are stored in memory for this learning exercise and are lost on restart; production systems should persist hashed refresh tokens and support revocation.
-- Add issuer/audience checks, role claims and ownership checks before production use.
+Refresh tokens are stored in memory for this learning exercise and are lost on restart. Production systems should persist hashed refresh tokens and support revocation, issuer/audience checks, role claims, HTTPS and ownership checks.
 
-Test login, protected route, refresh, logout, expired token and tampered token. Never commit signing keys or real credentials.
+## Test
+Import `postman/JWT-Authentication-Day38.postman_collection.json`. Run Login first, then the protected API, refresh and logout requests. The sequence diagram is in `AUTH-FLOW.md`.
